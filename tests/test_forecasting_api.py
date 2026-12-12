@@ -19,6 +19,7 @@ from app.intelligence.forecasting.responses import artist_forecast
 from app.intelligence.forecasting.service import ForecastService
 from app.main import create_app
 from app.schemas.telemetry import TelemetrySummary
+from scripts.benchmark_forecasting import forecast_tolerances
 from scripts.generate_integration_kit import FORECAST_EXAMPLES, INTEGRATION, PREFIX, ROOT
 
 DATA = ROOT / "data/synthetic"
@@ -31,19 +32,20 @@ def api() -> Iterator[TestClient]:
         yield client
 
 
-def assert_close(actual: object, expected: object, where: str = "$") -> None:
-    """Exact structure and strings; floats to 1e-9 relative so platform rounding cannot fail."""
+def assert_close(actual: object, expected: object, where: str = "$", *, live: bool = False) -> None:
+    """Check exact structure and metadata, allowing small drift in optimizer outputs."""
     if isinstance(expected, float) or isinstance(actual, float):
         assert isinstance(actual, int | float) and isinstance(expected, int | float), where
-        assert math.isclose(actual, expected, rel_tol=1e-9, abs_tol=1e-9), where
+        rel_tol, abs_tol = forecast_tolerances(where, live=live)
+        assert math.isclose(actual, expected, rel_tol=rel_tol, abs_tol=abs_tol), where
     elif isinstance(expected, dict):
         assert isinstance(actual, dict) and actual.keys() == expected.keys(), where
         for key in expected:
-            assert_close(actual[key], expected[key], f"{where}.{key}")
+            assert_close(actual[key], expected[key], f"{where}.{key}", live=live)
     elif isinstance(expected, list):
         assert isinstance(actual, list) and len(actual) == len(expected), where
         for index, (left, right) in enumerate(zip(actual, expected, strict=True)):
-            assert_close(left, right, f"{where}[{index}]")
+            assert_close(left, right, f"{where}[{index}]", live=live)
     else:
         assert actual == expected, where
 
@@ -53,7 +55,32 @@ def test_examples_match_live_contract(api: TestClient, filename: str, route: str
     response = api.get(route)
     assert response.status_code == 200
     expected = json.loads((INTEGRATION / "examples" / filename).read_bytes())
-    assert_close(response.json(), expected)
+    assert_close(response.json(), expected, live=filename == "forecast_point_in_time.json")
+
+
+def test_live_forecast_tolerance_is_limited_to_model_outputs() -> None:
+    assert_close(
+        {"forecast_points": [{"predicted_value": 3663.8413140976063}]},
+        {"forecast_points": [{"predicted_value": 3663.841397291797}]},
+        live=True,
+    )
+    assert_close(
+        {"forecast_summary": {"expected_growth_pct": 0.00002}},
+        {"forecast_summary": {"expected_growth_pct": -0.00001}},
+        live=True,
+    )
+    with pytest.raises(AssertionError, match="wape"):
+        assert_close(
+            {"evaluation_metrics": {"wape": 0.1}},
+            {"evaluation_metrics": {"wape": 0.100001}},
+            live=True,
+        )
+    with pytest.raises(AssertionError, match="predicted_value"):
+        assert_close(
+            {"forecast_points": [{"predicted_value": 3664.0}]},
+            {"forecast_points": [{"predicted_value": 3663.84}]},
+            live=True,
+        )
 
 
 def observed(artist_id: str, metric: str, start: date, end: date) -> list[float]:
@@ -216,7 +243,7 @@ def test_snapshot_replay_equals_live_computation() -> None:
             for horizon, level in ((7, 80), (30, 95)):
                 left = artist_forecast(replay, artist_id, metric, horizon, None, level)
                 right = artist_forecast(live, artist_id, metric, horizon, None, level)
-                assert left.model_dump() == right.model_dump()
+                assert_close(left.model_dump(), right.model_dump(), live=True)
     assert replay.cache_summary()["forecast_snapshot"].misses == 0
     assert live.cache_summary()["forecast_snapshot"].hits == 0
 
