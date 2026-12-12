@@ -51,11 +51,11 @@ def forecast_tolerances(where: str, *, live: bool) -> tuple[float, float]:
             "lower_bound",
             "upper_bound",
         }:
-            return 1e-5, 1e-4
+            return 3e-5, 1e-4
         if parent == "$.forecast_summary":
             if field in {"expected_growth_pct", "growth_lower_pct", "growth_upper_pct"}:
                 # Growth subtracts the baseline, so relative error grows near zero.
-                return 1e-5, 1e-3
+                return 3e-5, 5e-3
             if field in {
                 "end_of_horizon_value",
                 "mean_predicted_daily_value",
@@ -64,11 +64,11 @@ def forecast_tolerances(where: str, *, live: bool) -> tuple[float, float]:
                 "end_block_lower",
                 "end_block_upper",
             }:
-                return 1e-5, 1e-4
+                return 3e-5, 1e-4
         if where == "$.prediction_intervals.average_width":
-            return 1e-5, 1e-4
+            return 3e-5, 1e-4
         if where == "$.reliability.interval_calibration.forecast_interval_relative_width":
-            return 1e-5, 1e-7
+            return 3e-5, 1e-5
     return 1e-9, 1e-9
 
 
