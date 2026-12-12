@@ -13,20 +13,26 @@ from app.api.intelligence.features import create_feature_router
 from app.api.intelligence.forecasting import create_forecasting_router
 from app.api.intelligence.lifecycle import create_lifecycle_router
 from app.api.intelligence.market import create_market_router
+from app.api.intelligence.real import create_real_router
 from app.api.intelligence.recommendations import create_recommendation_router
 from app.api.intelligence.similarity import create_similarity_router
 from app.api.intelligence.system import create_system_router
 from app.api.intelligence.telemetry import create_telemetry_router, install_http_telemetry
+from app.api.intelligence.unified import create_unified_router
 from app.core.config import Settings
 from app.core.telemetry import Telemetry
+from app.data.wikidata import WikidataSearch
 from app.dataset import load_dataset, sha256
 from app.intelligence.analysis import AnalysisService
 from app.intelligence.forecasting.artifacts import DEFAULT_ARTIFACT_DIR
 from app.intelligence.forecasting.service import ForecastService
 from app.intelligence.lifecycle.service import LifecycleService
 from app.intelligence.market import MarketService
+from app.intelligence.public_interest import PublicInterestService
+from app.intelligence.real import RealCatalog
 from app.intelligence.recommendations import RecommendationService
 from app.intelligence.similarity import SimilarityService
+from app.intelligence.unified import UnifiedService
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +74,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if service is not None and lifecycle is not None
         else None
     )
+    unified = (
+        UnifiedService(service, lifecycle, revision, market, forecasting, similarity, strategy)
+        if service is not None and lifecycle is not None and market is not None
+        else None
+    )
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -96,9 +107,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(create_similarity_router(similarity), prefix=config.api_prefix)
     app.include_router(create_market_router(market), prefix=config.api_prefix)
     app.include_router(create_recommendation_router(strategy), prefix=config.api_prefix)
+    interest = PublicInterestService(config.public_interest_dir)
+    real_catalog = RealCatalog(
+        config.real_dataset_dir,
+        WikidataSearch(config.wikidata_user_agent),
+        public_interest=interest.observed_days(),
+    )
+    app.include_router(
+        create_real_router(real_catalog, interest),
+        prefix=config.api_prefix,
+    )
+    app.include_router(
+        create_unified_router(unified, config.telemetry_enabled), prefix=config.api_prefix
+    )
     app.include_router(
         create_telemetry_router(
-            telemetry, service, lifecycle, forecasting, similarity, market, strategy
+            telemetry, service, lifecycle, forecasting, similarity, market, strategy, unified
         ),
         prefix=config.api_prefix,
     )

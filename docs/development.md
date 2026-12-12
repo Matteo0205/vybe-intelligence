@@ -12,6 +12,21 @@ Every command in this guide assumes `uv` is on PATH, which is the portable setup
 
 On a Windows checkout that has a local `.tools\uv.exe` and an already synchronized `.venv`, you can start the service immediately with `.\.venv\Scripts\python.exe -m app`. The workspace's VS Code settings discover `.venv` and enable Pytest and Ruff.
 
+```powershell
+# Desktop checkout with a vendored Python installation and uv
+$env:UV_PYTHON_INSTALL_DIR = (Resolve-Path .tools\python).Path
+.\.tools\uv.exe sync --locked
+.\.tools\uv.exe run --locked python -m app
+```
+
+Use the `UV_PYTHON_INSTALL_DIR` line only when this checkout contains `.tools\python`. Once the server responds, warm the actual server process if needed:
+
+```powershell
+uv run --locked python -m scripts.warmup_demo --base-url http://127.0.0.1:8000/api/v1/intelligence
+```
+
+The default core warm-up is bounded. Pass `--extended` for the additional catalog ranking, lifecycle and PCA routes. Keep `APP_DEBUG=false` for demos and trusted-network use so unexpected errors do not send tracebacks. [Demo runbook](demo.md)
+
 ## Environment
 
 Optional values can go in a local `.env` copied from `.env.example`. Process environment variables take precedence. Restart the service after changing configuration.
@@ -96,6 +111,33 @@ git checkout HEAD -- data/synthetic artifacts/forecasting
 ```powershell
 uv run --locked python -m scripts.evaluate_forecasting_independent
 ```
+
+## Real artist data
+
+Real data is optional and kept outside `data/synthetic`. Import authorized daily CSVs with the bundled collector, then point the service at the export. Without `REAL_DATASET_DIR` the service serves identity metadata only. Keep inputs and exports under the ignored `data/real/` or `private/` folders.
+
+```powershell
+uv run --locked python -m vybe_collector import-csv --spec private/import-spec.json --output data/real/bundle
+uv run --locked python -m vybe_collector validate --dataset data/real/bundle --for-handoff
+$env:REAL_DATASET_DIR = "data/real/bundle"
+uv run --locked python -m app
+uv run --locked python -m scripts.benchmark_real_artists --dataset-path data/real/bundle
+```
+
+The roster under `benchmarks/` comes from `scripts.resolve_real_artist_roster` (Wikidata sitelinks as a visibility proxy, not audience popularity).
+
+## Public-interest data
+
+`data/public_interest` is a committed, checksum-verified pageview snapshot used by `/real/.../public-interest` routes. To refresh it and rerun the benchmark:
+
+```powershell
+$env:WIKIMEDIA_CONTACT = "<project contact>"
+uv run --locked python -m scripts.collect_pageviews
+uv run --locked python -m scripts.benchmark_public_interest
+uv run --locked python -m scripts.generate_integration_kit
+```
+
+Raw responses are cached under `private/pageview_cache`, so an interrupted run resumes. Cached files are keyed by article and date range.
 
 ## Troubleshooting
 

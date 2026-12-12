@@ -25,6 +25,8 @@ OpenAI Codex implemented and verified Task 07. Market Opportunity Radar uses the
 
 OpenAI Codex implemented and verified Task 08. Recommendation evidence and actions are produced by deterministic rules using the existing analytical modules. No new dependencies or external data sources were added.
 
+OpenAI Codex implemented and verified Task 09 integration, contracts, warm-up, and backend QA. Unified responses reuse the existing numerical engines, and the warm-up uses the existing HTTPX development dependency. No data providers or libraries were added.
+
 ## Data sources
 
 The service calls no external data provider. `data/synthetic/manifest.json` identifies the dataset, generator version, seed, date range and artifact hashes. Artist identities and daily metrics are fictional. NumPy generates the measurements and Polars stores the daily metrics and separate evaluation labels. Public API responses and exports carry synthetic provenance.
@@ -48,3 +50,11 @@ Lifecycle uses Polars filtering and NumPy median, MAD, percentile, pairwise slop
 - ETS state space models and AICc selection. [statsmodels ETSModel](https://www.statsmodels.org/stable/generated/statsmodels.tsa.exponential_smoothing.ets.ETSModel.html); Hyndman and Athanasopoulos, *Forecasting: Principles and Practice*, 3rd ed., chapters on ETS and forecast accuracy (MASE).
 - Gradient-boosted trees and the native UBJSON model format. [XGBoost documentation](https://xgboost.readthedocs.io/)
 - Split-conformal prediction intervals. Lei, G'Sell, Rinaldo, Tibshirani and Wasserman (2018), "Distribution-Free Predictive Inference for Regression", *Journal of the American Statistical Association*.
+
+## Real artist data (Task 10)
+
+OpenAI Codex started the real-artist adapter, routes, roster and benchmark scripts; Claude Code finished verification, tests, contracts and reporting. Identity metadata comes from Wikidata (CC0), including Wikipedia-language sitelink counts used as a provisional visibility proxy. No real listening history has been collected, and no real-world statistics are claimed.
+
+## Public-interest data (Task 11)
+
+`data/public_interest/` holds daily pageviews from the Wikimedia Analytics API (CC0 1.0), collected on 2026-12-12 for the 100-artist roster, with article titles resolved through Wikidata (CC0). Pageviews measure public interest in a Wikipedia article, not music consumption. Forecasts over them are experimental model predictions. ListenBrainz was probed for feasibility only; none of its data is stored. Claude Code implemented Task 11.

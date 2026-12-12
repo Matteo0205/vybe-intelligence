@@ -106,6 +106,12 @@ def growth_pct(previous: float, recent: float) -> float | None:
     return 100 * (recent / previous - 1) if previous > 0 else None
 
 
+def comparison_means(values: Values, window: int) -> tuple[Values, Values]:
+    """Means over equal earlier and later calendar halves, excluding an odd center day."""
+    half = window // 2
+    return values[:, :half].mean(axis=1), values[:, -half:].mean(axis=1)
+
+
 def concentration(totals: Values) -> CatalogConcentration:
     total = float(totals.sum())
     shares = np.sort(totals / total)[::-1] if total > 0 else np.array([])
@@ -368,8 +374,7 @@ class MarketService:
         selected = [self.artists[i] for i, usable in zip(members, complete, strict=True) if usable]
         count = len(selected)
         coverage = count / len(members) if members else 0
-        half = window // 2
-        previous, recent = matched[:, :half].mean(axis=1), matched[:, -half:].mean(axis=1)
+        previous, recent = comparison_means(matched, window)
         deltas = recent - previous
         previous_total = float(previous.sum()) if count else None
         recent_total = float(recent.sum()) if count else None

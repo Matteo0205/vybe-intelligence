@@ -20,3 +20,5 @@ Thumbs.db
 
 # Offline evaluation workspaces (regenerable; never committed)
 .evaluation/
+private/
+data/real/

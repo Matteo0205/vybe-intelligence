@@ -4603,6 +4603,1136 @@
         }
       }
     },
+    "/api/v1/intelligence/real/artists/search": {
+      "get": {
+        "tags": [
+          "Real Artist Intelligence"
+        ],
+        "summary": "Search",
+        "operationId": "search_api_v1_intelligence_real_artists_search_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100,
+              "title": "Q"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "default": 5,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "live",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Live"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RealSearch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/real/artists": {
+      "get": {
+        "tags": [
+          "Real Artist Intelligence"
+        ],
+        "summary": "Artists",
+        "operationId": "artists_api_v1_intelligence_real_artists_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RealArtistPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/real/artists/{artist_id}": {
+      "get": {
+        "tags": [
+          "Real Artist Intelligence"
+        ],
+        "summary": "Artist",
+        "operationId": "artist_api_v1_intelligence_real_artists__artist_id__get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-real-[0-9a-f]{32}$",
+              "title": "Artist Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RealProfile"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Real artist identity not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/real/artists/{artist_id}/history": {
+      "get": {
+        "tags": [
+          "Real Artist Intelligence"
+        ],
+        "summary": "Artist History",
+        "operationId": "artist_history_api_v1_intelligence_real_artists__artist_id__history_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-real-[0-9a-f]{32}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 180,
+              "minimum": 1,
+              "default": 30,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RealHistory"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Real artist identity not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/real/artists/{artist_id}/intelligence": {
+      "get": {
+        "tags": [
+          "Real Artist Intelligence"
+        ],
+        "summary": "Artist Intelligence",
+        "operationId": "artist_intelligence_api_v1_intelligence_real_artists__artist_id__intelligence_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-real-[0-9a-f]{32}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RealIntelligence"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Real artist identity not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/real/artists/{artist_id}/forecast": {
+      "get": {
+        "tags": [
+          "Real Artist Intelligence"
+        ],
+        "summary": "Artist Forecast",
+        "operationId": "artist_forecast_api_v1_intelligence_real_artists__artist_id__forecast_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-real-[0-9a-f]{32}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "streams",
+                "listeners"
+              ],
+              "type": "string",
+              "default": "streams",
+              "title": "Metric"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "horizon_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ForecastHorizon",
+              "description": "Forecast horizon in calendar days",
+              "default": 14
+            },
+            "description": "Forecast horizon in calendar days"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RealForecast"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Real artist identity not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Local forecast workers are busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/real/public-interest/coverage": {
+      "get": {
+        "tags": [
+          "Real Artist Intelligence"
+        ],
+        "summary": "Public Interest Coverage",
+        "operationId": "public_interest_coverage_api_v1_intelligence_real_public_interest_coverage_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicInterestCoverage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/real/artists/{artist_id}/public-interest": {
+      "get": {
+        "tags": [
+          "Real Artist Intelligence"
+        ],
+        "summary": "Public Interest History",
+        "operationId": "public_interest_history_api_v1_intelligence_real_artists__artist_id__public_interest_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-real-[0-9a-f]{32}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 180,
+              "minimum": 1,
+              "default": 30,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicInterestHistory"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Real artist identity not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/real/artists/{artist_id}/public-interest/intelligence": {
+      "get": {
+        "tags": [
+          "Real Artist Intelligence"
+        ],
+        "summary": "Public Interest Intelligence",
+        "operationId": "public_interest_intelligence_api_v1_intelligence_real_artists__artist_id__public_interest_intelligence_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-real-[0-9a-f]{32}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicInterestIntelligence"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Real artist identity not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/real/artists/{artist_id}/public-interest/forecast": {
+      "get": {
+        "tags": [
+          "Real Artist Intelligence"
+        ],
+        "summary": "Public Interest Forecast",
+        "operationId": "public_interest_forecast_api_v1_intelligence_real_artists__artist_id__public_interest_forecast_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-real-[0-9a-f]{32}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "horizon_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ForecastHorizon",
+              "description": "Forecast horizon in calendar days",
+              "default": 14
+            },
+            "description": "Forecast horizon in calendar days"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicInterestForecast"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Real artist identity not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Local forecast workers are busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/real/dataset/coverage": {
+      "get": {
+        "tags": [
+          "Real Artist Intelligence"
+        ],
+        "summary": "Coverage",
+        "operationId": "coverage_api_v1_intelligence_real_dataset_coverage_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RealCoverage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/real/system/capabilities": {
+      "get": {
+        "tags": [
+          "Real Artist Intelligence"
+        ],
+        "summary": "Capabilities",
+        "operationId": "capabilities_api_v1_intelligence_real_system_capabilities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RealDatasetStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/artists/{artist_id}/intelligence": {
+      "get": {
+        "tags": [
+          "Unified Intelligence"
+        ],
+        "summary": "Artist Intelligence",
+        "operationId": "artist_intelligence_api_v1_intelligence_artists__artist_id__intelligence_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "horizon_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ForecastHorizon",
+              "description": "Forecast horizon in calendar days",
+              "default": 14
+            },
+            "description": "Forecast horizon in calendar days"
+          },
+          {
+            "name": "interval_level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/IntervalLevel",
+              "description": "Nominal prediction interval level, percent",
+              "default": 80
+            },
+            "description": "Nominal prediction interval level, percent"
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/ArtistSection"
+                      },
+                      {
+                        "const": "full",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "maxItems": 11
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Repeat to select sections, or use include=full by itself",
+              "title": "Include"
+            },
+            "description": "Repeat to select sections, or use include=full by itself"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtistIntelligence"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artist ID not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Conflicting section selection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/catalog/overview": {
+      "get": {
+        "tags": [
+          "Unified Intelligence"
+        ],
+        "summary": "Catalog Overview",
+        "operationId": "catalog_overview_api_v1_intelligence_catalog_overview_get",
+        "parameters": [
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogSection"
+                  },
+                  "maxItems": 3
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Repeat to include optional catalog sections",
+              "title": "Include"
+            },
+            "description": "Repeat to include optional catalog sections"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10,
+              "minimum": 1,
+              "default": 5,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogOverview"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/system/capabilities": {
+      "get": {
+        "tags": [
+          "Unified Intelligence"
+        ],
+        "summary": "System Capabilities",
+        "operationId": "system_capabilities_api_v1_intelligence_system_capabilities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemCapabilities"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/intelligence/telemetry/summary": {
       "get": {
         "tags": [
@@ -4713,6 +5843,90 @@
         ],
         "title": "ActivityPoint"
       },
+      "ActivitySummary": {
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "End Date"
+          },
+          "expected_observations": {
+            "type": "integer",
+            "title": "Expected Observations"
+          },
+          "observed_observations": {
+            "type": "integer",
+            "title": "Observed Observations"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "observed_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Streams"
+          },
+          "average_daily_observed_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Daily Observed Streams"
+          },
+          "latest_observed_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Observed Date"
+          },
+          "latest_observed_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Observed Streams"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start_date",
+          "end_date",
+          "expected_observations",
+          "observed_observations",
+          "coverage",
+          "observed_streams",
+          "average_daily_observed_streams",
+          "latest_observed_date",
+          "latest_observed_streams"
+        ],
+        "title": "ActivitySummary"
+      },
       "AnalysisMode": {
         "type": "string",
         "enum": [
@@ -4730,6 +5944,437 @@
           90
         ],
         "title": "AnalysisWindow"
+      },
+      "AnalyticalSection_ActivitySummary_": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SectionStatus",
+            "default": "not_requested"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActivitySummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnalyticalSection[ActivitySummary]"
+      },
+      "AnalyticalSection_ArtistAnomalies_": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SectionStatus",
+            "default": "not_requested"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtistAnomalies"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnalyticalSection[ArtistAnomalies]"
+      },
+      "AnalyticalSection_ArtistForecast_": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SectionStatus",
+            "default": "not_requested"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtistForecast"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnalyticalSection[ArtistForecast]"
+      },
+      "AnalyticalSection_ArtistRecommendations_": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SectionStatus",
+            "default": "not_requested"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtistRecommendations"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnalyticalSection[ArtistRecommendations]"
+      },
+      "AnalyticalSection_ArtistSignals_": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SectionStatus",
+            "default": "not_requested"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtistSignals"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnalyticalSection[ArtistSignals]"
+      },
+      "AnalyticalSection_BreakoutProfile_": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SectionStatus",
+            "default": "not_requested"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BreakoutProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnalyticalSection[BreakoutProfile]"
+      },
+      "AnalyticalSection_CatalogCohort_": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SectionStatus",
+            "default": "not_requested"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatalogCohort"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnalyticalSection[CatalogCohort]"
+      },
+      "AnalyticalSection_LifecycleProfile_": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SectionStatus",
+            "default": "not_requested"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LifecycleProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnalyticalSection[LifecycleProfile]"
+      },
+      "AnalyticalSection_SimilarArtists_": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SectionStatus",
+            "default": "not_requested"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SimilarArtists"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnalyticalSection[SimilarArtists]"
+      },
+      "AnalyticalSection_TrendDNA_": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SectionStatus",
+            "default": "not_requested"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrendDNA"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnalyticalSection[TrendDNA]"
+      },
+      "AnalyticalSection_dict_LifecycleState__int__": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SectionStatus",
+            "default": "not_requested"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "propertyNames": {
+                  "$ref": "#/components/schemas/LifecycleState"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnalyticalSection[dict[LifecycleState, int]]"
+      },
+      "AnalyticalSection_list_CatalogCohort__": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SectionStatus",
+            "default": "not_requested"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CatalogCohort"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnalyticalSection[list[CatalogCohort]]"
+      },
+      "AnalyticalSection_list_RankingEntry__": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SectionStatus",
+            "default": "not_requested"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RankingEntry"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnalyticalSection[list[RankingEntry]]"
       },
       "AnomalyEvent": {
         "properties": {
@@ -5586,6 +7231,112 @@
         ],
         "title": "ArtistForecastEvaluation"
       },
+      "ArtistIntelligence": {
+        "properties": {
+          "intelligence_version": {
+            "type": "string",
+            "title": "Intelligence Version"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "dataset_revision": {
+            "type": "string",
+            "title": "Dataset Revision"
+          },
+          "data_source": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Data Source"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "artist": {
+            "$ref": "#/components/schemas/Artist"
+          },
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-[0-9]{3}$",
+            "title": "Artist Id"
+          },
+          "artist_name": {
+            "type": "string",
+            "title": "Artist Name"
+          },
+          "forecast_horizon_days": {
+            "$ref": "#/components/schemas/ForecastHorizon"
+          },
+          "interval_level": {
+            "$ref": "#/components/schemas/IntervalLevel"
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "available",
+              "partial",
+              "insufficient_data",
+              "unavailable"
+            ],
+            "title": "Availability"
+          },
+          "requested_sections": {
+            "items": {
+              "$ref": "#/components/schemas/ArtistSection"
+            },
+            "type": "array",
+            "title": "Requested Sections"
+          },
+          "sections": {
+            "$ref": "#/components/schemas/IntelligenceSections"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "intelligence_version",
+          "provenance",
+          "dataset_id",
+          "dataset_revision",
+          "data_source",
+          "as_of",
+          "window_days",
+          "artist",
+          "artist_id",
+          "artist_name",
+          "forecast_horizon_days",
+          "interval_level",
+          "availability",
+          "requested_sections",
+          "sections",
+          "warnings",
+          "limitations"
+        ],
+        "title": "ArtistIntelligence"
+      },
       "ArtistProfile": {
         "properties": {
           "provenance": {
@@ -5811,6 +7562,21 @@
           "regimes"
         ],
         "title": "ArtistRegimes"
+      },
+      "ArtistSection": {
+        "type": "string",
+        "enum": [
+          "activity",
+          "trend_dna",
+          "breakout",
+          "lifecycle",
+          "signals",
+          "anomalies",
+          "forecast",
+          "similarity",
+          "market",
+          "recommendations"
+        ]
       },
       "ArtistSignals": {
         "properties": {
@@ -6479,6 +8245,99 @@
         ],
         "title": "CandidateScore"
       },
+      "CatalogActivity": {
+        "properties": {
+          "observed_artist_days": {
+            "type": "integer",
+            "title": "Observed Artist Days"
+          },
+          "expected_artist_days": {
+            "type": "integer",
+            "title": "Expected Artist Days"
+          },
+          "observation_coverage": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "observed_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Streams"
+          },
+          "observed_day_count": {
+            "type": "integer",
+            "title": "Observed Day Count"
+          },
+          "average_daily_observed_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Daily Observed Streams"
+          },
+          "comparable_artist_count": {
+            "type": "integer",
+            "title": "Comparable Artist Count"
+          },
+          "previous_daily_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Daily Streams"
+          },
+          "recent_daily_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recent Daily Streams"
+          },
+          "comparable_growth_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comparable Growth Pct"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "observed_artist_days",
+          "expected_artist_days",
+          "observation_coverage",
+          "observed_streams",
+          "observed_day_count",
+          "average_daily_observed_streams",
+          "comparable_artist_count",
+          "previous_daily_streams",
+          "recent_daily_streams",
+          "comparable_growth_pct"
+        ],
+        "title": "CatalogActivity"
+      },
       "CatalogCohort": {
         "properties": {
           "dimension": {
@@ -6736,6 +8595,102 @@
         ],
         "title": "CatalogConcentration"
       },
+      "CatalogOverview": {
+        "properties": {
+          "intelligence_version": {
+            "type": "string",
+            "title": "Intelligence Version"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "dataset_revision": {
+            "type": "string",
+            "title": "Dataset Revision"
+          },
+          "data_source": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Data Source"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetSummary"
+          },
+          "genre_artist_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Genre Artist Counts"
+          },
+          "country_artist_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Country Artist Counts"
+          },
+          "activity": {
+            "$ref": "#/components/schemas/CatalogActivity"
+          },
+          "breakout": {
+            "$ref": "#/components/schemas/AnalyticalSection_list_RankingEntry__"
+          },
+          "market": {
+            "$ref": "#/components/schemas/AnalyticalSection_list_CatalogCohort__"
+          },
+          "lifecycle": {
+            "$ref": "#/components/schemas/AnalyticalSection_dict_LifecycleState__int__"
+          },
+          "unavailable_metrics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Unavailable Metrics"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "intelligence_version",
+          "provenance",
+          "dataset_id",
+          "dataset_revision",
+          "data_source",
+          "as_of",
+          "window_days",
+          "dataset",
+          "genre_artist_counts",
+          "country_artist_counts",
+          "activity",
+          "breakout",
+          "market",
+          "lifecycle",
+          "unavailable_metrics",
+          "limitations"
+        ],
+        "title": "CatalogOverview"
+      },
       "CatalogScore": {
         "properties": {
           "base_score": {
@@ -6795,6 +8750,14 @@
           "unavailable_reason"
         ],
         "title": "CatalogScore"
+      },
+      "CatalogSection": {
+        "type": "string",
+        "enum": [
+          "breakout",
+          "market",
+          "lifecycle"
+        ]
       },
       "Category": {
         "type": "string",
@@ -9650,6 +11613,47 @@
           "experimental_long_horizon"
         ]
       },
+      "IntelligenceSections": {
+        "properties": {
+          "activity": {
+            "$ref": "#/components/schemas/AnalyticalSection_ActivitySummary_"
+          },
+          "trend_dna": {
+            "$ref": "#/components/schemas/AnalyticalSection_TrendDNA_"
+          },
+          "breakout": {
+            "$ref": "#/components/schemas/AnalyticalSection_BreakoutProfile_"
+          },
+          "lifecycle": {
+            "$ref": "#/components/schemas/AnalyticalSection_LifecycleProfile_"
+          },
+          "signals": {
+            "$ref": "#/components/schemas/AnalyticalSection_ArtistSignals_"
+          },
+          "anomalies": {
+            "$ref": "#/components/schemas/AnalyticalSection_ArtistAnomalies_"
+          },
+          "forecast": {
+            "$ref": "#/components/schemas/AnalyticalSection_ArtistForecast_"
+          },
+          "similarity": {
+            "$ref": "#/components/schemas/AnalyticalSection_SimilarArtists_"
+          },
+          "market": {
+            "$ref": "#/components/schemas/AnalyticalSection_CatalogCohort_"
+          },
+          "recommendations": {
+            "$ref": "#/components/schemas/AnalyticalSection_ArtistRecommendations_"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "IntelligenceSections"
+      },
+      "InterestMetric": {
+        "type": "string",
+        "const": "public_interest_views"
+      },
       "IntervalCalibrationEvidence": {
         "properties": {
           "available": {
@@ -11090,6 +13094,14 @@
         ],
         "title": "MarketTrends"
       },
+      "Metric": {
+        "type": "string",
+        "enum": [
+          "streams",
+          "listeners",
+          "saves"
+        ]
+      },
       "MetricDescription": {
         "properties": {
           "metric": {
@@ -11336,6 +13348,43 @@
           "explanation"
         ],
         "title": "ModelSelection"
+      },
+      "ModuleCapability": {
+        "properties": {
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable",
+              "degraded",
+              "disabled"
+            ],
+            "title": "Status"
+          },
+          "experimental": {
+            "type": "boolean",
+            "title": "Experimental",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "status"
+        ],
+        "title": "ModuleCapability"
       },
       "NonNegative": {
         "type": "number",
@@ -12170,6 +14219,581 @@
         ],
         "title": "Provenance"
       },
+      "PublicInterestAnomaly": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "observed_views": {
+            "type": "number",
+            "title": "Observed Views"
+          },
+          "expected_views": {
+            "type": "number",
+            "title": "Expected Views"
+          },
+          "robust_z": {
+            "type": "number",
+            "title": "Robust Z"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "observed_views",
+          "expected_views",
+          "robust_z"
+        ],
+        "title": "PublicInterestAnomaly"
+      },
+      "PublicInterestCoverage": {
+        "properties": {
+          "metric": {
+            "$ref": "#/components/schemas/InterestMetric",
+            "default": "public_interest_views"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "not_available"
+            ],
+            "title": "Status"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "license": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "requested_artists": {
+            "type": "integer",
+            "title": "Requested Artists"
+          },
+          "artists_with_observations": {
+            "type": "integer",
+            "title": "Artists With Observations"
+          },
+          "observed_artist_days": {
+            "type": "integer",
+            "title": "Observed Artist Days"
+          },
+          "expected_artist_days": {
+            "type": "integer",
+            "title": "Expected Artist Days"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "source",
+          "license",
+          "revision",
+          "period_start",
+          "period_end",
+          "requested_artists",
+          "artists_with_observations",
+          "observed_artist_days",
+          "expected_artist_days",
+          "limitations"
+        ],
+        "title": "PublicInterestCoverage"
+      },
+      "PublicInterestForecast": {
+        "properties": {
+          "metric": {
+            "$ref": "#/components/schemas/InterestMetric",
+            "default": "public_interest_views"
+          },
+          "artist": {
+            "$ref": "#/components/schemas/RealIdentity"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicInterestProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "availability": {
+            "$ref": "#/components/schemas/RealCapability"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "source": {
+            "type": "string",
+            "const": "forecast",
+            "title": "Source",
+            "default": "forecast"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "horizon_days": {
+            "type": "integer",
+            "title": "Horizon Days"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "ets_configuration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ets Configuration"
+          },
+          "fallback_used": {
+            "type": "boolean",
+            "title": "Fallback Used"
+          },
+          "fallback_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Reason"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/RealForecastPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "prediction_interval_reason": {
+            "type": "string",
+            "title": "Prediction Interval Reason",
+            "default": "no_public_interest_calibration"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist",
+          "provenance",
+          "availability",
+          "limitations",
+          "as_of",
+          "horizon_days",
+          "model",
+          "ets_configuration",
+          "fallback_used",
+          "fallback_reason",
+          "points"
+        ],
+        "title": "PublicInterestForecast"
+      },
+      "PublicInterestHistory": {
+        "properties": {
+          "metric": {
+            "$ref": "#/components/schemas/InterestMetric",
+            "default": "public_interest_views"
+          },
+          "artist": {
+            "$ref": "#/components/schemas/RealIdentity"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicInterestProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "availability": {
+            "$ref": "#/components/schemas/RealCapability"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "source": {
+            "type": "string",
+            "const": "observed_public_interest",
+            "title": "Source",
+            "default": "observed_public_interest"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PublicInterestObservation"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist",
+          "provenance",
+          "availability",
+          "limitations",
+          "as_of",
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "PublicInterestHistory"
+      },
+      "PublicInterestIntelligence": {
+        "properties": {
+          "metric": {
+            "$ref": "#/components/schemas/InterestMetric",
+            "default": "public_interest_views"
+          },
+          "artist": {
+            "$ref": "#/components/schemas/RealIdentity"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicInterestProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "availability": {
+            "$ref": "#/components/schemas/RealCapability"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "source": {
+            "type": "string",
+            "const": "derived",
+            "title": "Source",
+            "default": "derived"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "window_days": {
+            "type": "integer",
+            "title": "Window Days"
+          },
+          "observed_view_days": {
+            "type": "integer",
+            "title": "Observed View Days"
+          },
+          "momentum_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Momentum Pct"
+          },
+          "acceleration_pct_of_median_per_day": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceleration Pct Of Median Per Day"
+          },
+          "consistency": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consistency"
+          },
+          "anomaly_eligible_days": {
+            "type": "integer",
+            "title": "Anomaly Eligible Days"
+          },
+          "anomalies": {
+            "items": {
+              "$ref": "#/components/schemas/PublicInterestAnomaly"
+            },
+            "type": "array",
+            "title": "Anomalies"
+          },
+          "capabilities": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RealCapability"
+            },
+            "type": "object",
+            "title": "Capabilities"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist",
+          "provenance",
+          "availability",
+          "limitations",
+          "as_of",
+          "window_days",
+          "observed_view_days",
+          "momentum_pct",
+          "acceleration_pct_of_median_per_day",
+          "consistency",
+          "anomaly_eligible_days",
+          "anomalies",
+          "capabilities"
+        ],
+        "title": "PublicInterestIntelligence"
+      },
+      "PublicInterestObservation": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "public_interest_views": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Interest Views",
+            "description": "null means not reported"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "public_interest_views"
+        ],
+        "title": "PublicInterestObservation"
+      },
+      "PublicInterestProvenance": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "default": "Wikimedia Analytics API"
+          },
+          "license": {
+            "type": "string",
+            "title": "License"
+          },
+          "project": {
+            "type": "string",
+            "title": "Project"
+          },
+          "access": {
+            "type": "string",
+            "title": "Access"
+          },
+          "agent": {
+            "type": "string",
+            "title": "Agent"
+          },
+          "article_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Article Title"
+          },
+          "collected_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Collected At"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "observed_days": {
+            "type": "integer",
+            "title": "Observed Days"
+          },
+          "expected_days": {
+            "type": "integer",
+            "title": "Expected Days"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "license",
+          "project",
+          "access",
+          "agent",
+          "article_title",
+          "collected_at",
+          "period_start",
+          "period_end",
+          "revision",
+          "observed_days",
+          "expected_days"
+        ],
+        "title": "PublicInterestProvenance"
+      },
       "QualityStatus": {
         "type": "string",
         "enum": [
@@ -12521,6 +15145,969 @@
           "interpretation"
         ],
         "title": "RankingReliability"
+      },
+      "RealAnomaly": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "observed_streams": {
+            "type": "number",
+            "title": "Observed Streams"
+          },
+          "expected_streams": {
+            "type": "number",
+            "title": "Expected Streams"
+          },
+          "robust_z": {
+            "type": "number",
+            "title": "Robust Z"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "observed_streams",
+          "expected_streams",
+          "robust_z"
+        ],
+        "title": "RealAnomaly"
+      },
+      "RealArtistPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RealProfile"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "RealArtistPage"
+      },
+      "RealAvailability": {
+        "type": "string",
+        "enum": [
+          "available",
+          "unavailable"
+        ]
+      },
+      "RealCapability": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/RealAvailability"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "reason"
+        ],
+        "title": "RealCapability"
+      },
+      "RealCoverage": {
+        "properties": {
+          "dataset": {
+            "$ref": "#/components/schemas/RealDatasetStatus"
+          },
+          "artists": {
+            "$ref": "#/components/schemas/RealArtistPage"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset",
+          "artists"
+        ],
+        "title": "RealCoverage"
+      },
+      "RealDatasetStatus": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "not_configured",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "dataset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "collected_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collected At"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "imported_artists": {
+            "type": "integer",
+            "title": "Imported Artists"
+          },
+          "metadata_only_artists": {
+            "type": "integer",
+            "title": "Metadata Only Artists"
+          },
+          "exposed_artist_days": {
+            "type": "integer",
+            "title": "Exposed Artist Days"
+          },
+          "history_metrics": {
+            "items": {
+              "$ref": "#/components/schemas/Metric"
+            },
+            "type": "array",
+            "title": "History Metrics"
+          },
+          "forecast_metrics": {
+            "items": {
+              "$ref": "#/components/schemas/RealForecastMetric"
+            },
+            "type": "array",
+            "title": "Forecast Metrics"
+          },
+          "forecastable_artists": {
+            "type": "integer",
+            "title": "Forecastable Artists"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "dataset_id",
+          "revision",
+          "collected_at",
+          "period_start",
+          "period_end",
+          "imported_artists",
+          "metadata_only_artists",
+          "exposed_artist_days",
+          "history_metrics",
+          "forecast_metrics",
+          "forecastable_artists",
+          "limitations"
+        ],
+        "title": "RealDatasetStatus"
+      },
+      "RealForecast": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "const": "forecast",
+            "title": "Source",
+            "default": "forecast"
+          },
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-real-[0-9a-f]{32}$",
+            "title": "Artist Id"
+          },
+          "dataset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "metric": {
+            "$ref": "#/components/schemas/RealForecastMetric"
+          },
+          "horizon_days": {
+            "$ref": "#/components/schemas/ForecastHorizon"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/RealCapability"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "ets_configuration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ets Configuration"
+          },
+          "fallback_used": {
+            "type": "boolean",
+            "title": "Fallback Used"
+          },
+          "fallback_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Reason"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/RealForecastPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "prediction_interval_reason": {
+            "type": "string",
+            "const": "no_real_data_calibration",
+            "title": "Prediction Interval Reason",
+            "default": "no_real_data_calibration"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist_id",
+          "dataset_id",
+          "as_of",
+          "metric",
+          "horizon_days",
+          "availability",
+          "model",
+          "ets_configuration",
+          "fallback_used",
+          "fallback_reason",
+          "points"
+        ],
+        "title": "RealForecast"
+      },
+      "RealForecastMetric": {
+        "type": "string",
+        "enum": [
+          "streams",
+          "listeners"
+        ]
+      },
+      "RealForecastPoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "lower_bound": {
+            "type": "null",
+            "title": "Lower Bound"
+          },
+          "upper_bound": {
+            "type": "null",
+            "title": "Upper Bound"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "value"
+        ],
+        "title": "RealForecastPoint"
+      },
+      "RealHistory": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "const": "real_observed",
+            "title": "Source",
+            "default": "real_observed"
+          },
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-real-[0-9a-f]{32}$",
+            "title": "Artist Id"
+          },
+          "dataset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/RealCapability"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RealMetricAccess"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Metric"
+            },
+            "type": "object",
+            "title": "Metrics"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RealObservation"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist_id",
+          "dataset_id",
+          "as_of",
+          "availability",
+          "metrics",
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "RealHistory"
+      },
+      "RealIdentity": {
+        "properties": {
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-real-[0-9a-f]{32}$",
+            "title": "Artist Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "provider_ids": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Provider Ids"
+          },
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Aliases"
+          },
+          "genre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Genre"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "identity_source": {
+            "type": "string",
+            "enum": [
+              "collector",
+              "wikidata"
+            ],
+            "title": "Identity Source"
+          },
+          "match_status": {
+            "type": "string",
+            "enum": [
+              "verified_identity",
+              "candidate"
+            ],
+            "title": "Match Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist_id",
+          "name",
+          "provider_ids",
+          "aliases",
+          "genre",
+          "country",
+          "identity_source",
+          "match_status"
+        ],
+        "title": "RealIdentity"
+      },
+      "RealIntelligence": {
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/RealProfile"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "trend": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RealTrend"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "profile",
+          "as_of",
+          "window_days",
+          "trend"
+        ],
+        "title": "RealIntelligence"
+      },
+      "RealMetricAccess": {
+        "properties": {
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
+          "retain_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retain Until"
+          },
+          "descriptive": {
+            "type": "boolean",
+            "title": "Descriptive"
+          },
+          "forecasting": {
+            "type": "boolean",
+            "title": "Forecasting"
+          },
+          "model_training": {
+            "type": "boolean",
+            "title": "Model Training"
+          },
+          "handoff": {
+            "type": "boolean",
+            "title": "Handoff"
+          },
+          "definition": {
+            "type": "string",
+            "title": "Definition"
+          },
+          "observed_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Days"
+          },
+          "missing_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing Days"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_id",
+          "provider",
+          "timezone",
+          "channel",
+          "scope",
+          "retain_until",
+          "descriptive",
+          "forecasting",
+          "model_training",
+          "handoff",
+          "definition",
+          "observed_days",
+          "missing_days"
+        ],
+        "title": "RealMetricAccess"
+      },
+      "RealObservation": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "streams": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Streams"
+          },
+          "listeners": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listeners"
+          },
+          "saves": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saves"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "streams",
+          "listeners",
+          "saves"
+        ],
+        "title": "RealObservation"
+      },
+      "RealProfile": {
+        "properties": {
+          "artist": {
+            "$ref": "#/components/schemas/RealIdentity"
+          },
+          "dataset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "historical_data_available": {
+            "type": "boolean",
+            "title": "Historical Data Available"
+          },
+          "capabilities": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RealCapability"
+            },
+            "type": "object",
+            "title": "Capabilities"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RealMetricAccess"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Metric"
+            },
+            "type": "object",
+            "title": "Metrics"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist",
+          "dataset_id",
+          "revision",
+          "historical_data_available",
+          "capabilities",
+          "metrics"
+        ],
+        "title": "RealProfile"
+      },
+      "RealSearch": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "provider": {
+            "type": "string",
+            "const": "wikidata",
+            "title": "Provider",
+            "default": "wikidata"
+          },
+          "provider_status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "not_requested",
+              "rate_limited",
+              "busy",
+              "unavailable"
+            ],
+            "title": "Provider Status"
+          },
+          "ambiguous": {
+            "type": "boolean",
+            "title": "Ambiguous"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RealProfile"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "query",
+          "provider_status",
+          "ambiguous",
+          "items"
+        ],
+        "title": "RealSearch"
+      },
+      "RealTrend": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "const": "derived",
+            "title": "Source",
+            "default": "derived"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "observed_stream_days": {
+            "type": "integer",
+            "title": "Observed Stream Days"
+          },
+          "momentum_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Momentum Pct"
+          },
+          "acceleration_pct_of_median_per_day": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceleration Pct Of Median Per Day"
+          },
+          "consistency": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consistency"
+          },
+          "anomaly_eligible_days": {
+            "type": "integer",
+            "title": "Anomaly Eligible Days"
+          },
+          "anomalies": {
+            "items": {
+              "$ref": "#/components/schemas/RealAnomaly"
+            },
+            "type": "array",
+            "title": "Anomalies"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "as_of",
+          "window_days",
+          "observed_stream_days",
+          "momentum_pct",
+          "acceleration_pct_of_median_per_day",
+          "consistency",
+          "anomaly_eligible_days",
+          "anomalies",
+          "limitations"
+        ],
+        "title": "RealTrend"
       },
       "Recommendation": {
         "properties": {
@@ -13283,6 +16870,16 @@
           "interpretation"
         ],
         "title": "ScoringDefinitions"
+      },
+      "SectionStatus": {
+        "type": "string",
+        "enum": [
+          "available",
+          "unavailable",
+          "not_requested",
+          "insufficient_data",
+          "error"
+        ]
       },
       "Sensitivity": {
         "properties": {
@@ -14129,6 +17726,159 @@
           "instruction"
         ],
         "title": "SuggestedAction"
+      },
+      "SystemCapabilities": {
+        "properties": {
+          "backend_available": {
+            "type": "boolean",
+            "const": true,
+            "title": "Backend Available",
+            "default": true
+          },
+          "dataset_available": {
+            "type": "boolean",
+            "title": "Dataset Available"
+          },
+          "data_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "synthetic"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Source"
+          },
+          "dataset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id"
+          },
+          "dataset_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Revision"
+          },
+          "forecast_artifacts": {
+            "type": "string",
+            "enum": [
+              "available",
+              "missing",
+              "incompatible",
+              "not_configured"
+            ],
+            "title": "Forecast Artifacts"
+          },
+          "forecast_snapshot_available": {
+            "type": "boolean",
+            "title": "Forecast Snapshot Available"
+          },
+          "modules": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ModuleCapability"
+            },
+            "type": "object",
+            "title": "Modules"
+          },
+          "analysis_windows": {
+            "items": {
+              "$ref": "#/components/schemas/AnalysisWindow"
+            },
+            "type": "array",
+            "title": "Analysis Windows"
+          },
+          "forecast_horizons": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastHorizon"
+            },
+            "type": "array",
+            "title": "Forecast Horizons"
+          },
+          "forecast_metrics": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastMetricName"
+            },
+            "type": "array",
+            "title": "Forecast Metrics"
+          },
+          "interval_levels": {
+            "items": {
+              "$ref": "#/components/schemas/IntervalLevel"
+            },
+            "type": "array",
+            "title": "Interval Levels"
+          },
+          "similarity_modes": {
+            "items": {
+              "$ref": "#/components/schemas/SimilarityMode"
+            },
+            "type": "array",
+            "title": "Similarity Modes"
+          },
+          "default_artist_sections": {
+            "items": {
+              "$ref": "#/components/schemas/ArtistSection"
+            },
+            "type": "array",
+            "title": "Default Artist Sections"
+          },
+          "artist_sections": {
+            "items": {
+              "$ref": "#/components/schemas/ArtistSection"
+            },
+            "type": "array",
+            "title": "Artist Sections"
+          },
+          "catalog_sections": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogSection"
+            },
+            "type": "array",
+            "title": "Catalog Sections"
+          },
+          "unavailable_metrics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Unavailable Metrics"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_available",
+          "data_source",
+          "dataset_id",
+          "dataset_revision",
+          "forecast_artifacts",
+          "forecast_snapshot_available",
+          "modules",
+          "analysis_windows",
+          "forecast_horizons",
+          "forecast_metrics",
+          "interval_levels",
+          "similarity_modes",
+          "default_artist_sections",
+          "artist_sections",
+          "catalog_sections",
+          "unavailable_metrics"
+        ],
+        "title": "SystemCapabilities"
       },
       "SystemInfoResponse": {
         "properties": {

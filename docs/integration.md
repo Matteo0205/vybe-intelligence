@@ -61,6 +61,9 @@ Paths in this table are relative to the configured Intelligence base URL. Succes
 | `GET /market/definitions` | Supported metrics, thresholds, score and limitations |
 | `GET /artists/{artist_id}/recommendations` | Prioritized decisions to investigate, evidence and linked risks |
 | `GET /recommendations/definitions` | Versioned criteria, priority policy and limitations |
+| `GET /artists/{artist_id}/intelligence` | Artist profile with typed, selectively computed sections |
+| `GET /catalog/overview` | Catalog activity, roster counts and optional ranking or lifecycle context |
+| `GET /system/capabilities` | Modules, supported configurations and runtime readiness |
 | `GET /forecasting/summary` | Catalog forecast coverage, models used and growth distribution |
 | `GET /dataset/summary` | Provenance, dimensions and date range |
 | `GET /exports/artists.json` | Complete roster with provenance |
@@ -93,6 +96,10 @@ Market responses describe the synthetic catalog at an inclusive cutoff. Use `com
 ## Strategic recommendations
 
 The frontend, AI Studio and simulator share the recommendation contract. Use `suggested_action.code` as a decision identifier, retain the evidence source and cutoff, and carry the `risks` even when filtering the displayed actions. [Cross-service contract and examples](../integration/README.md#strategic-recommendations)
+
+## Unified intelligence
+
+Request the core artist profile first, then use repeated `include` parameters for the sections needed by each view. All sections share one dataset revision and inclusive cutoff. Forecast uses streams and the requested horizon and interval. The recommendation engine retains its fixed 14-day, 80% snapshot policy. [Cross-service handoff](../integration/CROSS_SERVICE_HANDOFF.md)
 
 ## CORS
 

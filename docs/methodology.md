@@ -1,5 +1,9 @@
 # Trend DNA methodology
 
+[Unified Intelligence](architecture.md) composes the existing engines at one cutoff. Its catalog overview reuses the Market Radar complete-cohort comparison. [Cross-service semantics](../integration/CROSS_SERVICE_HANDOFF.md)
+
+The selected forecasting ensemble's canonical streams WAPE is 10.0%, 11.3% and 13.8% at 7, 14 and 30 days. An independent seed of the same generator gives 10.4%, 11.6% and 13.8%. Its 7-day streams MASE was 1.069 against 1.698 for naive, approximately 37% lower. All figures describe synthetic data. The 30-day holdout uses one origin, and the 30-day breakout ranking and long-horizon interval width remain limitations. [Canonical evaluation](forecasting_evaluation.json) · [Independent evaluation](forecasting_generalization.md)
+
 The [Strategic Recommendations methodology](recommendations.md) describes the versioned criteria that turn observed Trend DNA and other analytical evidence into actions and risks for review.
 
 The [Market Intelligence methodology](market_intelligence.md) defines balanced-catalog stream growth, concentration and the weighted opportunity score.

@@ -35,6 +35,8 @@ type Operation = Literal[
     "market_opportunities",
     "market_trends",
     "recommendations_uncached",
+    "unified_artist_uncached",
+    "unified_catalog",
 ]
 type LifecycleOutcome = Literal["classified", "unavailable", "error"]
 type ForecastOutcome = Literal[

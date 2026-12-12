@@ -85,6 +85,35 @@ RECOMMENDATION_EXAMPLES = {
     ),
     "recommendation_definitions.json": f"{PREFIX}/recommendations/definitions",
 }
+UNIFIED_EXAMPLES = {
+    "artist_intelligence.json": f"{PREFIX}/artists/vybe-076/intelligence",
+    "artist_intelligence_full.json": f"{PREFIX}/artists/vybe-016/intelligence?include=full",
+    "artist_intelligence_historical.json": (
+        f"{PREFIX}/artists/vybe-001/intelligence?as_of=2025-04-01"
+        "&include=activity&include=lifecycle&include=forecast&include=recommendations"
+    ),
+    "artist_intelligence_partial.json": (
+        f"{PREFIX}/artists/vybe-076/intelligence?as_of=2025-06-30&include=activity&include=forecast"
+    ),
+    "catalog_overview.json": f"{PREFIX}/catalog/overview?include=breakout&include=market&limit=3",
+    "system_capabilities.json": f"{PREFIX}/system/capabilities",
+}
+# No streaming export is configured, so those routes show unavailable states.
+# Public-interest examples contain real Wikimedia pageviews from data/public_interest.
+REAL_ARTIST = f"{PREFIX}/real/artists/vybe-real-29034778a3dd5ffc89f6fa62ecaea152"
+REAL_EXAMPLES = {
+    "real_artist_search.json": f"{PREFIX}/real/artists/search?q=Shakira&live=false",
+    "real_artists.json": f"{PREFIX}/real/artists?limit=2",
+    "real_artist_profile.json": REAL_ARTIST,
+    "real_artist_history.json": f"{REAL_ARTIST}/history",
+    "real_artist_intelligence.json": f"{REAL_ARTIST}/intelligence",
+    "real_artist_forecast.json": f"{REAL_ARTIST}/forecast",
+    "real_dataset_coverage.json": f"{PREFIX}/real/dataset/coverage?limit=1",
+    "public_interest_coverage.json": f"{PREFIX}/real/public-interest/coverage",
+    "public_interest_history.json": f"{REAL_ARTIST}/public-interest?limit=3",
+    "public_interest_intelligence.json": f"{REAL_ARTIST}/public-interest/intelligence",
+    "public_interest_forecast.json": f"{REAL_ARTIST}/public-interest/forecast",
+}
 ALL_EXAMPLES = (
     EXAMPLES
     | LIFECYCLE_EXAMPLES
@@ -92,6 +121,8 @@ ALL_EXAMPLES = (
     | SIMILARITY_EXAMPLES
     | MARKET_EXAMPLES
     | RECOMMENDATION_EXAMPLES
+    | UNIFIED_EXAMPLES
+    | REAL_EXAMPLES
 )
 
 

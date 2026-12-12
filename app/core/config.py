@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     log_level: LogLevel = "INFO"
     dataset_dir: Path = Path("data/synthetic")
     forecast_artifact_dir: Path | None = None
+    real_dataset_dir: Path | None = None
+    public_interest_dir: Path = Path("data/public_interest")
+    wikidata_user_agent: str = "VYBE-Intelligence/0.1 (HACKSTAGE 2026 artist metadata)"
     telemetry_enabled: bool = False
 
     @field_validator("cors_origins")

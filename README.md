@@ -22,6 +22,10 @@ Market Opportunity Radar adds genre and artist-country cohorts, matched-cohort s
 
 Strategic Recommendations proposes review and monitoring actions from causal catalog evidence, with structured risks and optional market, similarity and forecast context. See [Recommendation rules](docs/recommendations.md).
 
+Real artists (experimental) have isolated routes under `/api/v1/intelligence/real`: identity search always, streaming histories and forecasts only from an authorized export, and real Wikipedia pageviews (public interest, not listening) with their own forecasts. [Frontend guide](integration/README.md) · [Task 10 report](TASK10_REPORT.md) · [Task 11 report](TASK11_REPORT.md)
+
+Unified Intelligence exposes typed artist profiles with selectable sections, a lightweight catalog overview and runtime capability discovery. [Architecture and endpoint inventory](docs/architecture.md) · [Demo runbook](docs/demo.md) · [Cross-service handoff](integration/CROSS_SERVICE_HANDOFF.md)
+
 | Layer | Technology |
 | --- | --- |
 | Runtime and dependency management | Python 3.13 and uv |
@@ -115,6 +119,9 @@ The default base URL for teammates is `http://localhost:8000/api/v1/intelligence
 | GET | `/api/v1/intelligence/market/definitions` | Read metrics, capabilities and score methodology |
 | GET | `/api/v1/intelligence/artists/{artist_id}/recommendations` | Review prioritized actions, evidence and risks |
 | GET | `/api/v1/intelligence/recommendations/definitions` | Read recommendation rules, thresholds and limitations |
+| GET | `/api/v1/intelligence/artists/{artist_id}/intelligence` | Retrieve an artist profile with explicit section availability |
+| GET | `/api/v1/intelligence/catalog/overview` | Read catalog activity and optional leaderboards |
+| GET | `/api/v1/intelligence/system/capabilities` | Discover dataset, forecast artifact and module readiness |
 | GET | `/api/v1/intelligence/forecasting/summary` | Catalog forecast coverage and growth distribution |
 | GET | `/api/v1/intelligence/dataset/summary` | Dataset dimensions and provenance |
 | GET | `/api/v1/intelligence/exports/artists.json` | Full public roster with provenance |

@@ -1,6 +1,117 @@
 /** ISO 8601 calendar date serialized as YYYY-MM-DD. */
 export type ISODate = string;
 
+export type ArtistSection =
+  | "activity" | "trend_dna" | "breakout" | "lifecycle" | "signals" | "anomalies"
+  | "forecast" | "similarity" | "market" | "recommendations";
+export type CatalogSection = "breakout" | "market" | "lifecycle";
+export type SectionStatus =
+  | "available" | "unavailable" | "not_requested" | "insufficient_data" | "error";
+export interface AnalyticalSection<T> {
+  status: SectionStatus;
+  reason: string | null;
+  data: T | null;
+}
+
+export interface ActivitySummary {
+  start_date: ISODate;
+  end_date: ISODate;
+  expected_observations: number;
+  observed_observations: number;
+  coverage: number;
+  observed_streams: number | null;
+  average_daily_observed_streams: number | null;
+  latest_observed_date: ISODate | null;
+  latest_observed_streams: number | null;
+}
+
+export interface IntelligenceSections {
+  activity: AnalyticalSection<ActivitySummary>;
+  trend_dna: AnalyticalSection<TrendDNA>;
+  breakout: AnalyticalSection<BreakoutProfile>;
+  lifecycle: AnalyticalSection<LifecycleProfile>;
+  signals: AnalyticalSection<ArtistSignals>;
+  anomalies: AnalyticalSection<ArtistAnomalies>;
+  forecast: AnalyticalSection<ArtistForecast>;
+  similarity: AnalyticalSection<SimilarArtists>;
+  market: AnalyticalSection<CatalogCohort>;
+  recommendations: AnalyticalSection<ArtistRecommendations>;
+}
+
+export interface IntelligenceContext {
+  intelligence_version: string;
+  provenance: Provenance;
+  dataset_id: string;
+  dataset_revision: string;
+  data_source: "synthetic";
+  as_of: ISODate;
+  window_days: AnalysisWindow;
+}
+
+export interface ArtistIntelligence extends IntelligenceContext {
+  artist: Artist;
+  artist_id: string;
+  artist_name: string;
+  forecast_horizon_days: ForecastHorizon;
+  interval_level: IntervalLevel;
+  availability: "available" | "partial" | "insufficient_data" | "unavailable";
+  requested_sections: ArtistSection[];
+  sections: IntelligenceSections;
+  warnings: string[];
+  limitations: string[];
+}
+
+export interface CatalogActivity {
+  observed_artist_days: number;
+  expected_artist_days: number;
+  observation_coverage: number;
+  observed_streams: number | null;
+  observed_day_count: number;
+  average_daily_observed_streams: number | null;
+  comparable_artist_count: number;
+  previous_daily_streams: number | null;
+  recent_daily_streams: number | null;
+  comparable_growth_pct: number | null;
+}
+
+export interface CatalogOverview extends IntelligenceContext {
+  dataset: DatasetSummary;
+  genre_artist_counts: Record<string, number>;
+  country_artist_counts: Record<string, number>;
+  activity: CatalogActivity;
+  breakout: AnalyticalSection<RankingEntry[]>;
+  market: AnalyticalSection<CatalogCohort[]>;
+  lifecycle: AnalyticalSection<Partial<Record<LifecycleState, number>>>;
+  unavailable_metrics: Record<string, string>;
+  limitations: string[];
+}
+
+export interface ModuleCapability {
+  version: string | null;
+  status: "available" | "unavailable" | "degraded" | "disabled";
+  experimental: boolean;
+}
+
+export interface SystemCapabilities {
+  backend_available: true;
+  dataset_available: boolean;
+  data_source: "synthetic" | null;
+  dataset_id: string | null;
+  dataset_revision: string | null;
+  forecast_artifacts: "available" | "missing" | "incompatible" | "not_configured";
+  forecast_snapshot_available: boolean;
+  modules: Record<string, ModuleCapability>;
+  analysis_windows: AnalysisWindow[];
+  forecast_horizons: ForecastHorizon[];
+  forecast_metrics: ForecastMetricName[];
+  interval_levels: IntervalLevel[];
+  similarity_modes: SimilarityMode[];
+  default_artist_sections: ArtistSection[];
+  artist_sections: ArtistSection[];
+  catalog_sections: CatalogSection[];
+  unavailable_metrics: Record<string, string>;
+}
+
 export type RecommendationCategory =
   | "artist_discovery" | "growth_monitoring" | "momentum_validation" | "audience_engagement"
   | "viral_event_followup" | "growth_sustainability" | "recovery_monitoring"
@@ -1541,4 +1652,223 @@ export interface SplitDefinition {
   development_target_end: ISODate;
   holdout_origins: Record<string, ISODate[]>;
   selection_cutoff: ISODate;
+}
+
+// Real artists. Isolated from the synthetic catalog; IDs match /^vybe-real-[0-9a-f]{32}$/.
+export type RealMetric = "streams" | "listeners" | "saves";
+export type RealForecastMetric = "streams" | "listeners";
+
+export interface RealIdentity {
+  artist_id: string;
+  name: string;
+  provider_ids: Record<string, string>;
+  aliases: string[];
+  genre: string | null;
+  country: string | null;
+  identity_source: "collector" | "wikidata";
+  match_status: "verified_identity" | "candidate";
+}
+
+export interface RealMetricAccess {
+  source_id: string | null;
+  provider: string | null;
+  timezone: string | null;
+  channel: string | null;
+  scope: string | null;
+  retain_until: ISODate | null;
+  descriptive: boolean;
+  forecasting: boolean;
+  model_training: boolean;
+  handoff: boolean;
+  definition: string;
+  observed_days: number | null;
+  missing_days: number | null;
+}
+
+export interface RealCapability {
+  status: "available" | "unavailable";
+  reason: string | null;
+}
+
+export interface RealProfile {
+  artist: RealIdentity;
+  dataset_id: string | null;
+  revision: string | null;
+  historical_data_available: boolean;
+  capabilities: Record<string, RealCapability>;
+  /** Empty when no authorized history has been imported for this artist. */
+  metrics: Partial<Record<RealMetric, RealMetricAccess>>;
+}
+
+export interface RealArtistPage {
+  items: RealProfile[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface RealSearch {
+  query: string;
+  provider: "wikidata";
+  provider_status: "available" | "not_requested" | "rate_limited" | "busy" | "unavailable";
+  ambiguous: boolean;
+  items: RealProfile[];
+}
+
+export interface RealObservation {
+  date: ISODate;
+  streams: number | null;
+  listeners: number | null;
+  saves: number | null;
+}
+
+export interface RealHistory {
+  source: "real_observed";
+  artist_id: string;
+  dataset_id: string | null;
+  as_of: ISODate | null;
+  availability: RealCapability;
+  metrics: Partial<Record<RealMetric, RealMetricAccess>>;
+  items: RealObservation[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface RealAnomaly {
+  date: ISODate;
+  observed_streams: number;
+  expected_streams: number;
+  robust_z: number;
+}
+
+export interface RealTrend {
+  source: "derived";
+  as_of: ISODate;
+  window_days: number;
+  observed_stream_days: number;
+  momentum_pct: number | null;
+  acceleration_pct_of_median_per_day: number | null;
+  consistency: number | null;
+  anomaly_eligible_days: number;
+  anomalies: RealAnomaly[];
+  limitations: string[];
+}
+
+export interface RealIntelligence {
+  profile: RealProfile;
+  as_of: ISODate | null;
+  window_days: number;
+  trend: RealTrend | null;
+}
+
+export interface RealForecast {
+  source: "forecast";
+  artist_id: string;
+  dataset_id: string | null;
+  as_of: ISODate | null;
+  metric: RealForecastMetric;
+  horizon_days: number;
+  availability: RealCapability;
+  model: string | null;
+  ets_configuration: string | null;
+  fallback_used: boolean;
+  fallback_reason: string | null;
+  points: { date: ISODate; value: number; lower_bound: null; upper_bound: null }[];
+  prediction_interval_reason: "no_real_data_calibration";
+}
+
+export interface RealDatasetStatus {
+  status: "available" | "not_configured" | "rejected";
+  dataset_id: string | null;
+  revision: string | null;
+  collected_at: string | null;
+  period_start: ISODate | null;
+  period_end: ISODate | null;
+  imported_artists: number;
+  metadata_only_artists: number;
+  exposed_artist_days: number;
+  history_metrics: RealMetric[];
+  forecast_metrics: RealForecastMetric[];
+  forecastable_artists: number;
+  limitations: string[];
+}
+
+export interface RealCoverage {
+  dataset: RealDatasetStatus;
+  artists: RealArtistPage;
+}
+
+// Public interest: Wikipedia pageviews. Never streams, listeners or saves.
+export interface PublicInterestProvenance {
+  source: string;
+  license: string;
+  project: string;
+  access: string;
+  agent: string;
+  article_title: string | null;
+  collected_at: string;
+  period_start: ISODate;
+  period_end: ISODate;
+  revision: string;
+  observed_days: number;
+  expected_days: number;
+}
+
+export interface PublicInterestBase {
+  metric: "public_interest_views";
+  artist: RealIdentity;
+  provenance: PublicInterestProvenance | null;
+  availability: RealCapability;
+  limitations: string[];
+}
+
+export interface PublicInterestHistory extends PublicInterestBase {
+  source: "observed_public_interest";
+  as_of: ISODate | null;
+  /** null means the provider reported nothing for that day. */
+  items: { date: ISODate; public_interest_views: number | null }[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface PublicInterestIntelligence extends PublicInterestBase {
+  source: "derived";
+  as_of: ISODate | null;
+  window_days: number;
+  observed_view_days: number;
+  momentum_pct: number | null;
+  acceleration_pct_of_median_per_day: number | null;
+  consistency: number | null;
+  anomaly_eligible_days: number;
+  anomalies: { date: ISODate; observed_views: number; expected_views: number; robust_z: number }[];
+  capabilities: Record<string, RealCapability>;
+}
+
+export interface PublicInterestForecast extends PublicInterestBase {
+  source: "forecast";
+  as_of: ISODate | null;
+  horizon_days: number;
+  model: string | null;
+  ets_configuration: string | null;
+  fallback_used: boolean;
+  fallback_reason: string | null;
+  points: { date: ISODate; value: number; lower_bound: null; upper_bound: null }[];
+  prediction_interval_reason: "no_public_interest_calibration";
+}
+
+export interface PublicInterestCoverage {
+  metric: "public_interest_views";
+  status: "available" | "not_available";
+  source: string | null;
+  license: string | null;
+  revision: string | null;
+  period_start: ISODate | null;
+  period_end: ISODate | null;
+  requested_artists: number;
+  artists_with_observations: number;
+  observed_artist_days: number;
+  expected_artist_days: number;
+  limitations: string[];
 }

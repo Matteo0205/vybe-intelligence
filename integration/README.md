@@ -173,6 +173,18 @@ Missing evidence never becomes a zero measurement. Some rules require additional
 
 Examples include [post-viral risk](examples/artist_recommendations.json), [discovery with comparable artists](examples/artist_discovery_recommendations.json), [historical recovery and genre context](examples/artist_recovery_recommendations.json) and [rule definitions](examples/recommendation_definitions.json). [Full methodology](../docs/recommendations.md)
 
+## Unified intelligence
+
+Base URL for same-machine development is `http://127.0.0.1:8000/api/v1/intelligence`. Configure the frontend's API base URL with the actual Intelligence host and port. Use `GET /artists/{artist_id}/intelligence` for the default activity, Trend DNA, Breakout and Lifecycle profile. Select other sections with repeated `include` query parameters, for example `include=forecast&include=recommendations`, or select all ten with `include=full` by itself.
+
+Supported section names are `activity`, `trend_dna`, `breakout`, `lifecycle`, `signals`, `anomalies`, `forecast`, `similarity`, `market` and `recommendations`. Identity and provenance are always present. `as_of` is an inclusive ISO date, defaulting to dataset end. Windows are 7, 14, 30 (default), 60 and 90. Forecast is for daily stream events, with `horizon_days` 7, 14 (default) or 30 and `interval_level` 80 (default) or 95. Recommendation forecast evidence uses its separately declared fixed 14-day/80% snapshot policy. Historical forecasts keep subsequent holdout metrics hidden.
+
+Every section carries `status`, `reason` and nullable `data`. Unrequested sections have `not_requested` and null data. Unavailable or insufficient sections may preserve typed diagnostic data and use a stable reason. Check status and nested data coverage before rendering measurements. Successful sections remain usable in a partial response. Holdout metrics and interval bounds can be null even when predicted points exist.
+
+`GET /catalog/overview` returns catalog dimensions and matched-cohort activity. Append `include=breakout`, `include=market` or `include=lifecycle` to opt into catalog analytics, with `limit` from 1 to 10 for ranking pages. `GET /system/capabilities` distinguishes a responding backend from available dataset or forecast artifacts. [Cross-service handoff](CROSS_SERVICE_HANDOFF.md)
+
+Examples: [default artist](examples/artist_intelligence.json), [full](examples/artist_intelligence_full.json), [historical](examples/artist_intelligence_historical.json), [partial](examples/artist_intelligence_partial.json), [catalog overview](examples/catalog_overview.json) and [capabilities](examples/system_capabilities.json).
+
 ## Local development
 
 Run `uv sync --locked` and `uv run --locked python -m app` from the backend repository root. Set `VYBE_INTELLIGENCE_BASE_URL` to `http://127.0.0.1:8000/api/v1/intelligence`. For browser code, use your framework's public configuration, such as `NEXT_PUBLIC_VYBE_INTELLIGENCE_BASE_URL` in Next.js. The backend allows both localhost and loopback on port 3000 by default.
@@ -294,3 +306,35 @@ Bind `HOST` to the backend machine's private LAN IP, keep `PORT=8000`, and allow
 For browser requests, set the backend's `CORS_ORIGINS` to a JSON array containing the exact origin serving the frontend. For example, use `["http://192.168.1.30:3000"]` if the frontend is served at that address. If the browser opens `http://localhost:3000` on its own machine, use that origin instead. Restart the backend after editing `.env`.
 
 Keep the development service on a trusted LAN. CORS is a browser policy. A public deployment needs authentication, HTTPS and network access controls configured separately.
+
+## Real artists (experimental)
+
+Real-artist routes live under `/real` and never mix with the synthetic catalog. Existing synthetic routes and IDs are unchanged. The dataset is selected by route, not by a query flag.
+
+| GET route under `/api/v1/intelligence/real` | Purpose |
+| --- | --- |
+| `/artists/search?q=&limit=&live=` | Identity search. `live=true` queries Wikidata; `live=false` searches the local roster and imported artists only |
+| `/artists?q=&limit=&offset=` | Known identities |
+| `/artists/{artist_id}` | Profile, provider IDs, per-metric permissions and a capability map |
+| `/artists/{artist_id}/history?as_of=&limit=&offset=` | Observed daily values; gaps stay `null` |
+| `/artists/{artist_id}/intelligence?as_of=&window_days=` | Momentum, acceleration, consistency and anomalies from streams |
+| `/artists/{artist_id}/forecast?metric=&horizon_days=&as_of=` | Local ETS with naive-family fallback; 7, 14 (default) or 30 days |
+| `/dataset/coverage` | Dataset status, revision, coverage and limitations |
+| `/system/capabilities` | Dataset status only |
+
+Render by `capabilities[...].status` and `reason`, never by guessing from missing fields. A search hit is identity metadata only: `historical_data_available` is false until an authorized export is imported. When `match_status` is `candidate` or `ambiguous` is true, ask the user to choose. Forecasts have no intervals (`no_real_data_calibration`) and no measured real-world accuracy; never show synthetic holdout scores beside them. Lifecycle, breakout, similarity, market and recommendations are unavailable for real artists. Examples `examples/real_*.json` show the state with no dataset configured.
+
+To enable history, set `REAL_DATASET_DIR` to a collector export whose sources grant storage and handoff (see `docs/development.md`).
+
+## Public interest (Wikipedia pageviews)
+
+Real daily human pageviews of each roster artist's English Wikipedia article, licensed CC0, under metric `public_interest_views`. This is not listening: never label it as streams, listeners or plays.
+
+| GET route under `/api/v1/intelligence/real` | Purpose |
+| --- | --- |
+| `/public-interest/coverage` | Snapshot period, revision and coverage |
+| `/artists/{artist_id}/public-interest?as_of=&limit=&offset=` | Observed daily views; unreported days are `null` |
+| `/artists/{artist_id}/public-interest/intelligence?as_of=&window_days=` | Momentum, acceleration, consistency, anomalies and capability map |
+| `/artists/{artist_id}/public-interest/forecast?as_of=&horizon_days=` | Local ETS forecast for 7, 14 or 30 days, without intervals |
+
+`historical_data_available` on the profile still refers only to authorized streaming history. Use the `public_interest_views` and `public_interest_forecasting` capabilities for this metric. The snapshot is static; refresh it with `python -m scripts.collect_pageviews` and restart. Examples: `examples/public_interest_*.json`.
