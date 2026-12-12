@@ -71,3 +71,120 @@ export interface SystemInfoResponse {
   modules: string[];
   data_mode: "not_configured" | "synthetic";
 }
+
+export type AnalysisWindow = 7 | 14 | 30 | 60 | 90;
+export type QualityStatus = "sufficient" | "limited" | "unavailable";
+export type ScoreDirection =
+  | "higher_is_stronger"
+  | "higher_is_riskier"
+  | "higher_is_more_unusual";
+export type FeatureName =
+  | "momentum"
+  | "acceleration"
+  | "consistency"
+  | "virality"
+  | "engagement_quality"
+  | "cross_platform_spread"
+  | "audience_loyalty_proxy"
+  | "growth_sustainability"
+  | "saturation_risk"
+  | "market_fit"
+  | "trend_persistence"
+  | "anomaly_score";
+
+export interface FeatureDefinition {
+  name: FeatureName;
+  raw_unit: string;
+  description: string;
+  methodology: string;
+  normalization: string;
+  score_direction: ScoreDirection;
+  required_inputs: string[];
+}
+
+export interface Feature extends FeatureDefinition {
+  raw_value: number | null;
+  score: number | null;
+  window_days: AnalysisWindow;
+  valid_observations: number;
+  data_quality: QualityStatus;
+  unavailable_reason: string | null;
+  warnings: string[];
+  evidence: Record<string, number>;
+  evidence_dates: ISODate[];
+}
+
+export interface MetricQuality {
+  valid: number;
+  missing: number;
+  invalid: number;
+  constant: boolean;
+}
+
+export interface DataQuality {
+  status: QualityStatus;
+  expected_days: number;
+  observed_days: number;
+  missing_days: number;
+  anomaly_baselines: number;
+  metrics: Record<string, MetricQuality>;
+}
+
+export interface AnomalyEvent {
+  artist_id: string;
+  date: ISODate;
+  metric: "streams";
+  observed_value: number;
+  expected_baseline: number;
+  deviation: number;
+  robust_z: number;
+  severity: number;
+  direction: "positive" | "negative";
+  detection_method: string;
+  provenance: Provenance;
+}
+
+export interface Signal {
+  id: string;
+  severity: "info" | "warning" | "high";
+  supporting_features: FeatureName[];
+  values: Record<string, number>;
+  explanation: string;
+}
+
+export interface AnalysisContext {
+  artist_id: string;
+  artist_name: string;
+  as_of: ISODate;
+  window_days: AnalysisWindow;
+  analysis_start_date: ISODate;
+  analysis_end_date: ISODate;
+  feature_version: string;
+  data_source: "synthetic";
+  dataset_id: string;
+  data_quality: DataQuality;
+  warnings: string[];
+}
+
+export interface ArtistFeatures extends AnalysisContext {
+  features: Feature[];
+}
+
+export interface TrendDNA extends ArtistFeatures {
+  signals: Signal[];
+}
+
+export interface ArtistSignals extends AnalysisContext {
+  signals: Signal[];
+}
+
+export interface ArtistAnomalies extends AnalysisContext {
+  anomalies: AnomalyEvent[];
+}
+
+export interface FeatureDefinitions {
+  feature_version: string;
+  definitions: FeatureDefinition[];
+}
+
+export type FeatureSummary = Page<TrendDNA>;

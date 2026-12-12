@@ -22,6 +22,12 @@ Paths in this table are relative to the configured Intelligence base URL. Succes
 | `GET /artists` | Paginated roster with `q`, `genre`, and `country` filters |
 | `GET /artists/{artist_id}` | Artist profile and provenance |
 | `GET /artists/{artist_id}/history` | Paginated metrics with inclusive `start_date` and `end_date` filters |
+| `GET /artists/{artist_id}/features` | Twelve feature entries with raw values, scores and coverage |
+| `GET /artists/{artist_id}/trend-dna` | Feature profile with deterministic signals |
+| `GET /artists/{artist_id}/signals` | Signal IDs, severity and calculated supporting values |
+| `GET /artists/{artist_id}/anomalies` | Dated stream deviations with baseline evidence and provenance |
+| `GET /features/definitions` | Versioned definitions, input requirements and score directions |
+| `GET /features/summary` | Page of profiles with `genre` and `market` filters |
 | `GET /dataset/summary` | Provenance, dimensions and date range |
 | `GET /exports/artists.json` | Complete roster with provenance |
 | `GET /exports/metrics.csv` | Complete observations with provenance columns |
@@ -29,6 +35,8 @@ Paths in this table are relative to the configured Intelligence base URL. Succes
 Use health for process liveness. `modules` includes `artist_dataset` when the service loaded the data. The [frontend integration kit](../integration/README.md) contains request examples, error behavior, TypeScript types and trusted-network setup.
 
 Swagger UI, ReDoc and the OpenAPI contract sit at the server root under [`/docs`](http://localhost:8000/docs), [`/redoc`](http://localhost:8000/redoc) and [`/openapi.json`](http://localhost:8000/openapi.json).
+
+The analytic routes accept `window_days` (7, 14, 30, 60 or 90, default 30) and an optional inclusive ISO `as_of` date. The comparison route also accepts `limit` (1–50, default 10), zero-based `offset`, and case-insensitive exact `genre` and `market` filters. Market is the artist's catalog country. For frontend handling of null scores and warnings, see the [integration kit](../integration/README.md).
 
 ## CORS
 

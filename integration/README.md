@@ -7,6 +7,12 @@ Use the [OpenAPI contract](openapi.json) and import the types from [types.ts](ty
 | `/artists?limit=3` | `ArtistPage` | [artists.json](examples/artists.json) |
 | `/artists/vybe-001` | `ArtistProfile` | [artist_profile.json](examples/artist_profile.json) |
 | `/artists/vybe-001/history?limit=3` | `ArtistHistory` | [artist_history.json](examples/artist_history.json) |
+| `/artists/vybe-001/features` | `ArtistFeatures` | [artist_features.json](examples/artist_features.json) |
+| `/artists/vybe-001/trend-dna` | `TrendDNA` | [trend_dna.json](examples/trend_dna.json) |
+| `/artists/vybe-001/signals` | `ArtistSignals` | [artist_signals.json](examples/artist_signals.json) |
+| `/artists/vybe-002/anomalies?window_days=90` | `ArtistAnomalies` | [artist_anomalies.json](examples/artist_anomalies.json) |
+| `/features/definitions` | `FeatureDefinitions` | [feature_definitions.json](examples/feature_definitions.json) |
+| `/features/summary?limit=2` | `FeatureSummary` | [feature_summary.json](examples/feature_summary.json) |
 | `/dataset/summary` | `DatasetSummary` | [dataset_summary.json](examples/dataset_summary.json) |
 | `/exports/artists.json` | `ArtistExport` | Complete public artist roster |
 | `/exports/metrics.csv` | CSV | All public daily observations |
@@ -18,6 +24,14 @@ Artist IDs such as `vybe-001` are stable for the committed catalog. Keep the ID 
 Artist filters are case-insensitive. Use `genre` for an exact match, `country` for a two-letter code, or `q` for a substring of the display name. Combine filters by supplying them together. History accepts inclusive `start_date` and `end_date` as ISO 8601 calendar dates (`YYYY-MM-DD`). A missing artist returns 404, an inverted date range returns 400, invalid query/path values return 422 and dataset routes return 503 when no dataset is configured.
 
 The JSON export contains a provenance object and the complete roster. Every CSV row includes `source`, `dataset_id`, and `generator_version` alongside `artist_id`, `date`, `streams`, `listeners` and `saves`. Use these provenance fields when displaying or storing exports. Evaluation labels are private.
+
+## Trend DNA
+
+The analytic artist routes and comparison summary accept `window_days` (7, 14, 30, 60 or 90, default 30) and an inclusive `as_of` date in `YYYY-MM-DD` format. Omit the cutoff to use the latest dataset date. The comparison route accepts `limit` (1–50, default 10), zero-based `offset`, and case-insensitive exact `genre` and `market` filters. The market filter uses the artist's catalog country. Results use stable artist ID order.
+
+Use the feature name as the stable axis or card key. A numeric score is bounded by 0 and 100. Display the raw value with `raw_unit` and annotate the score with its `score_direction`. Use a gap or an unavailable marker for null and surface `unavailable_reason`, `warnings` and `valid_observations`. Compare profiles at the same window, cutoff, dataset and feature version. A higher risk or anomaly score denotes more risk or stronger statistical unusualness. For anomaly charts, events provide chronological dates, observed streams, baseline streams, signed deviation, severity and provenance. Signals provide short observations with factual numeric evidence.
+
+To regenerate these examples and the OpenAPI snapshot, run `uv run --locked python -m scripts.generate_integration_kit`. See [methodology](../docs/methodology.md) for formulas and normalization.
 
 ## Local development
 
@@ -34,6 +48,21 @@ export async function fetchArtists({ limit = 25, offset = 0, genre } = {}) {
   if (genre) params.set("genre", genre);
 
   const response = await fetch(baseUrl + "/artists?" + params, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(3000),
+  });
+  if (!response.ok) {
+    throw new Error("Intelligence API returned HTTP " + response.status);
+  }
+  return response.json();
+}
+
+export async function fetchTrendDna(artistId, { windowDays = 30, asOf } = {}) {
+  const params = new URLSearchParams({ window_days: String(windowDays) });
+  if (asOf) params.set("as_of", asOf);
+
+  const path = "/artists/" + encodeURIComponent(artistId) + "/trend-dna";
+  const response = await fetch(baseUrl + path + "?" + params, {
     headers: { Accept: "application/json" },
     signal: AbortSignal.timeout(3000),
   });

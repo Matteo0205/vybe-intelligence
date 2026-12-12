@@ -6,6 +6,7 @@
 | --- | --- |
 | Runtime | Python 3.13, FastAPI, Pydantic v2, Pydantic Settings, Uvicorn and Polars |
 | Data generation | NumPy random generator and Polars Parquet writer |
+| Feature calculations | NumPy medians, array operations and percentiles, Python math, Polars calendar filtering |
 | Dependency management | Astral uv and the public Python Package Index |
 | Developer checks | HTTPX, Pytest, Ruff and actionlint |
 | CI | Official Actions Checkout and Astral setup-uv GitHub Actions |
@@ -15,11 +16,13 @@ The Swagger UI and ReDoc bundles are redistributed from the listed npm releases 
 
 ## AI assistance
 
-OpenAI Codex assisted with implementation, test authoring, documentation, dependency setup and local verification for Task 01. The service uses no LLM at runtime.
+OpenAI Codex assisted with implementation, test authoring, documentation and local verification for Tasks 01 and 02. Runtime analytics use deterministic numerical calculations.
 
 ## Data sources
 
 The service calls no external data provider. `data/synthetic/manifest.json` identifies the dataset, generator version, seed, date range and artifact hashes. Artist identities and daily metrics are fictional. NumPy generates the measurements and Polars stores the daily metrics and separate evaluation labels. Public API responses and exports carry synthetic provenance.
+
+The offline evaluation joins the private labels to computed features after analysis. Its results describe this generated dataset and selected date windows. They provide no estimate of real-world hit prediction performance.
 
 ## HTTP and dependency references
 

@@ -8,6 +8,8 @@ VYBE Intelligence Core is the standalone music intelligence service for VYBE, a 
 
 This backend-only service provides a versioned API, configurable CORS, and a reproducible synthetic dataset of 120 fictional artists and 21,600 daily observations across 180 days and eight temporal profiles. The VYBE frontend team owns all product UI and UX.
 
+Trend DNA provides windowed artist features, statistical anomalies, deterministic signals, and data-quality evidence. Historical requests use an inclusive cutoff and support 7, 14, 30, 60 and 90 calendar days. See [Feature engineering](docs/feature_engineering.md) and [Formulas and normalization](docs/methodology.md).
+
 | Layer | Technology |
 | --- | --- |
 | Runtime and dependency management | Python 3.13 and uv |
@@ -58,6 +60,12 @@ The default base URL for teammates is `http://localhost:8000/api/v1/intelligence
 | GET | `/api/v1/intelligence/artists` | Filter and page through fictional artists |
 | GET | `/api/v1/intelligence/artists/{artist_id}` | Public artist profile |
 | GET | `/api/v1/intelligence/artists/{artist_id}/history` | Page through daily metrics |
+| GET | `/api/v1/intelligence/artists/{artist_id}/features` | Browse individual indicators |
+| GET | `/api/v1/intelligence/artists/{artist_id}/trend-dna` | Get a feature profile and signals |
+| GET | `/api/v1/intelligence/artists/{artist_id}/signals` | Read deterministic observations |
+| GET | `/api/v1/intelligence/artists/{artist_id}/anomalies` | Read dated stream deviations |
+| GET | `/api/v1/intelligence/features/definitions` | Inspect units, methods and score directions |
+| GET | `/api/v1/intelligence/features/summary` | Filter and page through profiles |
 | GET | `/api/v1/intelligence/dataset/summary` | Dataset dimensions and provenance |
 | GET | `/api/v1/intelligence/exports/artists.json` | Full public roster with provenance |
 | GET | `/api/v1/intelligence/exports/metrics.csv` | All public daily observations |
@@ -94,6 +102,7 @@ Set `VYBE_INTELLIGENCE_BASE_URL` in the consuming service. Browser clients outsi
 ```sh
 uv sync --locked
 uv run --locked python -m scripts.validate_dataset
+uv run --locked python -m scripts.evaluate_features --window-days 90
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked pytest -v

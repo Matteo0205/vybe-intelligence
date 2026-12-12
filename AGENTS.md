@@ -8,6 +8,8 @@
 - Preserve documented API contracts. Keep integration documentation current and use typed Pydantic schemas for public payloads.
 - Keep dependencies minimal. Use uv to resolve dependencies and update the lockfile when requirements change.
 - Keep analytical calculations deterministic where appropriate. Use tested numerical code for calculations and keep LLMs out of the numerical calculation engine.
+- Preserve historical cutoff isolation. Use only measurements available by the requested date and keep private evaluation labels out of the runtime calculation path.
+- Version changes to feature formulas, thresholds or interpretation. Keep raw values, score directions, unavailable reasons and provenance intact in the public contract.
 - Never fabricate real-world music statistics. Clearly distinguish observations, synthetic data and model predictions. Record the provenance of each data source.
 - Never commit secrets, local `.env` files or generated virtual environments.
 - Add meaningful tests for new functionality. Run linting, formatting checks and tests after modifications. Report which checks actually ran and never claim an unexecuted check passed.

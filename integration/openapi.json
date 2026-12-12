@@ -457,10 +457,615 @@
           }
         }
       }
+    },
+    "/api/v1/intelligence/artists/{artist_id}/features": {
+      "get": {
+        "tags": [
+          "Trend DNA"
+        ],
+        "summary": "Artist Features",
+        "operationId": "artist_features_api_v1_intelligence_artists__artist_id__features_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtistFeatures"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artist ID not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/artists/{artist_id}/trend-dna": {
+      "get": {
+        "tags": [
+          "Trend DNA"
+        ],
+        "summary": "Trend Dna",
+        "operationId": "trend_dna_api_v1_intelligence_artists__artist_id__trend_dna_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendDNA"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artist ID not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/artists/{artist_id}/signals": {
+      "get": {
+        "tags": [
+          "Trend DNA"
+        ],
+        "summary": "Artist Signals",
+        "operationId": "artist_signals_api_v1_intelligence_artists__artist_id__signals_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtistSignals"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artist ID not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/artists/{artist_id}/anomalies": {
+      "get": {
+        "tags": [
+          "Trend DNA"
+        ],
+        "summary": "Artist Anomalies",
+        "operationId": "artist_anomalies_api_v1_intelligence_artists__artist_id__anomalies_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtistAnomalies"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artist ID not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/features/definitions": {
+      "get": {
+        "tags": [
+          "Trend DNA"
+        ],
+        "summary": "Feature Definitions",
+        "operationId": "feature_definitions_api_v1_intelligence_features_definitions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureDefinitions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/features/summary": {
+      "get": {
+        "tags": [
+          "Trend DNA"
+        ],
+        "summary": "Feature Summary",
+        "operationId": "feature_summary_api_v1_intelligence_features_summary_get",
+        "parameters": [
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "genre",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exact genre, case-insensitive",
+              "title": "Genre"
+            },
+            "description": "Exact genre, case-insensitive"
+          },
+          {
+            "name": "market",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Artist country code, case-insensitive",
+              "title": "Market"
+            },
+            "description": "Artist country code, case-insensitive"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_TrendDNA_"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AnalysisWindow": {
+        "type": "integer",
+        "enum": [
+          7,
+          14,
+          30,
+          60,
+          90
+        ],
+        "title": "AnalysisWindow"
+      },
+      "AnomalyEvent": {
+        "properties": {
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-[0-9]{3}$",
+            "title": "Artist Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "metric": {
+            "type": "string",
+            "const": "streams",
+            "title": "Metric"
+          },
+          "observed_value": {
+            "type": "number",
+            "title": "Observed Value"
+          },
+          "expected_baseline": {
+            "type": "number",
+            "title": "Expected Baseline"
+          },
+          "deviation": {
+            "type": "number",
+            "title": "Deviation"
+          },
+          "robust_z": {
+            "type": "number",
+            "title": "Robust Z"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Score"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "positive",
+              "negative"
+            ],
+            "title": "Direction"
+          },
+          "detection_method": {
+            "type": "string",
+            "title": "Detection Method"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist_id",
+          "date",
+          "metric",
+          "observed_value",
+          "expected_baseline",
+          "deviation",
+          "robust_z",
+          "severity",
+          "direction",
+          "detection_method",
+          "provenance"
+        ],
+        "title": "AnomalyEvent"
+      },
       "Artist": {
         "properties": {
           "artist_id": {
@@ -491,6 +1096,84 @@
         ],
         "title": "Artist"
       },
+      "ArtistAnomalies": {
+        "properties": {
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-[0-9]{3}$",
+            "title": "Artist Id"
+          },
+          "artist_name": {
+            "type": "string",
+            "title": "Artist Name"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "analysis_start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis Start Date"
+          },
+          "analysis_end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis End Date"
+          },
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "data_source": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Data Source"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/DataQuality"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "anomalies": {
+            "items": {
+              "$ref": "#/components/schemas/AnomalyEvent"
+            },
+            "type": "array",
+            "title": "Anomalies"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist_id",
+          "artist_name",
+          "as_of",
+          "window_days",
+          "analysis_start_date",
+          "analysis_end_date",
+          "feature_version",
+          "data_source",
+          "dataset_id",
+          "data_quality",
+          "warnings",
+          "anomalies"
+        ],
+        "title": "ArtistAnomalies"
+      },
       "ArtistExport": {
         "properties": {
           "provenance": {
@@ -512,6 +1195,84 @@
         ],
         "title": "ArtistExport"
       },
+      "ArtistFeatures": {
+        "properties": {
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-[0-9]{3}$",
+            "title": "Artist Id"
+          },
+          "artist_name": {
+            "type": "string",
+            "title": "Artist Name"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "analysis_start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis Start Date"
+          },
+          "analysis_end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis End Date"
+          },
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "data_source": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Data Source"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/DataQuality"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/Feature"
+            },
+            "type": "array",
+            "title": "Features"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist_id",
+          "artist_name",
+          "as_of",
+          "window_days",
+          "analysis_start_date",
+          "analysis_end_date",
+          "feature_version",
+          "data_source",
+          "dataset_id",
+          "data_quality",
+          "warnings",
+          "features"
+        ],
+        "title": "ArtistFeatures"
+      },
       "ArtistProfile": {
         "properties": {
           "provenance": {
@@ -528,6 +1289,125 @@
           "artist"
         ],
         "title": "ArtistProfile"
+      },
+      "ArtistSignals": {
+        "properties": {
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-[0-9]{3}$",
+            "title": "Artist Id"
+          },
+          "artist_name": {
+            "type": "string",
+            "title": "Artist Name"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "analysis_start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis Start Date"
+          },
+          "analysis_end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis End Date"
+          },
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "data_source": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Data Source"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/DataQuality"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/Signal"
+            },
+            "type": "array",
+            "title": "Signals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist_id",
+          "artist_name",
+          "as_of",
+          "window_days",
+          "analysis_start_date",
+          "analysis_end_date",
+          "feature_version",
+          "data_source",
+          "dataset_id",
+          "data_quality",
+          "warnings",
+          "signals"
+        ],
+        "title": "ArtistSignals"
+      },
+      "DataQuality": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/QualityStatus"
+          },
+          "expected_days": {
+            "type": "integer",
+            "title": "Expected Days"
+          },
+          "observed_days": {
+            "type": "integer",
+            "title": "Observed Days"
+          },
+          "missing_days": {
+            "type": "integer",
+            "title": "Missing Days"
+          },
+          "anomaly_baselines": {
+            "type": "integer",
+            "title": "Anomaly Baselines"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MetricQuality"
+            },
+            "type": "object",
+            "title": "Metrics"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "expected_days",
+          "observed_days",
+          "missing_days",
+          "anomaly_baselines",
+          "metrics"
+        ],
+        "title": "DataQuality"
       },
       "DatasetSummary": {
         "properties": {
@@ -588,6 +1468,208 @@
         ],
         "title": "ErrorResponse"
       },
+      "Feature": {
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/FeatureName"
+          },
+          "raw_unit": {
+            "type": "string",
+            "title": "Raw Unit"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "methodology": {
+            "type": "string",
+            "title": "Methodology"
+          },
+          "normalization": {
+            "type": "string",
+            "title": "Normalization"
+          },
+          "score_direction": {
+            "$ref": "#/components/schemas/ScoreDirection"
+          },
+          "required_inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required Inputs"
+          },
+          "raw_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Value"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "valid_observations": {
+            "type": "integer",
+            "title": "Valid Observations"
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/QualityStatus"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "evidence": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Evidence"
+          },
+          "evidence_dates": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Evidence Dates"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "raw_unit",
+          "description",
+          "methodology",
+          "normalization",
+          "score_direction",
+          "required_inputs",
+          "raw_value",
+          "score",
+          "window_days",
+          "valid_observations",
+          "data_quality",
+          "unavailable_reason",
+          "warnings",
+          "evidence",
+          "evidence_dates"
+        ],
+        "title": "Feature"
+      },
+      "FeatureDefinition": {
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/FeatureName"
+          },
+          "raw_unit": {
+            "type": "string",
+            "title": "Raw Unit"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "methodology": {
+            "type": "string",
+            "title": "Methodology"
+          },
+          "normalization": {
+            "type": "string",
+            "title": "Normalization"
+          },
+          "score_direction": {
+            "$ref": "#/components/schemas/ScoreDirection"
+          },
+          "required_inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required Inputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "raw_unit",
+          "description",
+          "methodology",
+          "normalization",
+          "score_direction",
+          "required_inputs"
+        ],
+        "title": "FeatureDefinition"
+      },
+      "FeatureDefinitions": {
+        "properties": {
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "definitions": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureDefinition"
+            },
+            "type": "array",
+            "title": "Definitions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "feature_version",
+          "definitions"
+        ],
+        "title": "FeatureDefinitions"
+      },
+      "FeatureName": {
+        "type": "string",
+        "enum": [
+          "momentum",
+          "acceleration",
+          "consistency",
+          "virality",
+          "engagement_quality",
+          "cross_platform_spread",
+          "audience_loyalty_proxy",
+          "growth_sustainability",
+          "saturation_risk",
+          "market_fit",
+          "trend_persistence",
+          "anomaly_score"
+        ]
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -625,6 +1707,35 @@
         ],
         "title": "HealthResponse",
         "description": "Liveness and service identity."
+      },
+      "MetricQuality": {
+        "properties": {
+          "valid": {
+            "type": "integer",
+            "title": "Valid"
+          },
+          "missing": {
+            "type": "integer",
+            "title": "Missing"
+          },
+          "invalid": {
+            "type": "integer",
+            "title": "Invalid"
+          },
+          "constant": {
+            "type": "boolean",
+            "title": "Constant"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "valid",
+          "missing",
+          "invalid",
+          "constant"
+        ],
+        "title": "MetricQuality"
       },
       "Observation": {
         "properties": {
@@ -737,6 +1848,42 @@
         ],
         "title": "Page[Observation]"
       },
+      "Page_TrendDNA_": {
+        "properties": {
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TrendDNA"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provenance",
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[TrendDNA]"
+      },
       "Provenance": {
         "properties": {
           "source": {
@@ -766,6 +1913,72 @@
           "description"
         ],
         "title": "Provenance"
+      },
+      "QualityStatus": {
+        "type": "string",
+        "enum": [
+          "sufficient",
+          "limited",
+          "unavailable"
+        ]
+      },
+      "Score": {
+        "type": "number",
+        "maximum": 100.0,
+        "minimum": 0.0
+      },
+      "ScoreDirection": {
+        "type": "string",
+        "enum": [
+          "higher_is_stronger",
+          "higher_is_riskier",
+          "higher_is_more_unusual"
+        ]
+      },
+      "Signal": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "high"
+            ],
+            "title": "Severity"
+          },
+          "supporting_features": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureName"
+            },
+            "type": "array",
+            "title": "Supporting Features"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Values"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "severity",
+          "supporting_features",
+          "values",
+          "explanation"
+        ],
+        "title": "Signal"
       },
       "SystemInfoResponse": {
         "properties": {
@@ -807,6 +2020,92 @@
         ],
         "title": "SystemInfoResponse",
         "description": "Service identity, environment and enabled capabilities."
+      },
+      "TrendDNA": {
+        "properties": {
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-[0-9]{3}$",
+            "title": "Artist Id"
+          },
+          "artist_name": {
+            "type": "string",
+            "title": "Artist Name"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "analysis_start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis Start Date"
+          },
+          "analysis_end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis End Date"
+          },
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "data_source": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Data Source"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/DataQuality"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/Feature"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/Signal"
+            },
+            "type": "array",
+            "title": "Signals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist_id",
+          "artist_name",
+          "as_of",
+          "window_days",
+          "analysis_start_date",
+          "analysis_end_date",
+          "feature_version",
+          "data_source",
+          "dataset_id",
+          "data_quality",
+          "warnings",
+          "features",
+          "signals"
+        ],
+        "title": "TrendDNA"
       },
       "ValidationError": {
         "properties": {

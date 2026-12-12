@@ -14,6 +14,12 @@ EXAMPLES = {
     "artist_profile.json": f"{PREFIX}/artists/vybe-001",
     "artist_history.json": f"{PREFIX}/artists/vybe-001/history?limit=3",
     "dataset_summary.json": f"{PREFIX}/dataset/summary",
+    "artist_features.json": f"{PREFIX}/artists/vybe-001/features",
+    "trend_dna.json": f"{PREFIX}/artists/vybe-001/trend-dna",
+    "artist_signals.json": f"{PREFIX}/artists/vybe-001/signals",
+    "artist_anomalies.json": f"{PREFIX}/artists/vybe-002/anomalies?window_days=90",
+    "feature_definitions.json": f"{PREFIX}/features/definitions",
+    "feature_summary.json": f"{PREFIX}/features/summary?limit=2",
 }
 
 
