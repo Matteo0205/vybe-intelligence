@@ -207,5 +207,68 @@
     "holdout_evaluation_postdates_as_of",
     "prediction_intervals_unavailable"
   ],
-  "interpretation": "Experimental forecast from synthetic historical data. Values are model predictions, not observations, and carry no real-world accuracy claim."
+  "interpretation": "Experimental forecast from synthetic historical data. Values are model predictions, not observations, and carry no real-world accuracy claim.",
+  "reliability": {
+    "reliability_version": "forecast-reliability-1.0.0",
+    "input_data_status": "sufficient",
+    "evidence_timing": {
+      "timing": "postdates_as_of",
+      "evaluation_target_end": "2025-06-29",
+      "explanation": "Final-holdout targets end after as_of. The evidence is withheld because it was not available when this forecast would have been issued."
+    },
+    "historical_accuracy": {
+      "available": false,
+      "unavailable_reason": "holdout_evaluation_postdates_as_of",
+      "evaluation_scope": "catalog_aggregate_per_metric_and_horizon",
+      "evaluation_dataset_type": "canonical_synthetic_final_holdout",
+      "model_id": "ets",
+      "evaluation_origin_count": null,
+      "evaluation_forecast_count": null,
+      "wape": null,
+      "macro_wape": null,
+      "mase": null,
+      "median_mase": null,
+      "naive_mase": null,
+      "relative_mase_reduction_vs_naive": null,
+      "directional_accuracy": null,
+      "always_flat_directional_accuracy": null
+    },
+    "interval_calibration": {
+      "available": false,
+      "unavailable_reason": "holdout_evaluation_postdates_as_of",
+      "nominal_interval_level": 80,
+      "empirical_interval_coverage": null,
+      "end_block_empirical_coverage": null,
+      "evaluated_daily_points": null,
+      "interval_relative_width": null,
+      "forecast_interval_relative_width": null,
+      "coverage_semantics": "Catalog-level share of final-holdout daily actuals inside the band. Marginal per day: it is neither a per-artist confidence nor simultaneous coverage of a whole trajectory. High coverage with a wide band is not necessarily useful."
+    },
+    "historical_ranking": {
+      "available": false,
+      "unavailable_reason": "holdout_evaluation_postdates_as_of",
+      "ordering": "predictive_expected_growth",
+      "evaluation_dataset_type": "canonical_synthetic_final_holdout",
+      "evaluation_origin_count": null,
+      "breakout_event_definition": "Realised end-block growth >= 20% with a 7-day baseline >= 100 per day, fixed before evaluation",
+      "precision_at_10": null,
+      "recall_at_10": null,
+      "spearman": null,
+      "best_reference_ordering": null,
+      "best_reference_precision_at_10": null
+    },
+    "horizon_role": "suggested_discovery_horizon",
+    "suggested_discovery_horizon_days": 14,
+    "point_forecast_semantics": "Daily point forecasts are back-transformed from the log1p scale without a mean bias correction. They approximate conditional medians, not calibrated expected values.",
+    "validation_limitations": [
+      "Evidence comes from one synthetic dataset and is not real-world validation.",
+      "Artist forecasts from the same origin share one calendar period, so they are correlated samples, not independent observations."
+    ],
+    "reliability_warnings": [
+      "synthetic_validation_only",
+      "evaluation_unavailable",
+      "holdout_evaluation_postdates_as_of"
+    ],
+    "interpretation": "Separate evidence components, not a confidence score. Complete input data does not imply accuracy. Holdout evidence is shown only when it was available at as_of."
+  }
 }

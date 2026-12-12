@@ -25,6 +25,17 @@ type ArtifactStatusName = Literal["available", "missing", "incompatible"]
 type EvaluationPeriod = Literal["development", "final_holdout"]
 type DirectionClass = Literal["up", "flat", "down"]
 type RankingOrder = Literal["expected_growth", "conservative_growth"]
+type HorizonRole = Literal["short_term", "suggested_discovery_horizon", "experimental_long_horizon"]
+type EvidenceTiming = Literal["available_at_as_of", "postdates_as_of", "not_available"]
+type ReliabilityWarning = Literal[
+    "synthetic_validation_only",
+    "evaluation_unavailable",
+    "holdout_evaluation_postdates_as_of",
+    "limited_evaluation_origins",
+    "experimental_long_horizon",
+    "wide_prediction_interval",
+    "weak_historical_breakout_precision",
+]
 
 
 class ForecastHorizon(IntEnum):
@@ -138,6 +149,89 @@ class EvaluationMetrics(DatasetRecord):
     naive_mase: NonNegative | None
 
 
+class EvidenceTimingRecord(DatasetRecord):
+    timing: EvidenceTiming
+    evaluation_target_end: date | None
+    explanation: str
+
+
+class ForecastAccuracyEvidence(DatasetRecord):
+    available: bool
+    unavailable_reason: str | None
+    evaluation_scope: Literal["catalog_aggregate_per_metric_and_horizon"] = (
+        "catalog_aggregate_per_metric_and_horizon"
+    )
+    evaluation_dataset_type: Literal["canonical_synthetic_final_holdout"] = (
+        "canonical_synthetic_final_holdout"
+    )
+    model_id: ForecastModelId | None
+    evaluation_origin_count: int | None
+    evaluation_forecast_count: int | None
+    wape: NonNegative | None
+    macro_wape: NonNegative | None
+    mase: NonNegative | None
+    median_mase: NonNegative | None
+    naive_mase: NonNegative | None
+    relative_mase_reduction_vs_naive: FiniteFloat | None
+    directional_accuracy: Fraction | None
+    always_flat_directional_accuracy: Fraction | None
+
+
+class IntervalCalibrationEvidence(DatasetRecord):
+    available: bool
+    unavailable_reason: str | None
+    nominal_interval_level: int
+    empirical_interval_coverage: Fraction | None
+    end_block_empirical_coverage: Fraction | None
+    evaluated_daily_points: int | None
+    interval_relative_width: NonNegative | None
+    forecast_interval_relative_width: NonNegative | None
+    coverage_semantics: str
+
+
+class RankingEvidence(DatasetRecord):
+    available: bool
+    unavailable_reason: str | None
+    ordering: str
+    evaluation_dataset_type: Literal["canonical_synthetic_final_holdout"] = (
+        "canonical_synthetic_final_holdout"
+    )
+    evaluation_origin_count: int | None
+    breakout_event_definition: str
+    precision_at_10: Fraction | None
+    recall_at_10: Fraction | None
+    spearman: FiniteFloat | None
+    best_reference_ordering: str | None
+    best_reference_precision_at_10: Fraction | None
+
+
+class ForecastReliability(DatasetRecord):
+    reliability_version: str
+    input_data_status: QualityStatus
+    evidence_timing: EvidenceTimingRecord
+    historical_accuracy: ForecastAccuracyEvidence
+    interval_calibration: IntervalCalibrationEvidence
+    historical_ranking: RankingEvidence
+    horizon_role: HorizonRole
+    suggested_discovery_horizon_days: int
+    point_forecast_semantics: str
+    validation_limitations: list[str]
+    reliability_warnings: list[ReliabilityWarning]
+    interpretation: str
+
+
+class RankingReliability(DatasetRecord):
+    reliability_version: str
+    evidence_timing: EvidenceTimingRecord
+    historical_ranking: RankingEvidence
+    horizon_role: HorizonRole
+    suggested_discovery_horizon_days: int
+    ranking_value_semantics: str
+    validation_limitations: list[str]
+    reliability_warnings: list[ReliabilityWarning]
+    interpretation: str
+
+
 class ForecastDataQuality(DatasetRecord):
     status: QualityStatus
     history_days: int
@@ -182,6 +276,7 @@ class ArtistForecast(ForecastContext):
     data_quality: ForecastDataQuality
     warnings: list[str]
     interpretation: str
+    reliability: ForecastReliability
 
 
 class EvaluationPoint(DatasetRecord):
@@ -346,6 +441,11 @@ class ForecastingDefinitions(DatasetRecord):
     selection_rule: str
     leakage_controls: list[str]
     limitations: list[str]
+    reliability_version: str
+    reliability_rules: dict[str, str]
+    suggested_discovery_horizon_days: int
+    recommended_display_interval_level: int
+    output_semantics: dict[str, str]
 
 
 class PredictiveRankingEntry(DatasetRecord):
@@ -390,6 +490,7 @@ class PredictiveRanking(DatasetRecord):
     ranking_definition: str
     experimental: Literal[True] = True
     interpretation: str
+    reliability: RankingReliability
 
 
 class GrowthDistribution(DatasetRecord):

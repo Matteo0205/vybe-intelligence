@@ -75,6 +75,10 @@ MASE above 1 means a multi-step forecast's error exceeds the average one-day cha
 - The runtime reads only `manifest.json`, `artists.json` and `metrics.parquet` from the dataset; a test runs the service from a directory without `evaluation.parquet`.
 - Behavior profiles are joined to holdout errors offline for a descriptive breakdown only.
 
+## Reliability metadata
+
+`app/intelligence/forecasting/reliability.py` (version `forecast-reliability-1.0.0`) attaches separate evidence components to forecasts and rankings: final-holdout accuracy for the model used, interval coverage and width, and ranking precision against descriptive references. Each component reports its sample counts. Evidence is attached only when the holdout's last target date (2025-06-29) is on or before `as_of`. Warning identifiers follow fixed, documented rules (`reliability_rules` in `/forecasting/definitions`): fewer than 3 holdout origins, horizon ≥ 30 days, a forecast's own relative band width ≥ 1, or predictive precision@10 below the best descriptive reference. The 14-day horizon is the suggested discovery horizon as product guidance. Independent-seed transfer results are in [forecasting_generalization.md](forecasting_generalization.md).
+
 ## Runtime
 
 The service loads the artifact bundle once and verifies every SHA-256 in the manifest, the dataset ID and the metrics checksum. It never trains during a request. A forecast is computed once per dataset, versions, artifact identity, artist, metric and cutoff and kept in a 1,024-entry in-process cache; all horizons and interval levels share that computation.

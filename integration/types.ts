@@ -687,6 +687,97 @@ export type ForecastModelId =
 export type IntervalLevel = 80 | 95;
 export type ModelFamilyName = "baseline" | "statistical" | "machine_learning" | "ensemble";
 export type RankingOrder = "expected_growth" | "conservative_growth";
+export type HorizonRole = "short_term" | "suggested_discovery_horizon" | "experimental_long_horizon";
+export type EvidenceTiming = "available_at_as_of" | "postdates_as_of" | "not_available";
+export type ReliabilityWarning =
+  | "synthetic_validation_only"
+  | "evaluation_unavailable"
+  | "holdout_evaluation_postdates_as_of"
+  | "limited_evaluation_origins"
+  | "experimental_long_horizon"
+  | "wide_prediction_interval"
+  | "weak_historical_breakout_precision";
+
+/** When the retrospective holdout evidence became available relative to as_of. */
+export interface EvidenceTimingRecord {
+  timing: EvidenceTiming;
+  evaluation_target_end: ISODate | null;
+  explanation: string;
+}
+
+/** Catalog-level final-holdout accuracy for the model used. Null when unavailable at as_of. */
+export interface ForecastAccuracyEvidence {
+  available: boolean;
+  unavailable_reason: string | null;
+  evaluation_scope: "catalog_aggregate_per_metric_and_horizon";
+  evaluation_dataset_type: "canonical_synthetic_final_holdout";
+  model_id: ForecastModelId | null;
+  evaluation_origin_count: number | null;
+  evaluation_forecast_count: number | null;
+  wape: number | null;
+  macro_wape: number | null;
+  mase: number | null;
+  median_mase: number | null;
+  naive_mase: number | null;
+  relative_mase_reduction_vs_naive: number | null;
+  directional_accuracy: number | null;
+  always_flat_directional_accuracy: number | null;
+}
+
+export interface IntervalCalibrationEvidence {
+  available: boolean;
+  unavailable_reason: string | null;
+  nominal_interval_level: number;
+  empirical_interval_coverage: number | null;
+  end_block_empirical_coverage: number | null;
+  evaluated_daily_points: number | null;
+  interval_relative_width: number | null;
+  /** This forecast's own mean (upper - lower) / max(point, 1); available at as_of. */
+  forecast_interval_relative_width: number | null;
+  coverage_semantics: string;
+}
+
+export interface RankingEvidence {
+  available: boolean;
+  unavailable_reason: string | null;
+  ordering: string;
+  evaluation_dataset_type: "canonical_synthetic_final_holdout";
+  evaluation_origin_count: number | null;
+  breakout_event_definition: string;
+  precision_at_10: number | null;
+  recall_at_10: number | null;
+  spearman: number | null;
+  best_reference_ordering: string | null;
+  best_reference_precision_at_10: number | null;
+}
+
+/** Separate evidence components. Not a confidence score. */
+export interface ForecastReliability {
+  reliability_version: string;
+  input_data_status: QualityStatus;
+  evidence_timing: EvidenceTimingRecord;
+  historical_accuracy: ForecastAccuracyEvidence;
+  interval_calibration: IntervalCalibrationEvidence;
+  historical_ranking: RankingEvidence;
+  horizon_role: HorizonRole;
+  suggested_discovery_horizon_days: number;
+  point_forecast_semantics: string;
+  validation_limitations: string[];
+  reliability_warnings: ReliabilityWarning[];
+  interpretation: string;
+}
+
+export interface RankingReliability {
+  reliability_version: string;
+  evidence_timing: EvidenceTimingRecord;
+  historical_ranking: RankingEvidence;
+  horizon_role: HorizonRole;
+  suggested_discovery_horizon_days: number;
+  ranking_value_semantics: string;
+  validation_limitations: string[];
+  reliability_warnings: ReliabilityWarning[];
+  interpretation: string;
+}
 
 export interface ArtifactRecord {
   metric: ForecastMetricName;
@@ -731,6 +822,7 @@ export interface ArtistForecast {
   data_quality: ForecastDataQuality;
   warnings: string[];
   interpretation: string;
+  reliability: ForecastReliability;
 }
 
 export interface ArtistForecastEvaluation {
@@ -865,6 +957,11 @@ export interface ForecastingDefinitions {
   selection_rule: string;
   leakage_controls: string[];
   limitations: string[];
+  reliability_version: string;
+  reliability_rules: Record<string, string>;
+  suggested_discovery_horizon_days: number;
+  recommended_display_interval_level: number;
+  output_semantics: Record<string, string>;
 }
 
 export interface ForecastingModels {
@@ -1037,6 +1134,7 @@ export interface PredictiveRanking {
   ranking_definition: string;
   experimental: true;
   interpretation: string;
+  reliability: RankingReliability;
 }
 
 export interface PredictiveRankingEntry {

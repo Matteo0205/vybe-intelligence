@@ -13,7 +13,7 @@
 - Version breakout weights, eligibility, volume adjustment, categories and penalty rules together. Keep score attribution and unavailable results explicit, and evaluate future synthetic outcomes only offline.
 - Keep operational diagnostics opt-in. Use route templates and bounded counters for telemetry labels.
 - Keep lifecycle classifications and confirmations causal. Label retrospective boundaries explicitly and retain estimated onset and detection or confirmation dates separately.
-- Keep forecasting origins causal. Select models, intervals and ensemble weights on development backtests only, evaluate the final holdout once from frozen artifacts, and regenerate artifacts only through `scripts/train_forecasting.py`. Label forecasts as experimental model predictions.
+- Keep forecasting origins causal. Select models, intervals and ensemble weights on development backtests only, evaluate the final holdout once from frozen artifacts, and regenerate artifacts only through `scripts/train_forecasting.py`. Label forecasts as experimental model predictions. Keep independent or transfer evaluations offline, separate from the canonical holdout and outside `data/` and `artifacts/`, and never tune on them. Withhold evaluation evidence from responses whose `as_of` precedes it.
 - Never fabricate real-world music statistics. Clearly distinguish observations, synthetic data and model predictions. Record the provenance of each data source.
 - Never commit secrets, local `.env` files or generated virtual environments.
 - Add meaningful tests for new functionality. Run linting, formatting checks and tests after modifications. Report which checks actually ran and never claim an unexecuted check passed.

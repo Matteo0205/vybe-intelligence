@@ -58,3 +58,23 @@ def interval_bounds(point: Values, quantile: Values) -> tuple[Values, Values]:
 
 def empirical_coverage(lower: Values, upper: Values, actual: Values) -> float:
     return float(np.mean((actual >= lower) & (actual <= upper)))
+
+
+def interval_score(lower: Values, upper: Values, actual: Values, alpha: float) -> Values:
+    """Winkler interval score per point for a central (1 - alpha) interval. Lower is better.
+
+    width + (2 / alpha) * (lower - actual) below the band, + (2 / alpha) * (actual - upper) above.
+    """
+    if not 0 < alpha < 1:
+        raise ValueError("alpha must be between 0 and 1")
+    lower, upper, actual = (np.asarray(item, dtype=float) for item in (lower, upper, actual))
+    if not (lower.shape == upper.shape == actual.shape):
+        raise ValueError("Bounds and actual values must have the same shape")
+    if not (np.all(np.isfinite(lower)) and np.all(np.isfinite(upper))):
+        raise ValueError("Interval bounds must be finite")
+    if np.any(upper < lower):
+        raise ValueError("Upper bounds must not be below lower bounds")
+    penalty = 2 / alpha
+    below = np.maximum(lower - actual, 0.0)
+    above = np.maximum(actual - upper, 0.0)
+    return (upper - lower) + penalty * below + penalty * above

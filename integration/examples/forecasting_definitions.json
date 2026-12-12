@@ -239,5 +239,27 @@
     "Point forecasts approximate conditional medians. Totals are sums of daily point forecasts, not unbiased expected totals.",
     "Daily listener counts are not additive across days, so listener totals are not reported.",
     "Predictive ranking values are growth estimates, not probabilities of success."
-  ]
+  ],
+  "reliability_version": "forecast-reliability-1.0.0",
+  "reliability_rules": {
+    "synthetic_validation_only": "Always present. All evaluation evidence comes from synthetic data and is not real-world validation.",
+    "evaluation_unavailable": "No final-holdout evidence can be shown: the evaluation report is missing, the requested model or ranking configuration has no holdout record, or the holdout ends after as_of.",
+    "holdout_evaluation_postdates_as_of": "A final-holdout report exists, but its last target date is after as_of, so it was not available when the forecast would have been issued.",
+    "limited_evaluation_origins": "Evidence is shown and the horizon has fewer than 3 final-holdout forecast origins.",
+    "experimental_long_horizon": "horizon_days >= 30.",
+    "wide_prediction_interval": "This forecast's mean of (upper - lower) / max(point, 1) over its horizon is >= 1. Computed from the forecast itself, so it is available at as_of.",
+    "weak_historical_breakout_precision": "Evidence is shown and the predictive ordering's mean final-holdout precision@10 is lower than the best descriptive reference ordering (heuristic Breakout score, momentum, recent growth or popularity)."
+  },
+  "suggested_discovery_horizon_days": 14,
+  "recommended_display_interval_level": 80,
+  "output_semantics": {
+    "predicted_value": "Daily point forecasts are back-transformed from the log1p scale without a mean bias correction. They approximate conditional medians, not calibrated expected values.",
+    "total_predicted_value": "Sum of daily point forecasts. Not a guaranteed or bias-corrected expected total.",
+    "expected_growth_pct": "Growth of the median-like end-block point forecast against the observed 7-day baseline. 'Expected' is a legacy field name, not a statistical expectation.",
+    "conservative_growth_pct": "Growth implied by the lower end-block prediction bound at the requested level. Not a probability.",
+    "ranking_value": "A growth estimate used for ordering. Not a probability of breakout.",
+    "prediction_interval": "Marginal per-day band calibrated on pooled development residuals. Coverage is a catalog-level historical rate, not a per-artist confidence, and does not cover a whole trajectory simultaneously.",
+    "directional_accuracy": "Share of end-block up/flat/down classes predicted correctly. It is not overall forecasting accuracy.",
+    "wape": "Pooled absolute error divided by pooled actual values. 1 - WAPE is not an accuracy percentage."
+  }
 }

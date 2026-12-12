@@ -34,3 +34,39 @@ At 7 days, coverage is close to nominal. At 14 and 30 days the intervals over-co
 - One quantile per step and metric is pooled across artists; the volatility scale is the only artist-specific adjustment.
 - Daily intervals are marginal per day. They do not describe the uncertainty of a whole path or of a horizon total.
 - Calibration was performed on synthetic behavior profiles and says nothing about real streaming data.
+
+## Methodology audit (Task 05.1)
+
+The audit reviews the frozen method; it changes no calibration.
+
+| Component | Finding | Consequence |
+| --- | --- | --- |
+| Residual scaling | Residuals are divided by `max(volatility_28, 0.02)`, the spread of *daily* log changes. | The scale measures day-to-day noise, not the level drift that dominates long-horizon errors. The pooled step quantile has to absorb drift, so it grows with the step. |
+| Quantile | Order statistic at rank `ceil((n + 1) × level)` per step. | It is exact for the stored sample. The finite-sample coverage guarantee needs exchangeable residuals, which these are not (next rows). |
+| Sample dependence | 1,320 residuals per step at 7 days come from 11 origins × 120 artists. Residuals from one origin share a period and the generator's regime timing, and steps of one path are autocorrelated. | The effective sample is much smaller than `n`. The upper quantiles are driven by the few origins whose windows contain regime changes. |
+| Development regimes | Development targets include the generator's flash-spike period (around day 75) and late-surge transition (around day 138). The holdout follows them. | This likely explains the over-coverage at 14 and 30 days: errors were larger during calibration than afterwards. It is a hypothesis consistent with the profile breakdown, not a proven cause. |
+| Monotone adjustment | Running maximum over steps. | Bands never narrow at later steps and can be wider than a single step's residuals require. |
+| Back-transform | Symmetric in log1p, `expm1(log1p(point) ± q·s)`. | Relative width is about `2·sinh(q·s)`, so it grows exponentially in `q·s`. The measured 30-day, 95% relative width of 4.3 corresponds to a constant `q·s` of about 1.5, so modest growth in `q·s` produces bands several times the level. Bands are asymmetric on the original scale. |
+| Reuse of development errors | Selection and calibration use the same development residuals. Each model is calibrated separately, but the selected model is the one with the lowest development errors. | Selecting the winner can make its calibration slightly optimistic. The observed over-coverage suggests this effect is small here. |
+| Fallback | Every candidate has its own frozen calibration table, and the service uses the table of the model actually used. | Fallback forecasts receive bands calibrated for that fallback model. |
+| Guarantees | None for dependent, regime-shifting daily series. | Coverage is reported as an empirical, marginal, catalog-level rate. It is not a per-artist confidence and not simultaneous trajectory coverage. |
+
+## Interval scores (Task 05.1)
+
+Winkler interval score for a central `1 − α` interval: `(upper − lower) + (2/α)·(lower − actual)` if the actual is below the band, `+ (2/α)·(actual − upper)` if above. Lower is better. It rewards narrow bands and penalises misses, so a wide band with high coverage does not score well automatically. It is reported as the mean per daily point, and relative to the mean actual value of the same points for comparability across artists. It is recomputed from the frozen holdout predictions, frozen calibration and each origin's volatility scale. The recomputed coverage matches the frozen report in every case.
+
+Canonical final holdout, streams, relative interval score:
+
+| Model | 7 d 80% | 7 d 95% | 14 d 80% | 14 d 95% | 30 d 80% | 30 d 95% |
+| --- | --- | --- | --- | --- | --- | --- |
+| ensemble_ets_xgboost (selected) | 0.459 | 0.715 | 0.581 | 1.308 | 0.808 | 3.397 |
+| xgboost_global | 0.495 | 0.806 | 0.579 | 1.285 | 0.721 | 2.943 |
+| ets | 0.549 | 1.009 | 0.748 | 2.113 | 1.252 | 5.348 |
+| moving_average_7 | 0.737 | 1.547 | 0.901 | 2.363 | 0.956 | 3.845 |
+| naive | 0.789 | 1.343 | 0.939 | 2.322 | 1.181 | 5.190 |
+
+The selected ensemble scores best at 7 days. At 14 days it roughly ties with XGBoost. At 30 days XGBoost alone scores better at both levels. Independent-seed scores follow the same pattern ([forecasting_generalization.md](forecasting_generalization.md)). Recalibration and model changes were out of scope and were not attempted.
+
+## Display guidance
+
+Show the 80% band by default; the API default is also 80%. Keep 95% as an explicit option. Show the forecast's own `reliability.interval_calibration.forecast_interval_relative_width` and the `wide_prediction_interval` warning beside any band.

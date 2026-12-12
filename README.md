@@ -14,7 +14,7 @@ Breakout Intelligence adds descriptive opportunity scores, contribution breakdow
 
 Trend Lifecycle adds causal artist states and transitions, statistical breaks, separate retrospective regimes, viral events, confirmed peaks, drawdown and recovery. See [Lifecycle methodology](docs/lifecycle.md) and the [offline lifecycle evaluation](docs/lifecycle_evaluation.json).
 
-Predictive Forecasting adds experimental 7, 14 and 30-day forecasts of daily streams and listeners. Candidates are naive and trend baselines, ETS, and pooled ridge and XGBoost models with a pre-declared ETS + XGBoost ensemble. A model is chosen on rolling-origin development backtests and evaluated once on a final holdout. Forecasts carry experimental conformal prediction intervals, and a predictive ranking sits separately from the descriptive Breakout score. Results describe synthetic data only. See [Forecasting](docs/forecasting.md), the [holdout evaluation](docs/forecasting_evaluation.json) and the [benchmarks](docs/forecasting_benchmarks.json).
+Predictive Forecasting adds experimental 7, 14 and 30-day forecasts of daily streams and listeners. Candidates are naive and trend baselines, ETS, and pooled ridge and XGBoost models with a pre-declared ETS + XGBoost ensemble. A model is chosen on rolling-origin development backtests and evaluated once on a final holdout. Forecasts carry experimental conformal prediction intervals, and a predictive ranking sits separately from the descriptive Breakout score. Results describe synthetic data only. See [Forecasting](docs/forecasting.md), the [holdout evaluation](docs/forecasting_evaluation.json) and the [benchmarks](docs/forecasting_benchmarks.json). Each forecast and ranking carries additive `reliability` evidence with explicit sample counts and warnings. An offline [independent-seed evaluation](docs/forecasting_generalization.md) applies the frozen artifacts to newly generated trajectories: 7 and 14-day skill transfers, while 30-day skill and the 30-day ranking remain weak.
 
 | Layer | Technology |
 | --- | --- |
@@ -140,6 +140,7 @@ uv run --locked python -m scripts.benchmark_breakout
 uv run --locked python -m scripts.evaluate_lifecycle
 uv run --locked python -m scripts.benchmark_lifecycle
 uv run --locked python -m scripts.evaluate_forecasting
+uv run --locked python -m scripts.evaluate_forecasting_independent
 uv run --locked python -m scripts.benchmark_forecasting
 uv run --locked ruff check .
 uv run --locked ruff format --check .

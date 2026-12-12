@@ -66,6 +66,10 @@ Lifecycle accepts `metric=streams` or `metric=listeners`. The lifecycle history 
 
 Forecasting accepts `metric=streams|listeners`, `horizon_days=7|14|30`, `interval_level=80|95` and an inclusive `as_of`. Forecast values are predictions on synthetic data. Intervals are experimental prediction intervals, and listener totals are null because daily listeners are not additive. The predictive ranking is separate from the descriptive Breakout score. See [Forecasting](forecasting.md) for the method and measured results and the [integration kit](../integration/README.md) for frontend handling.
 
+## Forecast reliability
+
+Forecast and predictive-ranking responses include a `reliability` object (version `forecast-reliability-1.0.0`). It separates input completeness, historical accuracy, interval calibration and ranking evidence, each with sample counts and an explicit `unavailable_reason`. Holdout evidence is withheld for `as_of` dates before the last holdout target. Display guidance is in [integration/README.md](../integration/README.md#reliability-metadata-and-display-guidance), and the warning rules are in `/forecasting/definitions` (`reliability_rules`).
+
 ## CORS
 
 The default allowed browser origins are `http://localhost:3000`, `http://127.0.0.1:3000`, `http://localhost:8501` and `http://127.0.0.1:8501`. Replacing the list in `.env` replaces all defaults. Use a JSON array of explicit origins including their scheme and port as applicable. Leave off paths and trailing slashes.

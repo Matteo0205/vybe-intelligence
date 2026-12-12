@@ -75,6 +75,10 @@ The committed bundle in `artifacts/forecasting` contains the manifest with SHA-2
 
 The 2025-05-30 models serve every `as_of` from 2025-05-30 to 2025-06-28 and were used for the holdout. The 2025-06-29 models are refits on all data for the latest cutoff; their forecasts have no holdout evaluation.
 
+## Independent-seed evaluation (Task 05.1)
+
+The frozen artifacts were applied once, unchanged, to a dataset generated with seed 20261213 (same generator and calendar). Selected-model MASE for streams moved from 1.060 / 1.218 / 1.577 to 1.069 / 1.245 / 1.668 at 7 / 14 / 30 days. Skill against naive held at 7 and 14 days but fell from 10.8% to 5.3% at 30 days. The 30-day predictive ranking again found fewer breakouts than momentum. Details and caveats are in [forecasting_generalization.md](forecasting_generalization.md). Responses expose separate reliability evidence (`reliability`); see [forecasting_methodology.md](forecasting_methodology.md#reliability-metadata).
+
 ## Limitations
 
 - Synthetic data only. Eight generated behavior profiles do not represent real streaming dynamics, promotions, releases or platform effects.

@@ -95,5 +95,38 @@
   "offset": 0,
   "ranking_definition": "expected_growth orders by forecast end-block growth versus the 7-day observed baseline. conservative_growth orders by the growth implied by the lower end-block prediction bound. Ties order by artist ID. Artists below minimum_activity per day are excluded.",
   "experimental": true,
-  "interpretation": "A forecast-driven ordering that is separate from the descriptive Breakout score shown alongside it. Ranking values are growth estimates, not probabilities of success."
+  "interpretation": "A forecast-driven ordering that is separate from the descriptive Breakout score shown alongside it. Ranking values are growth estimates, not probabilities of success.",
+  "reliability": {
+    "reliability_version": "forecast-reliability-1.0.0",
+    "evidence_timing": {
+      "timing": "available_at_as_of",
+      "evaluation_target_end": "2025-06-29",
+      "explanation": "Final-holdout targets end on or before as_of, so this retrospective evidence existed at as_of."
+    },
+    "historical_ranking": {
+      "available": true,
+      "unavailable_reason": null,
+      "ordering": "predictive_expected_growth",
+      "evaluation_dataset_type": "canonical_synthetic_final_holdout",
+      "evaluation_origin_count": 3,
+      "breakout_event_definition": "Realised end-block growth >= 20% with a 7-day baseline >= 100 per day, fixed before evaluation",
+      "precision_at_10": 0.3666666666666667,
+      "recall_at_10": 0.6923076923076923,
+      "spearman": 0.6177049332129546,
+      "best_reference_ordering": "recent_relative_growth",
+      "best_reference_precision_at_10": 0.06666666666666667
+    },
+    "horizon_role": "suggested_discovery_horizon",
+    "suggested_discovery_horizon_days": 14,
+    "ranking_value_semantics": "A growth estimate used for ordering. Not a probability of breakout.",
+    "validation_limitations": [
+      "Evidence comes from one synthetic dataset and is not real-world validation.",
+      "Artist forecasts from the same origin share one calendar period, so they are correlated samples, not independent observations.",
+      "Ranking evidence covers the eligible catalog at the standard activity floor. The holdout does not evaluate filtered subgroups or custom activity thresholds."
+    ],
+    "reliability_warnings": [
+      "synthetic_validation_only"
+    ],
+    "interpretation": "Separate evidence components, not a confidence score. Complete input data does not imply accuracy. Holdout evidence is shown only when it was available at as_of."
+  }
 }

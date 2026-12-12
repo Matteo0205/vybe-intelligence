@@ -96,7 +96,21 @@ Forecasts are model predictions on synthetic data, not observations. Every forec
 - `/rankings/predictive-breakout` orders artists by forecast `expected_growth` or by `conservative_growth` (the lower interval bound). It accepts the forecast parameters plus `minimum_activity` (default 100 per day), `genre`, `country`, `limit` (1–50) and `offset`. `matching_count = eligible_count + excluded_count`, and `exclusion_counts` names each reason. Each entry carries the descriptive Breakout score separately; the two scores answer different questions and should not be merged.
 - `/forecasting/models`, `/forecasting/leaderboard` (`period=final_holdout|development`), `/forecasting/definitions` and `/forecasting/summary` describe models, artifacts, measured evaluation, formulas and the catalog growth distribution. The leaderboard returns 404 if no evaluation report is deployed.
 
-A forecast for the latest cutoff is served from a checksummed precomputed snapshot and normally returns in well under a second. A historical `as_of` runs the models live and can take several hundred milliseconds per artist; a historical catalog ranking can take tens of seconds the first time and is cached afterwards. Use a longer client timeout for those requests.
+### Reliability metadata and display guidance
+
+Each forecast has `reliability`, each predictive ranking has `reliability`, and `/forecasting/definitions` lists `reliability_rules`, `output_semantics`, `suggested_discovery_horizon_days` (14) and `recommended_display_interval_level` (80). These fields are additive; existing fields and API defaults are unchanged.
+
+- `reliability` keeps separate kinds of evidence apart: input completeness (`input_data_status`), historical accuracy (`historical_accuracy`), interval calibration (`interval_calibration`) and historical ranking performance (`historical_ranking`). There is no composite confidence score. Do not derive one, and do not show `1 - wape` as an accuracy percentage.
+- Every evidence block has `available` and `unavailable_reason`. When `evidence_timing.timing` is `postdates_as_of`, all holdout numbers are null because they did not exist at that `as_of`. Show "Validation evidence not available for this date", not zeros.
+- Show the sample size with every score: `evaluation_origin_count` and `evaluation_forecast_count`. Label scores as catalog-level results on synthetic data (`evaluation_dataset_type`), not per-artist accuracy.
+- `historical_ranking` describes the eligible holdout catalog at the standard activity floor of 100 per day. Filters and custom activity floors change the returned cohort. Conservative ranking evidence is available at 80% only. Requests with `order_by=conservative_growth&interval_level=95` still return ranked artists, with `unavailable_reason=no_holdout_ranking_record_for_interval_level` for the ranking evidence.
+- Map `reliability_warnings` to short badges. `synthetic_validation_only` is always present. Show `experimental_long_horizon` and `limited_evaluation_origins` on 30-day views, `wide_prediction_interval` beside the band, and `weak_historical_breakout_precision` on rankings whose horizon underperformed descriptive references. The exact rules are in `reliability_rules`.
+- Default to the 14-day horizon for discovery views (`suggested_discovery_horizon_days`). This is product guidance from synthetic results, not a proven optimum. The API default stays 30 days, so request `horizon_days=14` explicitly. Keep 7 and 30 days available and label 30 days as experimental.
+- Draw the 80% band by default and offer 95% as an option. Show `interval_calibration.forecast_interval_relative_width` or the band itself, because high coverage with a very wide band is not informative.
+- Describe point forecasts and totals as median-like projections (`point_forecast_semantics`). Describe `expected_growth_pct` and `ranking_value` as growth estimates, not expectations or probabilities.
+- Historical `as_of` requests compute live. Show a loading state and use a client timeout of at least 60 seconds for historical catalog rankings.
+
+A forecast for the latest cutoff is served from a checksummed precomputed snapshot and normally returns in well under a second. A historical `as_of` runs the models live and can take several hundred milliseconds per artist. A cold historical catalog ranking can take tens of seconds. Repeat requests can reuse cached per-artist forecasts. Use a longer client timeout for those requests.
 
 ## Local development
 

@@ -372,5 +372,71 @@
     "synthetic_data",
     "experimental_forecast"
   ],
-  "interpretation": "Experimental forecast from synthetic historical data. Values are model predictions, not observations, and carry no real-world accuracy claim."
+  "interpretation": "Experimental forecast from synthetic historical data. Values are model predictions, not observations, and carry no real-world accuracy claim.",
+  "reliability": {
+    "reliability_version": "forecast-reliability-1.0.0",
+    "input_data_status": "sufficient",
+    "evidence_timing": {
+      "timing": "available_at_as_of",
+      "evaluation_target_end": "2025-06-29",
+      "explanation": "Final-holdout targets end on or before as_of, so this retrospective evidence existed at as_of."
+    },
+    "historical_accuracy": {
+      "available": true,
+      "unavailable_reason": null,
+      "evaluation_scope": "catalog_aggregate_per_metric_and_horizon",
+      "evaluation_dataset_type": "canonical_synthetic_final_holdout",
+      "model_id": "ensemble_ets_xgboost",
+      "evaluation_origin_count": 1,
+      "evaluation_forecast_count": 120,
+      "wape": 0.13781218472679216,
+      "macro_wape": 0.15089979788094013,
+      "mase": 1.57664182357635,
+      "median_mase": 1.0103434956497857,
+      "naive_mase": 1.7672796673341262,
+      "relative_mase_reduction_vs_naive": 0.10787078428019614,
+      "directional_accuracy": 0.6,
+      "always_flat_directional_accuracy": 0.43333333333333335
+    },
+    "interval_calibration": {
+      "available": true,
+      "unavailable_reason": null,
+      "nominal_interval_level": 80,
+      "empirical_interval_coverage": 0.8966666666666666,
+      "end_block_empirical_coverage": 0.8166666666666667,
+      "evaluated_daily_points": 3600,
+      "interval_relative_width": 0.7582591211038325,
+      "forecast_interval_relative_width": 0.5378113821646449,
+      "coverage_semantics": "Catalog-level share of final-holdout daily actuals inside the band. Marginal per day: it is neither a per-artist confidence nor simultaneous coverage of a whole trajectory. High coverage with a wide band is not necessarily useful."
+    },
+    "historical_ranking": {
+      "available": true,
+      "unavailable_reason": null,
+      "ordering": "predictive_expected_growth",
+      "evaluation_dataset_type": "canonical_synthetic_final_holdout",
+      "evaluation_origin_count": 1,
+      "breakout_event_definition": "Realised end-block growth >= 20% with a 7-day baseline >= 100 per day, fixed before evaluation",
+      "precision_at_10": 0.0,
+      "recall_at_10": 0.0,
+      "spearman": 0.5078963816931731,
+      "best_reference_ordering": "momentum_feature",
+      "best_reference_precision_at_10": 0.4
+    },
+    "horizon_role": "experimental_long_horizon",
+    "suggested_discovery_horizon_days": 14,
+    "point_forecast_semantics": "Daily point forecasts are back-transformed from the log1p scale without a mean bias correction. They approximate conditional medians, not calibrated expected values.",
+    "validation_limitations": [
+      "Evidence comes from one synthetic dataset and is not real-world validation.",
+      "Artist forecasts from the same origin share one calendar period, so they are correlated samples, not independent observations.",
+      "The 30-day final holdout has 1 forecast origin(s) (120 artist forecasts), so its metrics have high sampling variance.",
+      "The 30-day horizon is experimental."
+    ],
+    "reliability_warnings": [
+      "synthetic_validation_only",
+      "limited_evaluation_origins",
+      "experimental_long_horizon",
+      "weak_historical_breakout_precision"
+    ],
+    "interpretation": "Separate evidence components, not a confidence score. Complete input data does not imply accuracy. Holdout evidence is shown only when it was available at as_of."
+  }
 }

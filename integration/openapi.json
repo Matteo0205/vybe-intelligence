@@ -4222,6 +4222,9 @@
           "interpretation": {
             "type": "string",
             "title": "Interpretation"
+          },
+          "reliability": {
+            "$ref": "#/components/schemas/ForecastReliability"
           }
         },
         "additionalProperties": false,
@@ -4256,7 +4259,8 @@
           "evaluation_metrics",
           "data_quality",
           "warnings",
-          "interpretation"
+          "interpretation",
+          "reliability"
         ],
         "title": "ArtistForecast"
       },
@@ -5933,6 +5937,45 @@
         ],
         "title": "EvaluationPoint"
       },
+      "EvidenceTiming": {
+        "type": "string",
+        "enum": [
+          "available_at_as_of",
+          "postdates_as_of",
+          "not_available"
+        ]
+      },
+      "EvidenceTimingRecord": {
+        "properties": {
+          "timing": {
+            "$ref": "#/components/schemas/EvidenceTiming"
+          },
+          "evaluation_target_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluation Target End"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "timing",
+          "evaluation_target_end",
+          "explanation"
+        ],
+        "title": "EvidenceTimingRecord"
+      },
       "Feature": {
         "properties": {
           "name": {
@@ -6155,6 +6198,168 @@
       "FiniteFloat": {
         "type": "number"
       },
+      "ForecastAccuracyEvidence": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "evaluation_scope": {
+            "type": "string",
+            "const": "catalog_aggregate_per_metric_and_horizon",
+            "title": "Evaluation Scope",
+            "default": "catalog_aggregate_per_metric_and_horizon"
+          },
+          "evaluation_dataset_type": {
+            "type": "string",
+            "const": "canonical_synthetic_final_holdout",
+            "title": "Evaluation Dataset Type",
+            "default": "canonical_synthetic_final_holdout"
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastModelId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evaluation_origin_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluation Origin Count"
+          },
+          "evaluation_forecast_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluation Forecast Count"
+          },
+          "wape": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "macro_wape": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "median_mase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "naive_mase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "relative_mase_reduction_vs_naive": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relative Mase Reduction Vs Naive"
+          },
+          "directional_accuracy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "always_flat_directional_accuracy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "available",
+          "unavailable_reason",
+          "model_id",
+          "evaluation_origin_count",
+          "evaluation_forecast_count",
+          "wape",
+          "macro_wape",
+          "mase",
+          "median_mase",
+          "naive_mase",
+          "relative_mase_reduction_vs_naive",
+          "directional_accuracy",
+          "always_flat_directional_accuracy"
+        ],
+        "title": "ForecastAccuracyEvidence"
+      },
       "ForecastDataQuality": {
         "properties": {
           "status": {
@@ -6369,6 +6574,75 @@
           "upper_bound"
         ],
         "title": "ForecastPoint"
+      },
+      "ForecastReliability": {
+        "properties": {
+          "reliability_version": {
+            "type": "string",
+            "title": "Reliability Version"
+          },
+          "input_data_status": {
+            "$ref": "#/components/schemas/QualityStatus"
+          },
+          "evidence_timing": {
+            "$ref": "#/components/schemas/EvidenceTimingRecord"
+          },
+          "historical_accuracy": {
+            "$ref": "#/components/schemas/ForecastAccuracyEvidence"
+          },
+          "interval_calibration": {
+            "$ref": "#/components/schemas/IntervalCalibrationEvidence"
+          },
+          "historical_ranking": {
+            "$ref": "#/components/schemas/RankingEvidence"
+          },
+          "horizon_role": {
+            "$ref": "#/components/schemas/HorizonRole"
+          },
+          "suggested_discovery_horizon_days": {
+            "type": "integer",
+            "title": "Suggested Discovery Horizon Days"
+          },
+          "point_forecast_semantics": {
+            "type": "string",
+            "title": "Point Forecast Semantics"
+          },
+          "validation_limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Validation Limitations"
+          },
+          "reliability_warnings": {
+            "items": {
+              "$ref": "#/components/schemas/ReliabilityWarning"
+            },
+            "type": "array",
+            "title": "Reliability Warnings"
+          },
+          "interpretation": {
+            "type": "string",
+            "title": "Interpretation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reliability_version",
+          "input_data_status",
+          "evidence_timing",
+          "historical_accuracy",
+          "interval_calibration",
+          "historical_ranking",
+          "horizon_role",
+          "suggested_discovery_horizon_days",
+          "point_forecast_semantics",
+          "validation_limitations",
+          "reliability_warnings",
+          "interpretation"
+        ],
+        "title": "ForecastReliability"
       },
       "ForecastSummary": {
         "properties": {
@@ -6614,6 +6888,32 @@
             },
             "type": "array",
             "title": "Limitations"
+          },
+          "reliability_version": {
+            "type": "string",
+            "title": "Reliability Version"
+          },
+          "reliability_rules": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Reliability Rules"
+          },
+          "suggested_discovery_horizon_days": {
+            "type": "integer",
+            "title": "Suggested Discovery Horizon Days"
+          },
+          "recommended_display_interval_level": {
+            "type": "integer",
+            "title": "Recommended Display Interval Level"
+          },
+          "output_semantics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Output Semantics"
           }
         },
         "additionalProperties": false,
@@ -6636,7 +6936,12 @@
           "interval_interpretation",
           "selection_rule",
           "leakage_controls",
-          "limitations"
+          "limitations",
+          "reliability_version",
+          "reliability_rules",
+          "suggested_discovery_horizon_days",
+          "recommended_display_interval_level",
+          "output_semantics"
         ],
         "title": "ForecastingDefinitions"
       },
@@ -7179,6 +7484,106 @@
           "warnings"
         ],
         "title": "HistoryPoint"
+      },
+      "HorizonRole": {
+        "type": "string",
+        "enum": [
+          "short_term",
+          "suggested_discovery_horizon",
+          "experimental_long_horizon"
+        ]
+      },
+      "IntervalCalibrationEvidence": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "nominal_interval_level": {
+            "type": "integer",
+            "title": "Nominal Interval Level"
+          },
+          "empirical_interval_coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "end_block_empirical_coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evaluated_daily_points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluated Daily Points"
+          },
+          "interval_relative_width": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "forecast_interval_relative_width": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage_semantics": {
+            "type": "string",
+            "title": "Coverage Semantics"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "available",
+          "unavailable_reason",
+          "nominal_interval_level",
+          "empirical_interval_coverage",
+          "end_block_empirical_coverage",
+          "evaluated_daily_points",
+          "interval_relative_width",
+          "forecast_interval_relative_width",
+          "coverage_semantics"
+        ],
+        "title": "IntervalCalibrationEvidence"
       },
       "IntervalLevel": {
         "type": "integer",
@@ -8947,6 +9352,9 @@
           "interpretation": {
             "type": "string",
             "title": "Interpretation"
+          },
+          "reliability": {
+            "$ref": "#/components/schemas/RankingReliability"
           }
         },
         "additionalProperties": false,
@@ -8972,7 +9380,8 @@
           "limit",
           "offset",
           "ranking_definition",
-          "interpretation"
+          "interpretation",
+          "reliability"
         ],
         "title": "PredictiveRanking"
       },
@@ -9301,6 +9710,117 @@
         ],
         "title": "RankingEntry"
       },
+      "RankingEvidence": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "ordering": {
+            "type": "string",
+            "title": "Ordering"
+          },
+          "evaluation_dataset_type": {
+            "type": "string",
+            "const": "canonical_synthetic_final_holdout",
+            "title": "Evaluation Dataset Type",
+            "default": "canonical_synthetic_final_holdout"
+          },
+          "evaluation_origin_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluation Origin Count"
+          },
+          "breakout_event_definition": {
+            "type": "string",
+            "title": "Breakout Event Definition"
+          },
+          "precision_at_10": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recall_at_10": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spearman": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spearman"
+          },
+          "best_reference_ordering": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Reference Ordering"
+          },
+          "best_reference_precision_at_10": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "available",
+          "unavailable_reason",
+          "ordering",
+          "evaluation_origin_count",
+          "breakout_event_definition",
+          "precision_at_10",
+          "recall_at_10",
+          "spearman",
+          "best_reference_ordering",
+          "best_reference_precision_at_10"
+        ],
+        "title": "RankingEvidence"
+      },
       "RankingKind": {
         "type": "string",
         "enum": [
@@ -9314,6 +9834,63 @@
           "expected_growth",
           "conservative_growth"
         ]
+      },
+      "RankingReliability": {
+        "properties": {
+          "reliability_version": {
+            "type": "string",
+            "title": "Reliability Version"
+          },
+          "evidence_timing": {
+            "$ref": "#/components/schemas/EvidenceTimingRecord"
+          },
+          "historical_ranking": {
+            "$ref": "#/components/schemas/RankingEvidence"
+          },
+          "horizon_role": {
+            "$ref": "#/components/schemas/HorizonRole"
+          },
+          "suggested_discovery_horizon_days": {
+            "type": "integer",
+            "title": "Suggested Discovery Horizon Days"
+          },
+          "ranking_value_semantics": {
+            "type": "string",
+            "title": "Ranking Value Semantics"
+          },
+          "validation_limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Validation Limitations"
+          },
+          "reliability_warnings": {
+            "items": {
+              "$ref": "#/components/schemas/ReliabilityWarning"
+            },
+            "type": "array",
+            "title": "Reliability Warnings"
+          },
+          "interpretation": {
+            "type": "string",
+            "title": "Interpretation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reliability_version",
+          "evidence_timing",
+          "historical_ranking",
+          "horizon_role",
+          "suggested_discovery_horizon_days",
+          "ranking_value_semantics",
+          "validation_limitations",
+          "reliability_warnings",
+          "interpretation"
+        ],
+        "title": "RankingReliability"
       },
       "Recovery": {
         "properties": {
@@ -9474,6 +10051,18 @@
           "change_point_ids"
         ],
         "title": "Regime"
+      },
+      "ReliabilityWarning": {
+        "type": "string",
+        "enum": [
+          "synthetic_validation_only",
+          "evaluation_unavailable",
+          "holdout_evaluation_postdates_as_of",
+          "limited_evaluation_origins",
+          "experimental_long_horizon",
+          "wide_prediction_interval",
+          "weak_historical_breakout_precision"
+        ]
       },
       "Risk": {
         "properties": {

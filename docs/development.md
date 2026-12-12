@@ -8,6 +8,8 @@ uv sync --locked
 uv run --locked python -m app
 ```
 
+Every command in this guide assumes `uv` is on PATH, which is the portable setup for a fresh clone. Some local Windows checkouts also carry an ignored, machine-specific `.tools\uv.exe`; substitute `.\.tools\uv.exe` for `uv` there. Nothing in the project requires `.tools`.
+
 On a Windows checkout that has a local `.tools\uv.exe` and an already synchronized `.venv`, you can start the service immediately with `.\.venv\Scripts\python.exe -m app`. The workspace's VS Code settings discover `.venv` and enable Pytest and Ruff.
 
 ## Environment
@@ -77,6 +79,23 @@ uv run --locked python -m scripts.benchmark_forecasting --report docs/forecastin
 ```
 
 `evaluate_forecasting` re-runs the holdout evaluation from the frozen artifacts without refitting selection, calibration or weights. `--snapshot-only` rebuilds the serving snapshot from the existing models. For a quick smoke run use `--fast --output (Join-Path $env:TEMP "vybe-forecast-$([guid]::NewGuid())")`, which trains on the first 16 artists and refuses to overwrite the committed bundle. Other options are `--metrics`, `--threads`, `--workers`, `--seed` and `--skip-holdout`.
+
+## Line endings and checksums
+
+The service refuses to start forecasting or serve data whose bytes differ from the recorded SHA-256 checksums. `.gitattributes` marks `data/synthetic/**` and `artifacts/forecasting/**` as `-text`, so Git never converts their line endings, even with `core.autocrlf=true` on Windows. Do not edit or re-save these files with an editor; regenerate them only with their scripts. A Windows clone of a commit without this rule receives CRLF JSON and fails the checksum check at startup. After pulling the rule, restore the protected files once (this discards local edits to them):
+
+```powershell
+Remove-Item -Recurse -Force data/synthetic, artifacts/forecasting
+git checkout HEAD -- data/synthetic artifacts/forecasting
+```
+
+## Independent synthetic evaluation
+
+`scripts.evaluate_forecasting_independent` applies the frozen 2025-05-30 artifacts to a dataset generated with seed 20261213. It writes the regenerable dataset to the ignored `.evaluation/` workspace and the results to `docs/forecasting_independent_evaluation.json`. It refuses workspaces inside `data/` or `artifacts/` and changes no production file. It is an offline experiment: run it once per protocol version, never to tune. See [forecasting_generalization.md](forecasting_generalization.md).
+
+```powershell
+uv run --locked python -m scripts.evaluate_forecasting_independent
+```
 
 ## Troubleshooting
 

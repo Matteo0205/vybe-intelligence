@@ -34,6 +34,21 @@ from app.intelligence.forecasting.features import (
     series_features,
 )
 from app.intelligence.forecasting.intervals import SCALE_FEATURE, SCALE_FLOOR, residual_scale
+from app.intelligence.forecasting.reliability import (
+    CONSERVATIVE_RANKING_EVALUATION_LEVEL,
+    OUTPUT_SEMANTICS,
+    POINT_FORECAST_SEMANTICS,
+    PREDICTIVE_ORDERINGS,
+    RECOMMENDED_DISPLAY_INTERVAL_LEVEL,
+    RELIABILITY_VERSION,
+    SUGGESTED_DISCOVERY_HORIZON,
+    WARNING_RULES,
+    best_reference,
+    horizon_role,
+    relative_width,
+    reliability_warnings,
+    validation_limitations,
+)
 from app.intelligence.forecasting.service import (
     RECENT_WINDOW,
     Computation,
@@ -52,15 +67,19 @@ from app.schemas.forecasting import (
     CandidateScore,
     EvaluationMetrics,
     EvaluationPoint,
+    EvidenceTimingRecord,
+    ForecastAccuracyEvidence,
     ForecastDataQuality,
     ForecastingDefinitions,
     ForecastingModels,
     ForecastingSummary,
     ForecastLeaderboard,
     ForecastPoint,
+    ForecastReliability,
     ForecastSummary,
     GrowthDistribution,
     HistoricalBaseline,
+    IntervalCalibrationEvidence,
     LeaderboardEntry,
     MetricDescription,
     ModelDescription,
@@ -69,7 +88,9 @@ from app.schemas.forecasting import (
     PredictionIntervals,
     PredictiveRanking,
     PredictiveRankingEntry,
+    RankingEvidence,
     RankingOrder,
+    RankingReliability,
     ServingSnapshotRecord,
     SplitDefinition,
 )
@@ -158,6 +179,276 @@ def model_descriptions(service: ForecastService) -> list[ModelDescription]:
 
 def optional(value: float | None) -> float | None:
     return None if value is None or not np.isfinite(value) else float(value)
+
+
+BREAKOUT_EVENT_DEFINITION = (
+    f"Realised end-block growth >= {BREAKOUT_EVENT_GROWTH:.0%} with a 7-day baseline >= "
+    f"{MINIMUM_ACTIVITY:.0f} per day, fixed before evaluation"
+)
+COVERAGE_SEMANTICS = (
+    "Catalog-level share of final-holdout daily actuals inside the band. Marginal per day: it is "
+    "neither a per-artist confidence nor simultaneous coverage of a whole trajectory. High "
+    "coverage with a wide band is not necessarily useful."
+)
+RELIABILITY_INTERPRETATION = (
+    "Separate evidence components, not a confidence score. Complete input data does not imply "
+    "accuracy. Holdout evidence is shown only when it was available at as_of."
+)
+
+
+def evidence_timing(service: ForecastService, cutoff: date) -> tuple[EvidenceTimingRecord, bool]:
+    report = service.bundle.report
+    if report is None:
+        record = EvidenceTimingRecord(
+            timing="not_available",
+            evaluation_target_end=None,
+            explanation="No frozen final-holdout evaluation report is loaded.",
+        )
+        return record, False
+    end = date.fromisoformat(report["split"]["holdout_last_target"])
+    visible = service.bundle.holdout_visible(cutoff)
+    return (
+        EvidenceTimingRecord(
+            timing="available_at_as_of" if visible else "postdates_as_of",
+            evaluation_target_end=end,
+            explanation="Final-holdout targets end on or before as_of, so this retrospective "
+            "evidence existed at as_of."
+            if visible
+            else "Final-holdout targets end after as_of. The evidence is withheld because it was "
+            "not available when this forecast would have been issued.",
+        ),
+        visible,
+    )
+
+
+def accuracy_evidence(
+    service: ForecastService,
+    metric: ForecastMetric,
+    horizon: int,
+    model: ModelId | None,
+    visible: bool,
+) -> ForecastAccuracyEvidence:
+    scores = service.bundle.holdout_scores(metric, horizon)
+    reason = None
+    if scores is None:
+        reason = "evaluation_report_unavailable"
+    elif not visible:
+        reason = "holdout_evaluation_postdates_as_of"
+    elif model is None:
+        reason = "forecast_unavailable"
+    elif model not in scores["models"]:
+        reason = "no_holdout_record_for_model"
+    empty = dict.fromkeys(
+        (
+            "evaluation_origin_count",
+            "evaluation_forecast_count",
+            "wape",
+            "macro_wape",
+            "mase",
+            "median_mase",
+            "naive_mase",
+            "relative_mase_reduction_vs_naive",
+            "directional_accuracy",
+            "always_flat_directional_accuracy",
+        )
+    )
+    if reason is not None or scores is None or model is None:
+        return ForecastAccuracyEvidence(
+            available=False, unavailable_reason=reason, model_id=model, **empty
+        )
+    item = scores["models"][model]
+    naive = scores["models"].get("naive", {}).get("mase")
+    mase = item.get("mase")
+    reduction = None if not naive or mase is None else 1 - mase / naive
+    return ForecastAccuracyEvidence(
+        available=True,
+        unavailable_reason=None,
+        model_id=model,
+        evaluation_origin_count=len(scores["origins"]),
+        evaluation_forecast_count=item.get("series"),
+        wape=optional(item.get("wape")),
+        macro_wape=optional(item.get("macro_wape")),
+        mase=optional(mase),
+        median_mase=optional(item.get("median_mase")),
+        naive_mase=optional(naive),
+        relative_mase_reduction_vs_naive=optional(reduction),
+        directional_accuracy=optional(item.get("directional_accuracy")),
+        always_flat_directional_accuracy=optional(item.get("always_flat_directional_accuracy")),
+    )
+
+
+def interval_evidence(
+    service: ForecastService,
+    metric: ForecastMetric,
+    horizon: int,
+    model: ModelId | None,
+    level: int,
+    visible: bool,
+    forecast_width: float | None,
+) -> IntervalCalibrationEvidence:
+    report = service.bundle.report
+    entry = None
+    reason = None
+    if report is None:
+        reason = "evaluation_report_unavailable"
+    elif not visible:
+        reason = "holdout_evaluation_postdates_as_of"
+    elif model is None:
+        reason = "forecast_unavailable"
+    else:
+        entry = report["holdout_intervals"].get(metric, {}).get(str(horizon), {}).get(model)
+        entry = None if entry is None else entry.get(str(level))
+        if entry is None or not entry.get("available"):
+            reason, entry = "no_holdout_interval_record", None
+    return IntervalCalibrationEvidence(
+        available=entry is not None,
+        unavailable_reason=reason,
+        nominal_interval_level=level,
+        empirical_interval_coverage=None if entry is None else entry["daily_empirical_coverage"],
+        end_block_empirical_coverage=None
+        if entry is None
+        else entry.get("end_block_empirical_coverage"),
+        evaluated_daily_points=None if entry is None else entry.get("daily_points"),
+        interval_relative_width=None if entry is None else entry.get("mean_relative_width"),
+        forecast_interval_relative_width=forecast_width,
+        coverage_semantics=COVERAGE_SEMANTICS,
+    )
+
+
+def ranking_evidence(
+    service: ForecastService,
+    metric: ForecastMetric,
+    horizon: int,
+    order_by: RankingOrder,
+    visible: bool,
+    level: int,
+) -> RankingEvidence:
+    ordering = PREDICTIVE_ORDERINGS[order_by]
+    report = service.bundle.report
+    item = None
+    reason = None
+    if report is None:
+        reason = "evaluation_report_unavailable"
+    elif not visible:
+        reason = "holdout_evaluation_postdates_as_of"
+    elif order_by == "conservative_growth" and level != CONSERVATIVE_RANKING_EVALUATION_LEVEL:
+        reason = "no_holdout_ranking_record_for_interval_level"
+    else:
+        item = report.get("predictive_ranking", {}).get(metric, {}).get(str(horizon))
+        if item is None or ordering not in item["mean_over_origins"]:
+            reason, item = "no_holdout_ranking_record", None
+    if item is None:
+        return RankingEvidence(
+            available=False,
+            unavailable_reason=reason,
+            ordering=ordering,
+            evaluation_origin_count=None,
+            breakout_event_definition=BREAKOUT_EVENT_DEFINITION,
+            precision_at_10=None,
+            recall_at_10=None,
+            spearman=None,
+            best_reference_ordering=None,
+            best_reference_precision_at_10=None,
+        )
+    means = item["mean_over_origins"]
+    reference = best_reference(means)
+    return RankingEvidence(
+        available=True,
+        unavailable_reason=None,
+        ordering=ordering,
+        evaluation_origin_count=len(item["origins"]),
+        breakout_event_definition=BREAKOUT_EVENT_DEFINITION,
+        precision_at_10=optional(means[ordering].get("precision_at_10")),
+        recall_at_10=optional(means[ordering].get("recall_at_10")),
+        spearman=optional(means[ordering].get("spearman")),
+        best_reference_ordering=None if reference is None else reference[0],
+        best_reference_precision_at_10=None if reference is None else reference[1],
+    )
+
+
+def forecast_reliability(
+    service: ForecastService,
+    metric: ForecastMetric,
+    horizon: int,
+    model: ModelId | None,
+    level: int,
+    cutoff: date,
+    input_status: str,
+    forecast_width: float | None,
+) -> ForecastReliability:
+    timing, visible = evidence_timing(service, cutoff)
+    accuracy = accuracy_evidence(service, metric, horizon, model, visible)
+    intervals = interval_evidence(service, metric, horizon, model, level, visible, forecast_width)
+    ranking = ranking_evidence(service, metric, horizon, "expected_growth", visible, level)
+    return ForecastReliability(
+        reliability_version=RELIABILITY_VERSION,
+        input_data_status=input_status,
+        evidence_timing=timing,
+        historical_accuracy=accuracy,
+        interval_calibration=intervals,
+        historical_ranking=ranking,
+        horizon_role=horizon_role(horizon),
+        suggested_discovery_horizon_days=SUGGESTED_DISCOVERY_HORIZON,
+        point_forecast_semantics=POINT_FORECAST_SEMANTICS,
+        validation_limitations=validation_limitations(
+            horizon,
+            accuracy.evaluation_origin_count,
+            accuracy.evaluation_forecast_count,
+        ),
+        reliability_warnings=reliability_warnings(
+            horizon=horizon,
+            report_exists=service.bundle.report is not None,
+            evidence_visible=visible,
+            evidence_available=accuracy.available,
+            origin_count=accuracy.evaluation_origin_count,
+            forecast_relative_width=forecast_width,
+            predictive_precision=ranking.precision_at_10,
+            reference_precision=ranking.best_reference_precision_at_10,
+        ),
+        interpretation=RELIABILITY_INTERPRETATION,
+    )
+
+
+def ranking_reliability(
+    service: ForecastService,
+    metric: ForecastMetric,
+    horizon: int,
+    order_by: RankingOrder,
+    cutoff: date,
+    level: int,
+) -> RankingReliability:
+    timing, visible = evidence_timing(service, cutoff)
+    ranking = ranking_evidence(service, metric, horizon, order_by, visible, level)
+    limitations = validation_limitations(horizon, ranking.evaluation_origin_count, None)
+    limitations.append(
+        "Ranking evidence covers the eligible catalog at the standard activity floor. "
+        "The holdout does not evaluate filtered subgroups or custom activity thresholds."
+    )
+    if order_by == "conservative_growth":
+        limitations.append(
+            f"The holdout evaluated conservative growth with the "
+            f"{CONSERVATIVE_RANKING_EVALUATION_LEVEL}% lower prediction bound."
+        )
+    return RankingReliability(
+        reliability_version=RELIABILITY_VERSION,
+        evidence_timing=timing,
+        historical_ranking=ranking,
+        horizon_role=horizon_role(horizon),
+        suggested_discovery_horizon_days=SUGGESTED_DISCOVERY_HORIZON,
+        ranking_value_semantics=OUTPUT_SEMANTICS["ranking_value"],
+        validation_limitations=limitations,
+        reliability_warnings=reliability_warnings(
+            horizon=horizon,
+            report_exists=service.bundle.report is not None,
+            evidence_visible=visible,
+            evidence_available=ranking.available,
+            origin_count=ranking.evaluation_origin_count,
+            forecast_relative_width=None,
+            predictive_precision=ranking.precision_at_10,
+            reference_precision=ranking.best_reference_precision_at_10,
+        ),
+        interpretation=RELIABILITY_INTERPRETATION,
+    )
 
 
 def holdout_metrics(
@@ -340,6 +631,7 @@ def artist_forecast(
     )
     points: list[ForecastPoint] = []
     summary = None
+    forecast_width = None
     model_fields = dict(
         model_id=None,
         model_version=None,
@@ -364,6 +656,7 @@ def artist_forecast(
             for step, day in enumerate(dates)
         ]
         if lower is not None:
+            forecast_width = relative_width(path, lower, upper)
             intervals_payload["available"] = True
             intervals_payload["calibration_samples_min"] = samples
             intervals_payload["average_width"] = float(np.mean(upper - lower))
@@ -440,6 +733,7 @@ def artist_forecast(
         interval_reason = "forecast_unavailable"
     intervals_payload["unavailable_reason"] = interval_reason
     available = reason is None and used is not None
+    quality = data_quality(computation, available)
     return ArtistForecast(
         artist_id=artist_id,
         artist_name=artist.name,
@@ -466,9 +760,19 @@ def artist_forecast(
         evaluation_metrics=holdout_metrics(service, metric, horizon, used)
         if available and service.bundle.holdout_visible(computation.cutoff)
         else None,
-        data_quality=data_quality(computation, available),
+        data_quality=quality,
         warnings=warnings,
         interpretation=FORECAST_INTERPRETATION,
+        reliability=forecast_reliability(
+            service,
+            metric,
+            horizon,
+            used if available else None,
+            level,
+            computation.cutoff,
+            quality.status,
+            forecast_width,
+        ),
     )
 
 
@@ -588,6 +892,7 @@ def predictive_ranking(
         interpretation="A forecast-driven ordering that is separate from the descriptive "
         "Breakout score shown alongside it. Ranking values are growth estimates, not "
         "probabilities of success.",
+        reliability=ranking_reliability(service, metric, horizon, order_by, cutoff, level),
     )
 
 
@@ -934,4 +1239,9 @@ def forecasting_definitions(service: ForecastService | None) -> ForecastingDefin
         selection_rule=SELECTION_RULE,
         leakage_controls=LEAKAGE_CONTROLS,
         limitations=LIMITATIONS,
+        reliability_version=RELIABILITY_VERSION,
+        reliability_rules=WARNING_RULES,
+        suggested_discovery_horizon_days=SUGGESTED_DISCOVERY_HORIZON,
+        recommended_display_interval_level=RECOMMENDED_DISPLAY_INTERVAL_LEVEL,
+        output_semantics=OUTPUT_SEMANTICS,
     )
