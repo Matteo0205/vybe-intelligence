@@ -20,6 +20,8 @@ Artist Similarity adds behavioral and trajectory comparisons, ranked matches wit
 
 Market Opportunity Radar adds genre and artist-country cohorts, matched-cohort stream trends, catalog concentration and explainable opportunity scores. See [Market Intelligence](docs/market_intelligence.md).
 
+Strategic Recommendations proposes review and monitoring actions from causal catalog evidence, with structured risks and optional market, similarity and forecast context. See [Recommendation rules](docs/recommendations.md).
+
 | Layer | Technology |
 | --- | --- |
 | Runtime and dependency management | Python 3.13 and uv |
@@ -111,6 +113,8 @@ The default base URL for teammates is `http://localhost:8000/api/v1/intelligence
 | GET | `/api/v1/intelligence/market/trends` | Retrieve daily observed and comparable stream series |
 | GET | `/api/v1/intelligence/market/opportunities` | Rank genre cohorts with score contributions and risks |
 | GET | `/api/v1/intelligence/market/definitions` | Read metrics, capabilities and score methodology |
+| GET | `/api/v1/intelligence/artists/{artist_id}/recommendations` | Review prioritized actions, evidence and risks |
+| GET | `/api/v1/intelligence/recommendations/definitions` | Read recommendation rules, thresholds and limitations |
 | GET | `/api/v1/intelligence/forecasting/summary` | Catalog forecast coverage and growth distribution |
 | GET | `/api/v1/intelligence/dataset/summary` | Dataset dimensions and provenance |
 | GET | `/api/v1/intelligence/exports/artists.json` | Full public roster with provenance |

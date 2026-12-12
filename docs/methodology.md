@@ -1,5 +1,7 @@
 # Trend DNA methodology
 
+The [Strategic Recommendations methodology](recommendations.md) describes the versioned criteria that turn observed Trend DNA and other analytical evidence into actions and risks for review.
+
 The [Market Intelligence methodology](market_intelligence.md) defines balanced-catalog stream growth, concentration and the weighted opportunity score.
 
 The [Artist Similarity methodology](similarity.md) defines fixed weighted distances on selected Trend DNA scores, aligned stream trajectory comparisons and the catalog PCA projection.

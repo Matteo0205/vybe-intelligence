@@ -59,6 +59,8 @@ Paths in this table are relative to the configured Intelligence base URL. Succes
 | `GET /market/trends` | Daily observed and comparable cohort streams |
 | `GET /market/opportunities` | Ranked genre scores, contributions and signals |
 | `GET /market/definitions` | Supported metrics, thresholds, score and limitations |
+| `GET /artists/{artist_id}/recommendations` | Prioritized decisions to investigate, evidence and linked risks |
+| `GET /recommendations/definitions` | Versioned criteria, priority policy and limitations |
 | `GET /forecasting/summary` | Catalog forecast coverage, models used and growth distribution |
 | `GET /dataset/summary` | Provenance, dimensions and date range |
 | `GET /exports/artists.json` | Complete roster with provenance |
@@ -87,6 +89,10 @@ Behavioral, trajectory and hybrid modes use synthetic observations through the r
 ## Market Opportunity Radar
 
 Market responses describe the synthetic catalog at an inclusive cutoff. Use `comparable_streams` for like-for-like trend lines, `catalog_concentration` for shares and HHI, and `opportunity_score.contributions` with `signals` for cohort ranking. Artist country is roster metadata. [Frontend contract](../integration/README.md#market-opportunity-radar)
+
+## Strategic recommendations
+
+The frontend, AI Studio and simulator share the recommendation contract. Use `suggested_action.code` as a decision identifier, retain the evidence source and cutoff, and carry the `risks` even when filtering the displayed actions. [Cross-service contract and examples](../integration/README.md#strategic-recommendations)
 
 ## CORS
 

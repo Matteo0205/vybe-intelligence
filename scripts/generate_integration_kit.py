@@ -77,8 +77,21 @@ MARKET_EXAMPLES = {
     "market_definitions.json": f"{PREFIX}/market/definitions",
     "market_countries.json": f"{PREFIX}/market/countries?limit=2",
 }
+RECOMMENDATION_EXAMPLES = {
+    "artist_recommendations.json": f"{PREFIX}/artists/vybe-012/recommendations",
+    "artist_discovery_recommendations.json": f"{PREFIX}/artists/vybe-076/recommendations",
+    "artist_recovery_recommendations.json": (
+        f"{PREFIX}/artists/vybe-016/recommendations?as_of=2025-02-11"
+    ),
+    "recommendation_definitions.json": f"{PREFIX}/recommendations/definitions",
+}
 ALL_EXAMPLES = (
-    EXAMPLES | LIFECYCLE_EXAMPLES | FORECAST_EXAMPLES | SIMILARITY_EXAMPLES | MARKET_EXAMPLES
+    EXAMPLES
+    | LIFECYCLE_EXAMPLES
+    | FORECAST_EXAMPLES
+    | SIMILARITY_EXAMPLES
+    | MARKET_EXAMPLES
+    | RECOMMENDATION_EXAMPLES
 )
 
 

@@ -23,6 +23,8 @@ OpenAI Codex implemented and verified Task 06. Artist Similarity uses the existi
 
 OpenAI Codex implemented and verified Task 07. Market Opportunity Radar uses the existing Polars and NumPy dependencies and synthetic stream observations from the catalog. Opportunity signals use fixed rules and remain descriptive.
 
+OpenAI Codex implemented and verified Task 08. Recommendation evidence and actions are produced by deterministic rules using the existing analytical modules. No new dependencies or external data sources were added.
+
 ## Data sources
 
 The service calls no external data provider. `data/synthetic/manifest.json` identifies the dataset, generator version, seed, date range and artifact hashes. Artist identities and daily metrics are fictional. NumPy generates the measurements and Polars stores the daily metrics and separate evaluation labels. Public API responses and exports carry synthetic provenance.

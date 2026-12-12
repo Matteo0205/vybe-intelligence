@@ -4445,6 +4445,164 @@
         }
       }
     },
+    "/api/v1/intelligence/recommendations/definitions": {
+      "get": {
+        "tags": [
+          "Strategic Recommendations"
+        ],
+        "summary": "Recommendation Definitions",
+        "operationId": "recommendation_definitions_api_v1_intelligence_recommendations_definitions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationDefinitions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/artists/{artist_id}/recommendations": {
+      "get": {
+        "tags": [
+          "Strategic Recommendations"
+        ],
+        "summary": "Artist Recommendations",
+        "operationId": "artist_recommendations_api_v1_intelligence_artists__artist_id__recommendations_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RecommendationCategory"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Priority"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Priority"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtistRecommendations"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artist ID not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/intelligence/telemetry/summary": {
       "get": {
         "tags": [
@@ -4479,6 +4637,22 @@
   },
   "components": {
     "schemas": {
+      "ActionCode": {
+        "type": "string",
+        "enum": [
+          "review_artist",
+          "monitor_activity",
+          "validate_persistence",
+          "audit_engagement",
+          "review_post_event",
+          "investigate_decline",
+          "monitor_recovery",
+          "compare_artists",
+          "review_genre",
+          "collect_observations",
+          "validate_forecast"
+        ]
+      },
       "ActivityMetric": {
         "type": "string",
         "enum": [
@@ -5428,6 +5602,123 @@
           "artist"
         ],
         "title": "ArtistProfile"
+      },
+      "ArtistRecommendations": {
+        "properties": {
+          "artist": {
+            "$ref": "#/components/schemas/Artist"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "methodology_version": {
+            "type": "string",
+            "title": "Methodology Version"
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/QualityStatus"
+          },
+          "observed_evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceDatum"
+            },
+            "type": "array",
+            "title": "Observed Evidence"
+          },
+          "forecast_evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecommendationForecast"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "forecast_unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forecast Unavailable Reason"
+          },
+          "comparables": {
+            "items": {
+              "$ref": "#/components/schemas/ComparableResearch"
+            },
+            "type": "array",
+            "title": "Comparables"
+          },
+          "risks": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendationRisk"
+            },
+            "type": "array",
+            "title": "Risks"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Recommendation"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "matched_count": {
+            "type": "integer",
+            "title": "Matched Count"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist",
+          "provenance",
+          "as_of",
+          "window_days",
+          "methodology_version",
+          "data_quality",
+          "observed_evidence",
+          "forecast_evidence",
+          "forecast_unavailable_reason",
+          "comparables",
+          "risks",
+          "assumptions",
+          "limitations",
+          "items",
+          "matched_count",
+          "limit"
+        ],
+        "title": "ArtistRecommendations"
       },
       "ArtistRegimes": {
         "properties": {
@@ -6843,6 +7134,46 @@
           "country"
         ]
       },
+      "ComparableResearch": {
+        "properties": {
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-[0-9]{3}$",
+            "title": "Artist Id"
+          },
+          "similarity": {
+            "$ref": "#/components/schemas/app__schemas__features__Score"
+          },
+          "methodology_version": {
+            "type": "string",
+            "title": "Methodology Version"
+          },
+          "shared_characteristics": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureComparison"
+            },
+            "type": "array",
+            "title": "Shared Characteristics"
+          },
+          "important_differences": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureComparison"
+            },
+            "type": "array",
+            "title": "Important Differences"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist_id",
+          "similarity",
+          "methodology_version",
+          "shared_characteristics",
+          "important_differences"
+        ],
+        "title": "ComparableResearch"
+      },
       "ComparedArtist": {
         "properties": {
           "artist": {
@@ -7617,6 +7948,58 @@
         ],
         "title": "EvaluationPoint"
       },
+      "EvidenceDatum": {
+        "properties": {
+          "metric": {
+            "type": "string",
+            "title": "Metric"
+          },
+          "value": {
+            "$ref": "#/components/schemas/EvidenceValue"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "source": {
+            "$ref": "#/components/schemas/EvidenceSource"
+          },
+          "reference_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "metric",
+          "value",
+          "unit",
+          "source"
+        ],
+        "title": "EvidenceDatum"
+      },
+      "EvidenceSource": {
+        "type": "string",
+        "enum": [
+          "trend_dna",
+          "breakout",
+          "lifecycle",
+          "anomaly",
+          "market",
+          "similarity",
+          "forecast",
+          "coverage"
+        ]
+      },
       "EvidenceTiming": {
         "type": "string",
         "enum": [
@@ -7655,6 +8038,19 @@
           "explanation"
         ],
         "title": "EvidenceTimingRecord"
+      },
+      "EvidenceValue": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
       },
       "Feature": {
         "properties": {
@@ -7946,6 +8342,15 @@
           "transition"
         ],
         "title": "FeedEntry"
+      },
+      "FindingKind": {
+        "type": "string",
+        "enum": [
+          "opportunity",
+          "risk",
+          "monitoring",
+          "evidence"
+        ]
       },
       "FiniteFloat": {
         "type": "number"
@@ -11727,6 +12132,14 @@
         ],
         "title": "PredictiveRankingEntry"
       },
+      "Priority": {
+        "type": "string",
+        "enum": [
+          "high",
+          "medium",
+          "low"
+        ]
+      },
       "Provenance": {
         "properties": {
           "source": {
@@ -12109,6 +12522,420 @@
         ],
         "title": "RankingReliability"
       },
+      "Recommendation": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "category": {
+            "$ref": "#/components/schemas/RecommendationCategory"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FindingKind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "suggested_action": {
+            "$ref": "#/components/schemas/SuggestedAction"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "urgency": {
+            "$ref": "#/components/schemas/Urgency"
+          },
+          "time_horizon_days": {
+            "type": "integer",
+            "title": "Time Horizon Days"
+          },
+          "minimum_stream_coverage": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "required_conditions": {
+            "items": {
+              "$ref": "#/components/schemas/RuleCondition"
+            },
+            "type": "array",
+            "title": "Required Conditions"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "recommendation_id": {
+            "type": "string",
+            "title": "Recommendation Id"
+          },
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-[0-9]{3}$",
+            "title": "Artist Id"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceDatum"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "related_signals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Related Signals"
+          },
+          "related_risks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Related Risks"
+          },
+          "related_artist_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$"
+            },
+            "type": "array",
+            "title": "Related Artist Ids"
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/QualityStatus"
+          },
+          "availability": {
+            "type": "string",
+            "const": "available",
+            "title": "Availability",
+            "default": "available"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rule_id",
+          "rule_version",
+          "category",
+          "kind",
+          "title",
+          "description",
+          "suggested_action",
+          "priority",
+          "urgency",
+          "time_horizon_days",
+          "minimum_stream_coverage",
+          "required_conditions",
+          "limitations",
+          "recommendation_id",
+          "artist_id",
+          "rationale",
+          "evidence",
+          "related_signals",
+          "related_risks",
+          "related_artist_ids",
+          "data_quality"
+        ],
+        "title": "Recommendation"
+      },
+      "RecommendationCategory": {
+        "type": "string",
+        "enum": [
+          "artist_discovery",
+          "growth_monitoring",
+          "momentum_validation",
+          "audience_engagement",
+          "viral_event_followup",
+          "growth_sustainability",
+          "recovery_monitoring",
+          "comparable_artist_research",
+          "genre_opportunity",
+          "risk_management",
+          "data_collection"
+        ]
+      },
+      "RecommendationDefinitions": {
+        "properties": {
+          "methodology_version": {
+            "type": "string",
+            "title": "Methodology Version"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendationRule"
+            },
+            "type": "array",
+            "title": "Rules"
+          },
+          "priority_policy": {
+            "type": "string",
+            "title": "Priority Policy"
+          },
+          "conflict_policy": {
+            "type": "string",
+            "title": "Conflict Policy"
+          },
+          "forecast_policy": {
+            "type": "string",
+            "title": "Forecast Policy"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "methodology_version",
+          "rules",
+          "priority_policy",
+          "conflict_policy",
+          "forecast_policy",
+          "limitations"
+        ],
+        "title": "RecommendationDefinitions"
+      },
+      "RecommendationForecast": {
+        "properties": {
+          "horizon_days": {
+            "type": "integer",
+            "title": "Horizon Days"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastModelId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fallback_used": {
+            "type": "boolean",
+            "title": "Fallback Used"
+          },
+          "fallback_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Reason"
+          },
+          "interval_level": {
+            "type": "integer",
+            "title": "Interval Level"
+          },
+          "predicted_growth_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicted Growth Pct"
+          },
+          "growth_lower_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Growth Lower Pct"
+          },
+          "growth_upper_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Growth Upper Pct"
+          },
+          "reliable_for_rule": {
+            "type": "boolean",
+            "title": "Reliable For Rule"
+          },
+          "reliability_warnings": {
+            "items": {
+              "$ref": "#/components/schemas/ReliabilityWarning"
+            },
+            "type": "array",
+            "title": "Reliability Warnings"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "horizon_days",
+          "as_of",
+          "model_id",
+          "fallback_used",
+          "fallback_reason",
+          "interval_level",
+          "predicted_growth_pct",
+          "growth_lower_pct",
+          "growth_upper_pct",
+          "reliable_for_rule",
+          "reliability_warnings",
+          "limitations"
+        ],
+        "title": "RecommendationForecast"
+      },
+      "RecommendationRisk": {
+        "properties": {
+          "recommendation_id": {
+            "type": "string",
+            "title": "Recommendation Id"
+          },
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceDatum"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "recommendation_id",
+          "rule_id",
+          "title",
+          "priority",
+          "evidence"
+        ],
+        "title": "RecommendationRisk"
+      },
+      "RecommendationRule": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "category": {
+            "$ref": "#/components/schemas/RecommendationCategory"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FindingKind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "suggested_action": {
+            "$ref": "#/components/schemas/SuggestedAction"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "urgency": {
+            "$ref": "#/components/schemas/Urgency"
+          },
+          "time_horizon_days": {
+            "type": "integer",
+            "title": "Time Horizon Days"
+          },
+          "minimum_stream_coverage": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "required_conditions": {
+            "items": {
+              "$ref": "#/components/schemas/RuleCondition"
+            },
+            "type": "array",
+            "title": "Required Conditions"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rule_id",
+          "rule_version",
+          "category",
+          "kind",
+          "title",
+          "description",
+          "suggested_action",
+          "priority",
+          "urgency",
+          "time_horizon_days",
+          "minimum_stream_coverage",
+          "required_conditions",
+          "limitations"
+        ],
+        "title": "RecommendationRule"
+      },
       "Recovery": {
         "properties": {
           "status": {
@@ -12341,6 +13168,35 @@
           "explanation"
         ],
         "title": "Risk"
+      },
+      "RuleCondition": {
+        "properties": {
+          "metric": {
+            "type": "string",
+            "title": "Metric"
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "gte",
+              "lte",
+              "lt",
+              "eq"
+            ],
+            "title": "Operator"
+          },
+          "threshold": {
+            "$ref": "#/components/schemas/EvidenceValue"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "metric",
+          "operator",
+          "threshold"
+        ],
+        "title": "RuleCondition"
       },
       "ScoreDirection": {
         "type": "string",
@@ -13251,6 +14107,29 @@
         ],
         "title": "SplitDefinition"
       },
+      "SuggestedAction": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ActionCode"
+          },
+          "instruction": {
+            "type": "string",
+            "title": "Instruction"
+          },
+          "requires_validation": {
+            "type": "boolean",
+            "title": "Requires Validation",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "instruction"
+        ],
+        "title": "SuggestedAction"
+      },
       "SystemInfoResponse": {
         "properties": {
           "name": {
@@ -13845,6 +14724,14 @@
           "consistency"
         ],
         "title": "TrendEvidence"
+      },
+      "Urgency": {
+        "type": "string",
+        "enum": [
+          "soon",
+          "next_review",
+          "routine"
+        ]
       },
       "ValidationError": {
         "properties": {

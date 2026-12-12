@@ -156,6 +156,23 @@ Use inclusive `as_of` (`YYYY-MM-DD`, default last dataset date) and `window_days
 
 Current results represent the synthetic catalog. Country comes from artist metadata, and the current data lacks audience geography, market saturation and market fit. [Definitions and formulas](../docs/market_intelligence.md)
 
+## Strategic recommendations
+
+| GET path under `/api/v1/intelligence` | Result |
+| --- | --- |
+| `/artists/{artist_id}/recommendations` | Prioritized actions, supporting evidence and risks |
+| `/recommendations/definitions` | Versioned rules, thresholds and prioritization |
+
+Artist requests accept inclusive ISO `as_of`, `window_days` (7, 14, 30, 60 or 90), the exact category and priority identifiers, and `limit` (1–20, default 10). Omitting the cutoff and window uses the latest catalog date and 30 days. Category and priority filter `items`; `matched_count` is the filtered count before limiting. Use the definitions response for categories and criteria. Priorities are ordinal review guidance and urgency controls order within a priority.
+
+- **Frontend** renders `items` using stable recommendation IDs and keeps the separate `risks` visible. Use each datum's `unit` and `source`. A successful empty list means no rule matched the requested filters.
+- **AI Studio** uses `suggested_action.code`, required conditions and structured evidence to propose creative variations. Keep observational statements tied to `observed_evidence`; keep model projections and intervals tied to `forecast_evidence`. Carry the assumptions, limitations and linked risks into the result.
+- **Simulator** maps action codes to possible decisions. Keep any simulated effects as scenario assumptions. The artist, genre and comparable IDs identify the context for a decision.
+
+Missing evidence never becomes a zero measurement. Some rules require additional observations and emit a data-collection action. Historical requests return null forecast context with a reason. The latest-date snapshot can provide a 14-day growth estimate and an 80% interval, with explicit reliability and fallback fields. The suggested actions are conditional hypotheses based on synthetic evidence.
+
+Examples include [post-viral risk](examples/artist_recommendations.json), [discovery with comparable artists](examples/artist_discovery_recommendations.json), [historical recovery and genre context](examples/artist_recovery_recommendations.json) and [rule definitions](examples/recommendation_definitions.json). [Full methodology](../docs/recommendations.md)
+
 ## Local development
 
 Run `uv sync --locked` and `uv run --locked python -m app` from the backend repository root. Set `VYBE_INTELLIGENCE_BASE_URL` to `http://127.0.0.1:8000/api/v1/intelligence`. For browser code, use your framework's public configuration, such as `NEXT_PUBLIC_VYBE_INTELLIGENCE_BASE_URL` in Next.js. The backend allows both localhost and loopback on port 3000 by default.

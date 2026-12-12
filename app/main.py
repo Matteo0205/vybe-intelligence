@@ -13,6 +13,7 @@ from app.api.intelligence.features import create_feature_router
 from app.api.intelligence.forecasting import create_forecasting_router
 from app.api.intelligence.lifecycle import create_lifecycle_router
 from app.api.intelligence.market import create_market_router
+from app.api.intelligence.recommendations import create_recommendation_router
 from app.api.intelligence.similarity import create_similarity_router
 from app.api.intelligence.system import create_system_router
 from app.api.intelligence.telemetry import create_telemetry_router, install_http_telemetry
@@ -24,6 +25,7 @@ from app.intelligence.forecasting.artifacts import DEFAULT_ARTIFACT_DIR
 from app.intelligence.forecasting.service import ForecastService
 from app.intelligence.lifecycle.service import LifecycleService
 from app.intelligence.market import MarketService
+from app.intelligence.recommendations import RecommendationService
 from app.intelligence.similarity import SimilarityService
 
 logger = logging.getLogger(__name__)
@@ -61,6 +63,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if service is not None and lifecycle is not None
         else None
     )
+    strategy = (
+        RecommendationService(service, lifecycle, revision, forecasting, market, similarity)
+        if service is not None and lifecycle is not None
+        else None
+    )
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -88,8 +95,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(create_forecasting_router(forecasting), prefix=config.api_prefix)
     app.include_router(create_similarity_router(similarity), prefix=config.api_prefix)
     app.include_router(create_market_router(market), prefix=config.api_prefix)
+    app.include_router(create_recommendation_router(strategy), prefix=config.api_prefix)
     app.include_router(
-        create_telemetry_router(telemetry, service, lifecycle, forecasting, similarity, market),
+        create_telemetry_router(
+            telemetry, service, lifecycle, forecasting, similarity, market, strategy
+        ),
         prefix=config.api_prefix,
     )
     add_documentation(app)

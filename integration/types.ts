@@ -1,6 +1,129 @@
 /** ISO 8601 calendar date serialized as YYYY-MM-DD. */
 export type ISODate = string;
 
+export type RecommendationCategory =
+  | "artist_discovery" | "growth_monitoring" | "momentum_validation" | "audience_engagement"
+  | "viral_event_followup" | "growth_sustainability" | "recovery_monitoring"
+  | "comparable_artist_research" | "genre_opportunity" | "risk_management" | "data_collection";
+export type RecommendationPriority = "high" | "medium" | "low";
+export type RecommendationUrgency = "soon" | "next_review" | "routine";
+export type RecommendationKind = "opportunity" | "risk" | "monitoring" | "evidence";
+export type RecommendationEvidenceValue = number | string | boolean;
+export type RecommendationEvidenceSource =
+  | "trend_dna" | "breakout" | "lifecycle" | "anomaly" | "market" | "similarity"
+  | "forecast" | "coverage";
+export type RecommendationActionCode =
+  | "review_artist" | "monitor_activity" | "validate_persistence" | "audit_engagement"
+  | "review_post_event" | "investigate_decline" | "monitor_recovery" | "compare_artists"
+  | "review_genre" | "collect_observations" | "validate_forecast";
+
+export interface EvidenceDatum {
+  metric: string;
+  value: RecommendationEvidenceValue;
+  unit: string;
+  source: RecommendationEvidenceSource;
+  reference_date: ISODate | null;
+}
+
+export interface RuleCondition {
+  metric: string;
+  operator: "gte" | "lte" | "lt" | "eq";
+  threshold: RecommendationEvidenceValue;
+}
+
+export interface SuggestedAction {
+  code: RecommendationActionCode;
+  instruction: string;
+  requires_validation: boolean;
+}
+
+export interface RecommendationRule {
+  rule_id: string;
+  rule_version: string;
+  category: RecommendationCategory;
+  kind: RecommendationKind;
+  title: string;
+  description: string;
+  suggested_action: SuggestedAction;
+  priority: RecommendationPriority;
+  urgency: RecommendationUrgency;
+  time_horizon_days: number;
+  minimum_stream_coverage: number;
+  required_conditions: RuleCondition[];
+  limitations: string[];
+}
+
+export interface Recommendation extends RecommendationRule {
+  recommendation_id: string;
+  artist_id: string;
+  rationale: string;
+  evidence: EvidenceDatum[];
+  related_signals: string[];
+  related_risks: string[];
+  related_artist_ids: string[];
+  data_quality: QualityStatus;
+  availability: "available";
+}
+
+export interface RecommendationRisk {
+  recommendation_id: string;
+  rule_id: string;
+  title: string;
+  priority: RecommendationPriority;
+  evidence: EvidenceDatum[];
+}
+
+export interface RecommendationForecast {
+  horizon_days: number;
+  as_of: ISODate;
+  model_id: ForecastModelId | null;
+  fallback_used: boolean;
+  fallback_reason: string | null;
+  interval_level: number;
+  predicted_growth_pct: number | null;
+  growth_lower_pct: number | null;
+  growth_upper_pct: number | null;
+  reliable_for_rule: boolean;
+  reliability_warnings: ReliabilityWarning[];
+  limitations: string[];
+}
+
+export interface ComparableResearch {
+  artist_id: string;
+  similarity: number;
+  methodology_version: string;
+  shared_characteristics: FeatureComparison[];
+  important_differences: FeatureComparison[];
+}
+
+export interface ArtistRecommendations {
+  artist: Artist;
+  provenance: Provenance;
+  as_of: ISODate;
+  window_days: AnalysisWindow;
+  methodology_version: string;
+  data_quality: QualityStatus;
+  observed_evidence: EvidenceDatum[];
+  forecast_evidence: RecommendationForecast | null;
+  forecast_unavailable_reason: string | null;
+  comparables: ComparableResearch[];
+  risks: RecommendationRisk[];
+  assumptions: string[];
+  limitations: string[];
+  items: Recommendation[];
+  matched_count: number;
+  limit: number;
+}
+
+export interface RecommendationDefinitions {
+  methodology_version: string;
+  rules: RecommendationRule[];
+  priority_policy: string;
+  conflict_policy: string;
+  forecast_policy: string;
+  limitations: string[];
+}
+
 export interface MarketScope {
   provenance: Provenance;
   methodology_version: string;
