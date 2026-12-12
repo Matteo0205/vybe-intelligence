@@ -1,0 +1,30 @@
+# Development disclosures
+
+## Libraries and tooling
+
+| Purpose | Components |
+| --- | --- |
+| Runtime | Python 3.13, FastAPI, Pydantic v2, Pydantic Settings, Uvicorn and Polars |
+| Data generation | NumPy random generator and Polars Parquet writer |
+| Dependency management | Astral uv and the public Python Package Index |
+| Developer checks | HTTPX, Pytest, Ruff and actionlint |
+| CI | Official Actions Checkout and Astral setup-uv GitHub Actions |
+| Browser documentation | Swagger UI Dist 5.36.0 and ReDoc 3.3.0 |
+
+The Swagger UI and ReDoc bundles are redistributed from the listed npm releases so API documentation can work offline. Their notices and licenses are in [third-party](third-party/). The uv lockfile records exact Python package resolutions.
+
+## AI assistance
+
+OpenAI Codex assisted with implementation, test authoring, documentation, dependency setup and local verification for Task 01. The service uses no LLM at runtime.
+
+## Data sources
+
+The service calls no external data provider. `data/synthetic/manifest.json` identifies the dataset, generator version, seed, date range and artifact hashes. Artist identities and daily metrics are fictional. NumPy generates the measurements and Polars stores the daily metrics and separate evaluation labels. Public API responses and exports carry synthetic provenance.
+
+## HTTP and dependency references
+
+- FastAPI framework documentation. [FastAPI](https://fastapi.tiangolo.com/)
+- uv dependency management and CI setup. [Astral uv GitHub Actions guide](https://docs.astral.sh/uv/guides/integration/github/)
+- Action releases used in the workflow. [Actions Checkout v7.0.1](https://github.com/actions/checkout/releases/tag/v7.0.1), [Astral setup-uv v10.4.2](https://github.com/astral-sh/setup-uv/releases/tag/v10.4.2)
+- Sources of locally served documentation assets. [Swagger UI Dist 5.36.0](https://www.npmjs.com/package/swagger-ui-dist/v/5.36.0), [ReDoc 3.3.0](https://www.npmjs.com/package/redoc/v/3.3.0)
+- ReDoc's HTML integration and telemetry setting. [Redoc CE HTML deployment](https://redocly.com/docs/redoc/deployment/html)

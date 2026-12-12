@@ -1,0 +1,87 @@
+# Integrate with VYBE Intelligence
+
+The Intelligence service listens on port **8000** by default. Configure `VYBE_INTELLIGENCE_BASE_URL=http://localhost:8000/api/v1/intelligence` in each consuming service and append the endpoint path. Browser apps can expose this public URL through their framework's client configuration, such as `NEXT_PUBLIC_VYBE_INTELLIGENCE_BASE_URL` in Next.js.
+
+| Local service | Port |
+| --- | ---: |
+| VYBE Frontend | 3000 |
+| Intelligence API | 8000 |
+| Simulator API | 8001 |
+| AI Studio API | 8002 |
+
+`127.0.0.1` is suitable for local development. In a container, set `HOST=0.0.0.0` when the service needs to accept connections on its container interfaces. Point other containers at the appropriate service hostname, for example `http://vybe-intelligence:8000/api/v1/intelligence` when that DNS name exists. Browser code uses a host URL reachable from the browser.
+
+## HTTP contracts
+
+Paths in this table are relative to the configured Intelligence base URL. Successful responses are JSON unless the endpoint specifies CSV.
+
+| Method and path | Response fields |
+| --- | --- |
+| `GET /health` | `status` (literal `ok`), `service` (string), `version` (string) |
+| `GET /system/info` | Service identity and capabilities. `data_mode` is `synthetic` or `not_configured`. |
+| `GET /artists` | Paginated roster with `q`, `genre`, and `country` filters |
+| `GET /artists/{artist_id}` | Artist profile and provenance |
+| `GET /artists/{artist_id}/history` | Paginated metrics with inclusive `start_date` and `end_date` filters |
+| `GET /dataset/summary` | Provenance, dimensions and date range |
+| `GET /exports/artists.json` | Complete roster with provenance |
+| `GET /exports/metrics.csv` | Complete observations with provenance columns |
+
+Use health for process liveness. `modules` includes `artist_dataset` when the service loaded the data. The [frontend integration kit](../integration/README.md) contains request examples, error behavior, TypeScript types and trusted-network setup.
+
+Swagger UI, ReDoc and the OpenAPI contract sit at the server root under [`/docs`](http://localhost:8000/docs), [`/redoc`](http://localhost:8000/redoc) and [`/openapi.json`](http://localhost:8000/openapi.json).
+
+## CORS
+
+The default allowed browser origins are `http://localhost:3000`, `http://127.0.0.1:3000`, `http://localhost:8501` and `http://127.0.0.1:8501`. Replacing the list in `.env` replaces all defaults. Use a JSON array of explicit origins including their scheme and port as applicable. Leave off paths and trailing slashes.
+
+```dotenv
+CORS_ORIGINS=["http://localhost:3000","https://vybe.example"]
+```
+
+Browser clients can issue cross-origin GET requests from these origins. CORS is enforced by browsers. Server-to-server HTTPX or Node.js requests do not need an origin entry.
+
+## JavaScript fetch
+
+This example runs in Node.js or a Next.js server component. For a Next.js client component, read the corresponding `NEXT_PUBLIC_` variable instead.
+
+```javascript
+const baseUrl = (
+  process.env.VYBE_INTELLIGENCE_BASE_URL ??
+  "http://localhost:8000/api/v1/intelligence"
+).replace(/\/+$/, "");
+
+const response = await fetch(`${baseUrl}/system/info`, {
+  headers: { Accept: "application/json" },
+  signal: AbortSignal.timeout(3000),
+});
+if (!response.ok) {
+  throw new Error(`Intelligence API returned HTTP ${response.status}`);
+}
+
+const system = await response.json();
+console.log(system.name, system.environment);
+```
+
+## Python HTTPX
+
+```python
+import os
+
+import httpx
+
+base_url = os.getenv(
+    "VYBE_INTELLIGENCE_BASE_URL",
+    "http://localhost:8000/api/v1/intelligence",
+).rstrip("/")
+
+with httpx.Client(timeout=3.0) as client:
+    response = client.get(f"{base_url}/health", headers={"Accept": "application/json"})
+    response.raise_for_status()
+    health = response.json()
+
+print(health["status"], health["version"])
+```
+
+## API versioning
+
+The `v1` segment identifies the HTTP contract. `APP_VERSION` identifies the software release. Document compatible additions under v1, and publish breaking contract changes under a new API prefix after coordinating migration with consumers. If `API_PREFIX` changes for an environment, update that environment's client base URLs and REST Client settings together.

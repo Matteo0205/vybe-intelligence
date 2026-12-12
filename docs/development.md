@@ -1,0 +1,76 @@
+# Develop VYBE Intelligence
+
+Install uv, then open a terminal at the repository root. [Official uv installation instructions](https://docs.astral.sh/uv/getting-started/installation/)
+
+```powershell
+uv python install 3.13
+uv sync --locked
+uv run --locked python -m app
+```
+
+On a Windows checkout that has a local `.tools\uv.exe` and an already synchronized `.venv`, you can start the service immediately with `.\.venv\Scripts\python.exe -m app`. The workspace's VS Code settings discover `.venv` and enable Pytest and Ruff.
+
+## Environment
+
+Optional values can go in a local `.env` copied from `.env.example`. Process environment variables take precedence. Restart the service after changing configuration.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `APP_NAME` | `VYBE Intelligence Core` | API title and reported service identity |
+| `APP_VERSION` | `0.1.0` | Software version shown in HTTP responses and OpenAPI |
+| `APP_ENV` | `development` | Reported environment name |
+| `APP_DEBUG` | `false` | FastAPI debug mode |
+| `API_PREFIX` | `/api/v1/intelligence` | API prefix, with a leading slash and no trailing slash |
+| `DATASET_DIR` | `data/synthetic` | Path to the manifest and public data artifacts |
+| `HOST` | `127.0.0.1` | Bind address used by `python -m app` |
+| `PORT` | `8000` | Bind port used by `python -m app` |
+| `CORS_ORIGINS` | Localhost and loopback on ports 3000 and 8501 | JSON array of exact browser origins |
+| `LOG_LEVEL` | `INFO` | Console log level used by `python -m app` |
+
+Log levels are `DEBUG`, `INFO`, `WARNING`, `ERROR` and `CRITICAL`. In PowerShell, set a JSON list as `$env:CORS_ORIGINS = '["http://localhost:3000"]'`. Use `[]` to disable cross-origin browser access. Keep local `.env` files outside version control.
+
+## Dependencies and checks
+
+`pyproject.toml` declares dependencies. `uv.lock` records the exact resolution. The default development group contains HTTPX, Pytest and Ruff. Use `uv add <package>` for runtime dependencies, `uv add --dev <package>` for developer tools, and `uv lock --upgrade-package <package>` for targeted upgrades. Review changes in both project files.
+
+```powershell
+uv sync --locked
+uv run --locked python -m scripts.validate_dataset
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked pytest -v
+```
+
+Apply formatting with `uv run --locked ruff format .`. The tests use FastAPI TestClient with isolated settings and the committed synthetic data. They require no external credentials or network services.
+
+## Dataset and integration artifacts
+
+The repository includes the validated synthetic snapshot under `data/synthetic`. The backend reads the JSON manifest and artist roster plus the daily metrics Parquet file. The validator also reads the separate `evaluation.parquet` labels. The service can run with only the three public artifacts. A missing dataset directory yields `data_mode: "not_configured"` and HTTP 503 on data routes. An existing incomplete or invalid public snapshot fails startup.
+
+Generate into a fresh path to avoid replacing the canonical snapshot. The defaults are seed `20261212` and first date `2025-01-01`. Reuse the locked Python dependencies to reproduce the same records.
+
+```powershell
+$datasetRun = Join-Path $env:TEMP "vybe-data-$([guid]::NewGuid())"
+uv run --locked python -m scripts.generate_dataset --output $datasetRun
+uv run --locked python -m scripts.validate_dataset --data-dir $datasetRun
+```
+
+After changing the public contract, update `integration/types.ts` and capture fresh examples:
+
+```powershell
+uv run --locked python -m scripts.generate_integration_kit
+uv run --locked pytest -v
+```
+
+## Troubleshooting
+
+- If uv is missing from PATH after installation, open a new PowerShell window.
+- If Python 3.13 is unavailable, run `uv python install 3.13` and check network access to the Python distribution host if installation fails. The project selects Python 3.13 through `.python-version`.
+- If port 8000 is occupied, set `$env:PORT = '8010'`, restart the service, and update the local URLs used by clients. Remove the override afterward with `Remove-Item Env:PORT`.
+- If a browser blocks a cross-origin request, compare its request `Origin` header with `CORS_ORIGINS`. The scheme, hostname and port must match.
+- If VS Code discovers no tests after syncing, select the project's `.venv` in **Python: Select Interpreter** and refresh its test view.
+- If Pytest cannot access its default temporary directory, pass a fresh directory with `uv run --locked pytest -v --basetemp (Join-Path $env:TEMP "vybe-pytest-$([guid]::NewGuid())")` in PowerShell.
+
+## Git workflow
+
+Create a focused feature branch from `main` once an initial commit exists. Run the checks and review `git status --short` before staging. Include the lockfile when dependencies change and update the integration guide if the HTTP contract changes. Open a pull request against `main` after reviewing the diff.

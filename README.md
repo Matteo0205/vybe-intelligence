@@ -1,0 +1,106 @@
+# VYBE — The Breakout Lab
+
+**Don't follow the next hit. Build it.**
+
+VYBE Intelligence Core is the standalone music intelligence service for VYBE, a HACKSTAGE 2026 project that brings artist discovery, trend analysis and forecasting into a record-label strategy simulator. The VYBE frontend, Simulator and AI Studio run in independent repositories and integrate with Intelligence over HTTP.
+
+## Status
+
+This backend-only service provides a versioned API, configurable CORS, and a reproducible synthetic dataset of 120 fictional artists and 21,600 daily observations across 180 days and eight temporal profiles. The VYBE frontend team owns all product UI and UX.
+
+| Layer | Technology |
+| --- | --- |
+| Runtime and dependency management | Python 3.13 and uv |
+| API, configuration and serving | FastAPI, Pydantic v2, Pydantic Settings and Uvicorn |
+| Local checks and CI | Pytest, HTTPX, Ruff and GitHub Actions |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Frontend["VYBE Frontend"] -->|"HTTP / JSON"| API
+    Simulator["VYBE Simulator"] -->|"HTTP / JSON"| API
+    Studio["VYBE AI Studio"] -->|"HTTP / JSON"| API
+    subgraph Core["vybe-intelligence"]
+        API["FastAPI /api/v1/intelligence"] --> System["Health and system information"]
+        Settings["Pydantic Settings"] --> API
+        API --> Docs["Swagger UI, ReDoc and OpenAPI"]
+    end
+```
+
+## Run locally
+
+Open a terminal at the repository root. Install uv for your operating system if needed, then let it install Python 3.13 and restore the lockfile. [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/)
+
+```sh
+uv python install 3.13
+uv sync --locked
+uv run --locked python -m app
+```
+
+On Windows PowerShell, use the same commands. To create a local configuration file, run this once and edit the values you need.
+
+```powershell
+Copy-Item .env.example .env
+uv run --locked python -m app
+```
+
+The server binds to `127.0.0.1:8000` by default. Stop it with **Ctrl+C**. After setup, the API and its documentation work locally without internet access.
+
+## API
+
+The default base URL for teammates is `http://localhost:8000/api/v1/intelligence`.
+
+| Request | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/intelligence/health` | Liveness, service name and version |
+| GET | `/api/v1/intelligence/system/info` | Environment and enabled capabilities |
+| GET | `/api/v1/intelligence/artists` | Filter and page through fictional artists |
+| GET | `/api/v1/intelligence/artists/{artist_id}` | Public artist profile |
+| GET | `/api/v1/intelligence/artists/{artist_id}/history` | Page through daily metrics |
+| GET | `/api/v1/intelligence/dataset/summary` | Dataset dimensions and provenance |
+| GET | `/api/v1/intelligence/exports/artists.json` | Full public roster with provenance |
+| GET | `/api/v1/intelligence/exports/metrics.csv` | All public daily observations |
+| GET | `/docs` | Swagger UI |
+| GET | `/redoc` | ReDoc |
+| GET | `/openapi.json` | OpenAPI contract |
+
+**Health**
+
+```json
+{
+  "status": "ok",
+  "service": "VYBE Intelligence Core",
+  "version": "0.1.0"
+}
+```
+
+**System information**
+
+```json
+{
+  "name": "VYBE Intelligence Core",
+  "version": "0.1.0",
+  "environment": "development",
+  "modules": ["artist_dataset"],
+  "data_mode": "synthetic"
+}
+```
+
+Set `VYBE_INTELLIGENCE_BASE_URL` in the consuming service. Browser clients outside the default list must also be added to this service's `CORS_ORIGINS` JSON array. Start with the [frontend integration kit](integration/README.md) for generated examples, TypeScript interfaces, and local or trusted-LAN access.
+
+## Verify changes
+
+```sh
+uv sync --locked
+uv run --locked python -m scripts.validate_dataset
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked pytest -v
+```
+
+The CI workflow runs these checks on pushes to `main` and on pull requests. The [development guide](docs/development.md) covers configuration and troubleshooting. VS Code users can run the examples in [requests/intelligence.http](requests/intelligence.http) with REST Client.
+
+## Roadmap and data transparency
+
+The committed data is entirely synthetic. The API labels each dataset response and export with its provenance. Behavior profiles are stored separately for evaluation. See the [development guide](docs/development.md) to reproduce and validate the dataset and the [disclosures](docs/disclosures.md) for sourcing details.
