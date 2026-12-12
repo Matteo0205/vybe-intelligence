@@ -20,7 +20,22 @@ EXAMPLES = {
     "artist_anomalies.json": f"{PREFIX}/artists/vybe-002/anomalies?window_days=90",
     "feature_definitions.json": f"{PREFIX}/features/definitions",
     "feature_summary.json": f"{PREFIX}/features/summary?limit=2",
+    "breakout.json": f"{PREFIX}/artists/vybe-001/breakout",
+    "breakout_rankings.json": f"{PREFIX}/rankings/breakout?limit=3",
+    "momentum_rankings.json": f"{PREFIX}/rankings/momentum?limit=3",
+    "breakout_history.json": (
+        f"{PREFIX}/artists/vybe-001/breakout/history?start_date=2025-03-01&end_date=2025-03-22"
+    ),
+    "breakout_sensitivity.json": f"{PREFIX}/artists/vybe-001/breakout/sensitivity",
+    "artist_comparison.json": f"{PREFIX}/artists/compare?artist_ids=vybe-001&artist_ids=vybe-002",
+    "scoring_definitions.json": f"{PREFIX}/scoring/definitions",
 }
+
+
+def write_response(destination: Path, payload: object) -> None:
+    encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, indent=2)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(f"{encoded}\n", encoding="utf-8", newline="\n")
 
 
 def main() -> None:
@@ -32,10 +47,13 @@ def main() -> None:
         for filename, route in paths.items():
             response = client.get(route)
             response.raise_for_status()
-            payload = json.dumps(response.json(), ensure_ascii=False, allow_nan=False, indent=2)
-            destination = INTEGRATION / filename
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_text(f"{payload}\n", encoding="utf-8", newline="\n")
+            write_response(INTEGRATION / filename, response.json())
+    with TestClient(create_app(settings.model_copy(update={"telemetry_enabled": True}))) as client:
+        for _ in range(2):
+            client.get(EXAMPLES["breakout.json"]).raise_for_status()
+        response = client.get(f"{PREFIX}/telemetry/summary")
+        response.raise_for_status()
+        write_response(INTEGRATION / "examples/telemetry_summary.json", response.json())
 
 
 if __name__ == "__main__":

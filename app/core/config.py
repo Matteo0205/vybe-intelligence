@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     )
     log_level: LogLevel = "INFO"
     dataset_dir: Path = Path("data/synthetic")
+    telemetry_enabled: bool = False
 
     @field_validator("cors_origins")
     @classmethod

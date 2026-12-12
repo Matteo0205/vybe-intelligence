@@ -188,3 +188,218 @@ export interface FeatureDefinitions {
 }
 
 export type FeatureSummary = Page<TrendDNA>;
+
+export type BreakoutAvailability = "available" | "unadjusted" | "unavailable";
+export type BreakoutCategory =
+  | "low_potential"
+  | "moderate_potential"
+  | "promising"
+  | "high_potential"
+  | "exceptional_signals";
+
+export interface BreakoutContext {
+  dataset_id: string;
+  data_source: "synthetic";
+  provenance: Provenance;
+  as_of: ISODate;
+  window_days: AnalysisWindow;
+  feature_version: string;
+  scoring_version: string;
+  methodology_type: "descriptive_heuristic";
+}
+
+export interface Contribution {
+  feature: FeatureName;
+  original_value: number | null;
+  scoring_input: number | null;
+  configured_weight: number;
+  effective_weight: number | null;
+  weighted_contribution: number | null;
+  maximum_contribution: number | null;
+  weighted_shortfall: number | null;
+  availability: "available" | "unavailable";
+  score_direction: ScoreDirection;
+  evidence: Record<string, number>;
+  explanation: string;
+}
+
+export interface Fragility {
+  base_score: number | null;
+  penalty: number | null;
+  maximum_penalty: number;
+  final_score: number | null;
+  available: boolean;
+  evidence: Partial<Record<FeatureName, number | null>>;
+  explanation: string;
+}
+
+export interface Risk {
+  id: string;
+  availability: "present" | "not_detected" | "unavailable";
+  severity: "moderate" | "high" | null;
+  evidence: Record<string, number>;
+  supporting_features: FeatureName[];
+  explanation: string;
+}
+
+export interface DataConfidence {
+  available_features: FeatureName[];
+  missing_features: FeatureName[];
+  weighted_feature_coverage: number;
+  required_weighted_coverage: number;
+  missing_essential_features: FeatureName[];
+  valid_observations: Partial<Record<FeatureName, number>>;
+  expected_days: number;
+  observed_days: number;
+  anomaly_baselines: number;
+  quality: QualityStatus;
+  penalty_available: boolean;
+}
+
+export interface BreakoutProfile extends BreakoutContext {
+  artist_id: string;
+  artist_name: string;
+  availability: BreakoutAvailability;
+  category: BreakoutCategory | null;
+  base_score: number | null;
+  final_score: number | null;
+  contributions: Contribution[];
+  strongest_contributors: FeatureName[];
+  largest_weaknesses: FeatureName[];
+  fragility: Fragility;
+  risk_factors: Risk[];
+  data_confidence: DataConfidence;
+  warnings: string[];
+}
+
+export interface RankingEntry {
+  rank: number;
+  artist: Artist;
+  score: number;
+  base_score: number | null;
+  final_score: number | null;
+  category: BreakoutCategory | null;
+  weighted_feature_coverage: number;
+  quality: QualityStatus;
+}
+
+export interface Ranking extends BreakoutContext {
+  ranking: "breakout" | "momentum";
+  items: RankingEntry[];
+  eligible_count: number;
+  excluded_count: number;
+  matching_count: number;
+  exclusion_counts: Record<string, number>;
+  minimum_feature_coverage: number;
+  limit: number;
+  offset: number;
+}
+
+export interface HistoryPoint {
+  date: ISODate;
+  base_score: number | null;
+  final_score: number | null;
+  penalty: number | null;
+  category: BreakoutCategory | null;
+  weighted_feature_coverage: number;
+  availability: BreakoutAvailability;
+  warnings: string[];
+}
+
+export interface BreakoutHistory extends BreakoutContext {
+  artist_id: string;
+  start_date: ISODate;
+  end_date: ISODate;
+  interval_days: number;
+  points: HistoryPoint[];
+}
+
+export interface SensitivityPoint {
+  feature: FeatureName;
+  direction: "increase" | "decrease";
+  original_feature_value: number;
+  modified_feature_value: number;
+  actual_perturbation: number;
+  original_score: number | null;
+  hypothetical_score: number | null;
+  score_delta: number | null;
+  original_penalty: number | null;
+  hypothetical_penalty: number | null;
+  penalty_delta: number | null;
+  hypothetical_availability: BreakoutAvailability;
+}
+
+export interface Sensitivity extends BreakoutContext {
+  artist_id: string;
+  perturbation: number;
+  availability: BreakoutAvailability;
+  scenarios: SensitivityPoint[];
+  interpretation: string;
+}
+
+export interface ComparedArtist {
+  artist: Artist;
+  breakout: BreakoutProfile;
+  features: Feature[];
+}
+
+export interface ComparisonDifference {
+  left_artist_id: string;
+  right_artist_id: string;
+  final_score_delta: number | null;
+}
+
+export interface ArtistComparison extends BreakoutContext {
+  artists: ComparedArtist[];
+  differences: ComparisonDifference[];
+}
+
+export interface CategoryBand {
+  category: BreakoutCategory;
+  lower_bound: number;
+  upper_bound: number;
+  upper_inclusive: boolean;
+}
+
+export interface ScoringDefinitions {
+  scoring_version: string;
+  feature_version: string;
+  methodology_type: "descriptive_heuristic";
+  weights: Partial<Record<FeatureName, number>>;
+  essential_features: FeatureName[];
+  minimum_weighted_coverage: number;
+  maximum_fragility_penalty: number;
+  low_volume_prior_streams: number;
+  categories: CategoryBand[];
+  formulas: Record<string, string>;
+  interpretation: string;
+}
+
+export interface LatencySummary {
+  count: number;
+  mean_ms: number | null;
+  max_ms: number | null;
+}
+
+export interface CacheSummary {
+  hits: number;
+  misses: number;
+  hit_rate: number | null;
+  entries: number;
+  capacity: number;
+}
+
+export interface TelemetrySummary {
+  uptime_seconds: number;
+  request_count: number;
+  error_count: number;
+  error_rate: number | null;
+  http_latency: LatencySummary;
+  requests_by_route: Record<string, number>;
+  operations: Record<string, LatencySummary>;
+  caches: Record<string, CacheSummary>;
+  dataset_status: "validated_public_snapshot" | "not_configured";
+  dataset_load_ms: number | null;
+  feature_version: string;
+  scoring_version: string;
+}

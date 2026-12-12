@@ -1,0 +1,20 @@
+# Local telemetry
+
+Set `TELEMETRY_ENABLED=true` and start the backend on loopback. `GET /api/v1/intelligence/telemetry/summary` returns JSON. It responds with HTTP 404 by default. Configure `HOST` as `127.0.0.1` for local inspection.
+
+```powershell
+$env:TELEMETRY_ENABLED = 'true'
+uv run --locked python -m app
+```
+
+In another terminal:
+
+```powershell
+Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/intelligence/telemetry/summary'
+```
+
+The app registry aggregates HTTP counts, mean and maximum latency to response headers, and errors at status 400 or above. The summary route is excluded from counts. Route labels use the matched template and group unmatched requests together. Access events contain that template, status, and duration. Uvicorn's raw access log is disabled in the application launcher.
+
+Timing uses a monotonic clock. Uncached Trend DNA counts actual feature builds, and uncached breakout counts score builds including any Trend DNA cache lookup or calculation. Ranking, history and sensitivity durations include their cache lookups. Each cache reports measured hits, misses, hit rate and capacity. Dataset timing spans public snapshot load and validation, with null duration when no dataset is configured. Uptime begins when the registry initializes after loading the snapshot.
+
+Aggregates are isolated per application instance. Latency uses constant-storage counters and sums. There are no retained per-request samples or latency percentiles in the diagnostic response. Benchmarks report sample percentiles separately. JSON and structured local logs provide the monitoring interface.

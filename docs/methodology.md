@@ -1,5 +1,7 @@
 # Trend DNA methodology
 
+The [Breakout scoring methodology](breakout_scoring.md) describes the separate composite, volume regularization, and treatment of shared feature inputs.
+
 `trend-dna-1.0.0` uses fixed normalizations. Scores are finite and bounded between 0 and 100. A score of 50 is neutral for signed growth, signed acceleration and direction persistence. Score directions describe the named indicator. For example, increased anomaly scores indicate larger statistical deviations. Public feature measurements, scores and numerical evidence are rounded to ten decimal places.
 
 ## Formulas

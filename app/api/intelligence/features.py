@@ -1,14 +1,12 @@
 from datetime import date
-from functools import lru_cache
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BeforeValidator
 
 from app.api.intelligence.artists import NOT_FOUND, Offset
-from app.dataset import Dataset
+from app.intelligence.analysis import AnalysisService
 from app.intelligence.features.definitions import DEFINITIONS, FEATURE_VERSION
-from app.intelligence.trend_dna import build_trend_dna
 from app.schemas.artists import ArtistId, ErrorResponse, Page
 from app.schemas.features import (
     AnalysisWindow,
@@ -40,40 +38,23 @@ UNAVAILABLE = {503: {"description": "Synthetic dataset is not configured", "mode
 ARTIST_ERRORS = {**NOT_FOUND, **UNAVAILABLE}
 
 
-def create_feature_router(dataset: Dataset | None) -> APIRouter:
-    router = APIRouter(tags=["Trend DNA"])
-    artists = {artist.artist_id: artist for artist in dataset.artists} if dataset else {}
-    rows = dataset.metrics.partition_by("artist_id", as_dict=True) if dataset else {}
+def require_service(
+    service: AnalysisService | None, artist_id: str | None = None
+) -> AnalysisService:
+    if service is None:
+        raise HTTPException(503, "Synthetic dataset is not configured")
+    if artist_id is not None and artist_id not in service.artists:
+        raise HTTPException(404, "Artist not found")
+    return service
 
-    @lru_cache(maxsize=512)
-    def calculate(
-        dataset_id: str,
-        feature_version: str,
-        artist_id: str,
-        window: AnalysisWindow,
-        as_of: date,
-    ) -> tuple[TrendDNA, list[AnomalyEvent]]:
-        # A new router gets its own cache and immutable dataset snapshot.
-        if dataset is None:
-            raise HTTPException(503, "Synthetic dataset is not configured")
-        return build_trend_dna(
-            artists[artist_id], rows[(artist_id,)], dataset.summary.provenance, as_of, window
-        )
+
+def create_feature_router(service: AnalysisService | None) -> APIRouter:
+    router = APIRouter(tags=["Trend DNA"])
 
     def analyze(
         artist_id: str, window: AnalysisWindow, as_of: date | None
     ) -> tuple[TrendDNA, list[AnomalyEvent]]:
-        if dataset is None:
-            raise HTTPException(503, "Synthetic dataset is not configured")
-        if artist_id not in artists:
-            raise HTTPException(404, "Artist not found")
-        return calculate(
-            dataset.summary.provenance.dataset_id,
-            FEATURE_VERSION,
-            artist_id,
-            window,
-            as_of or dataset.summary.end_date,
-        )
+        return require_service(service, artist_id).feature_profile(artist_id, window, as_of)
 
     @router.get("/artists/{artist_id}/features", responses=ARTIST_ERRORS)
     def artist_features(
@@ -121,8 +102,7 @@ def create_feature_router(dataset: Dataset | None) -> APIRouter:
             str | None, Query(description="Artist country code, case-insensitive")
         ] = None,
     ) -> Page[TrendDNA]:
-        if dataset is None:
-            raise HTTPException(503, "Synthetic dataset is not configured")
+        dataset = require_service(service).dataset
         matches = [
             artist
             for artist in dataset.artists

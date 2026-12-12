@@ -28,6 +28,13 @@ Paths in this table are relative to the configured Intelligence base URL. Succes
 | `GET /artists/{artist_id}/anomalies` | Dated stream deviations with baseline evidence and provenance |
 | `GET /features/definitions` | Versioned definitions, input requirements and score directions |
 | `GET /features/summary` | Page of profiles with `genre` and `market` filters |
+| `GET /artists/{artist_id}/breakout` | Explainable score, fragility, risk and coverage |
+| `GET /artists/{artist_id}/breakout/history` | Bounded series of historical scores |
+| `GET /artists/{artist_id}/breakout/sensitivity` | Local input changes and resulting differences |
+| `GET /artists/compare` | Two to five profiles on shared analytical inputs |
+| `GET /rankings/breakout`, `GET /rankings/momentum` | Leaderboards with cohort counts and exclusions |
+| `GET /scoring/definitions` | Exact weights, method version and category bands |
+| `GET /telemetry/summary` | Opt-in technical diagnostics |
 | `GET /dataset/summary` | Provenance, dimensions and date range |
 | `GET /exports/artists.json` | Complete roster with provenance |
 | `GET /exports/metrics.csv` | Complete observations with provenance columns |
@@ -36,7 +43,9 @@ Use health for process liveness. `modules` includes `artist_dataset` when the se
 
 Swagger UI, ReDoc and the OpenAPI contract sit at the server root under [`/docs`](http://localhost:8000/docs), [`/redoc`](http://localhost:8000/redoc) and [`/openapi.json`](http://localhost:8000/openapi.json).
 
-The analytic routes accept `window_days` (7, 14, 30, 60 or 90, default 30) and an optional inclusive ISO `as_of` date. The comparison route also accepts `limit` (1–50, default 10), zero-based `offset`, and case-insensitive exact `genre` and `market` filters. Market is the artist's catalog country. For frontend handling of null scores and warnings, see the [integration kit](../integration/README.md).
+The analytic routes accept `window_days` (7, 14, 30, 60 or 90, default 30). For a single cutoff, supply an inclusive ISO `as_of` date. The feature summary route also accepts `limit` (1–50, default 10), zero-based `offset`, and case-insensitive exact `genre` and `market` filters. Market is the artist's catalog country. For frontend handling of null scores and warnings, see the [integration kit](../integration/README.md).
+
+For artist comparison send repeated `artist_ids` parameters. Each historical point uses its own date as cutoff. The history endpoint accepts required `start_date` and `end_date` with optional `interval_days`. The ranking routes accept `limit`, `offset`, `genre`, `country`, `market` and `min_feature_coverage`. See [Breakout scoring](breakout_scoring.md) for coverage, exclusions and score reconciliation.
 
 ## CORS
 

@@ -14,6 +14,7 @@ def main() -> None:
         port=settings.port,
         log_level=settings.log_level.lower(),
         log_config=server_log_config(settings.log_level),
+        access_log=False,
     )
 
 

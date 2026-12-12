@@ -13,6 +13,14 @@ Use the [OpenAPI contract](openapi.json) and import the types from [types.ts](ty
 | `/artists/vybe-002/anomalies?window_days=90` | `ArtistAnomalies` | [artist_anomalies.json](examples/artist_anomalies.json) |
 | `/features/definitions` | `FeatureDefinitions` | [feature_definitions.json](examples/feature_definitions.json) |
 | `/features/summary?limit=2` | `FeatureSummary` | [feature_summary.json](examples/feature_summary.json) |
+| `/artists/vybe-001/breakout` | `BreakoutProfile` | [breakout.json](examples/breakout.json) |
+| `/rankings/breakout?limit=3` | `Ranking` | [breakout_rankings.json](examples/breakout_rankings.json) |
+| `/rankings/momentum?limit=3` | `Ranking` | [momentum_rankings.json](examples/momentum_rankings.json) |
+| `/artists/vybe-001/breakout/history?start_date=2025-03-01&end_date=2025-03-22` | `BreakoutHistory` | [breakout_history.json](examples/breakout_history.json) |
+| `/artists/vybe-001/breakout/sensitivity` | `Sensitivity` | [breakout_sensitivity.json](examples/breakout_sensitivity.json) |
+| `/artists/compare?artist_ids=vybe-001&artist_ids=vybe-002` | `ArtistComparison` | [artist_comparison.json](examples/artist_comparison.json) |
+| `/scoring/definitions` | `ScoringDefinitions` | [scoring_definitions.json](examples/scoring_definitions.json) |
+| `/telemetry/summary` | `TelemetrySummary` | [telemetry_summary.json](examples/telemetry_summary.json) |
 | `/dataset/summary` | `DatasetSummary` | [dataset_summary.json](examples/dataset_summary.json) |
 | `/exports/artists.json` | `ArtistExport` | Complete public artist roster |
 | `/exports/metrics.csv` | CSV | All public daily observations |
@@ -32,6 +40,18 @@ The analytic artist routes and comparison summary accept `window_days` (7, 14, 3
 Use the feature name as the stable axis or card key. A numeric score is bounded by 0 and 100. Display the raw value with `raw_unit` and annotate the score with its `score_direction`. Use a gap or an unavailable marker for null and surface `unavailable_reason`, `warnings` and `valid_observations`. Compare profiles at the same window, cutoff, dataset and feature version. A higher risk or anomaly score denotes more risk or stronger statistical unusualness. For anomaly charts, events provide chronological dates, observed streams, baseline streams, signed deviation, severity and provenance. Signals provide short observations with factual numeric evidence.
 
 To regenerate these examples and the OpenAPI snapshot, run `uv run --locked python -m scripts.generate_integration_kit`. See [methodology](../docs/methodology.md) for formulas and normalization.
+
+## Breakout Intelligence
+
+The individual score, sensitivity, comparison and rankings use the same `window_days` and optional inclusive `as_of` parameters as Trend DNA. A response supplies the dataset provenance, both model versions and the descriptive methodology. Score values and penalties are 0–100 points and configured weights, effective weights and weighted coverage are fractions. Use the timestamps and versions when comparing responses or constructing cache keys.
+
+- Use `final_score` and `category` for the gauge. Categories and exact boundaries come from `/scoring/definitions`. With `unadjusted`, a base is available and the final score is null. With `unavailable`, the base and final score are null. Display `warnings` and `data_confidence` alongside the score.
+- For a contribution waterfall, add each non-null `weighted_contribution`, then subtract the reported fragility penalty. The final score has a floor of zero. Use `original_value`, `scoring_input` and `score_direction` for detail text. Risk flags are independent observations. A risk status of `unavailable` means its input evidence is missing.
+- Rankings accept `limit` (1–50, default 10), `offset` (zero-based), exact case-insensitive `genre`, `country` and `market`, and `min_feature_coverage` (0–1, default 0.80). Country and market both filter the catalog country. Ranks are one-based within the eligible filtered cohort and ties use ascending artist ID. `matching_count = eligible_count + excluded_count`. Continue paging until `offset + limit ≥ eligible_count`. Breakout ranks use the final score. Momentum ranks use original normalized momentum and can carry a null final score.
+- Comparison uses repeated `artist_ids` for two to five unique IDs. `differences` are left minus right in input order, with null when either final score is unavailable. Use `features` alongside the score for side-by-side indicators.
+- History uses inclusive `start_date` and `end_date` (ISO calendar dates), `window_days`, and `interval_days` (1–90, default 7). The date span is capped at 180 days and 60 points. Use each `points[].date` as its own cutoff and retain gaps for unavailable scores.
+- Sensitivity accepts `perturbation` in normalized feature points (greater than 0 and at most 25, default 10). `actual_perturbation` is signed and may be smaller at a boundary. Use `score_delta` and `penalty_delta` as returned. Null indicates the underlying score or penalty could not be calculated.
+- `/telemetry/summary` uses local counters and returns 404 unless `TELEMETRY_ENABLED=true`. The example captures an actual enabled app after two identical breakout requests.
 
 ## Local development
 
@@ -63,6 +83,21 @@ export async function fetchTrendDna(artistId, { windowDays = 30, asOf } = {}) {
 
   const path = "/artists/" + encodeURIComponent(artistId) + "/trend-dna";
   const response = await fetch(baseUrl + path + "?" + params, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(3000),
+  });
+  if (!response.ok) {
+    throw new Error("Intelligence API returned HTTP " + response.status);
+  }
+  return response.json();
+}
+
+export async function fetchBreakoutComparison(artistIds, { windowDays = 30, asOf } = {}) {
+  const params = new URLSearchParams({ window_days: String(windowDays) });
+  if (asOf) params.set("as_of", asOf);
+  for (const id of artistIds) params.append("artist_ids", id);
+
+  const response = await fetch(baseUrl + "/artists/compare?" + params, {
     headers: { Accept: "application/json" },
     signal: AbortSignal.timeout(3000),
   });

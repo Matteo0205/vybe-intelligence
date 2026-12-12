@@ -10,6 +10,8 @@
 - Keep analytical calculations deterministic where appropriate. Use tested numerical code for calculations and keep LLMs out of the numerical calculation engine.
 - Preserve historical cutoff isolation. Use only measurements available by the requested date and keep private evaluation labels out of the runtime calculation path.
 - Version changes to feature formulas, thresholds or interpretation. Keep raw values, score directions, unavailable reasons and provenance intact in the public contract.
+- Version breakout weights, eligibility, volume adjustment, categories and penalty rules together. Keep score attribution and unavailable results explicit, and evaluate future synthetic outcomes only offline.
+- Keep operational diagnostics opt-in. Use route templates and bounded counters for telemetry labels.
 - Never fabricate real-world music statistics. Clearly distinguish observations, synthetic data and model predictions. Record the provenance of each data source.
 - Never commit secrets, local `.env` files or generated virtual environments.
 - Add meaningful tests for new functionality. Run linting, formatting checks and tests after modifications. Report which checks actually ran and never claim an unexecuted check passed.

@@ -10,6 +10,8 @@ This backend-only service provides a versioned API, configurable CORS, and a rep
 
 Trend DNA provides windowed artist features, statistical anomalies, deterministic signals, and data-quality evidence. Historical requests use an inclusive cutoff and support 7, 14, 30, 60 and 90 calendar days. See [Feature engineering](docs/feature_engineering.md) and [Formulas and normalization](docs/methodology.md).
 
+Breakout Intelligence adds descriptive opportunity scores, contribution breakdowns, fragility adjustments, rankings, artist comparison, score history and local sensitivity. See [Breakout scoring](docs/breakout_scoring.md), the [synthetic evaluation report](docs/breakout_evaluation.json), and [local telemetry](docs/telemetry.md).
+
 | Layer | Technology |
 | --- | --- |
 | Runtime and dependency management | Python 3.13 and uv |
@@ -66,6 +68,14 @@ The default base URL for teammates is `http://localhost:8000/api/v1/intelligence
 | GET | `/api/v1/intelligence/artists/{artist_id}/anomalies` | Read dated stream deviations |
 | GET | `/api/v1/intelligence/features/definitions` | Inspect units, methods and score directions |
 | GET | `/api/v1/intelligence/features/summary` | Filter and page through profiles |
+| GET | `/api/v1/intelligence/artists/{artist_id}/breakout` | Score, contributions, fragility, risks and coverage |
+| GET | `/api/v1/intelligence/artists/{artist_id}/breakout/history` | Sample historical score points |
+| GET | `/api/v1/intelligence/artists/{artist_id}/breakout/sensitivity` | Adjust individual inputs and compare score differences |
+| GET | `/api/v1/intelligence/artists/compare` | Compare two to five artists |
+| GET | `/api/v1/intelligence/rankings/breakout` | Paginated breakout leaderboard |
+| GET | `/api/v1/intelligence/rankings/momentum` | Paginated momentum leaderboard |
+| GET | `/api/v1/intelligence/scoring/definitions` | Weights, score formulas and category bands |
+| GET | `/api/v1/intelligence/telemetry/summary` | Local diagnostics when enabled |
 | GET | `/api/v1/intelligence/dataset/summary` | Dataset dimensions and provenance |
 | GET | `/api/v1/intelligence/exports/artists.json` | Full public roster with provenance |
 | GET | `/api/v1/intelligence/exports/metrics.csv` | All public daily observations |
@@ -103,6 +113,8 @@ Set `VYBE_INTELLIGENCE_BASE_URL` in the consuming service. Browser clients outsi
 uv sync --locked
 uv run --locked python -m scripts.validate_dataset
 uv run --locked python -m scripts.evaluate_features --window-days 90
+uv run --locked python -m scripts.evaluate_breakout
+uv run --locked python -m scripts.benchmark_breakout
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked pytest -v
