@@ -1,5 +1,7 @@
 # VYBE Intelligence frontend integration
 
+Tutorial pas cu pas pentru frontend (în română): [FRONTEND_TUTORIAL.md](FRONTEND_TUTORIAL.md).
+
 Use the [OpenAPI contract](openapi.json) and import the types from [types.ts](types.ts). All artist and metric values are generated. The example files are FastAPI TestClient responses using the committed synthetic dataset.
 
 | GET path relative to the API base URL | Type | Example |
