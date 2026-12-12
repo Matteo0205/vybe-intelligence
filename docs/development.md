@@ -26,6 +26,7 @@ Optional values can go in a local `.env` copied from `.env.example`. Process env
 | `PORT` | `8000` | Bind port used by `python -m app` |
 | `CORS_ORIGINS` | Localhost and loopback on ports 3000 and 8501 | JSON array of exact browser origins |
 | `LOG_LEVEL` | `INFO` | Console log level used by `python -m app` |
+| `FORECAST_ARTIFACT_DIR` | `artifacts/forecasting` in the repository | Directory with the forecasting manifest, models, selection, calibration and snapshot |
 
 Log levels are `DEBUG`, `INFO`, `WARNING`, `ERROR` and `CRITICAL`. In PowerShell, set a JSON list as `$env:CORS_ORIGINS = '["http://localhost:3000"]'`. Use `[]` to disable cross-origin browser access. Keep local `.env` files outside version control.
 
@@ -61,6 +62,21 @@ After changing the public contract, update `integration/types.ts` and capture fr
 uv run --locked python -m scripts.generate_integration_kit
 uv run --locked pytest -v
 ```
+
+## Forecasting artifacts
+
+The committed `artifacts/forecasting` bundle (about 4.7 MB) holds the frozen model selection, interval calibration, the pooled XGBoost models in native UBJSON and ridge coefficients in JSON, the evaluation report, the frozen holdout predictions and a serving snapshot for the dataset end. `manifest.json` records the SHA-256 of every file, the dataset ID and metrics checksum, all versions, the seed, thread count and dependency versions. The service verifies these at startup and never loads pickle files. `.gitattributes` marks the bundle `-text` so Windows checkouts keep the exact checksummed bytes. An incompatible or missing bundle falls back to the pre-declared ETS default without intervals and reports the reason in `/forecasting/models`.
+
+Rebuild the bundle only with the training script. It runs the development backtest, freezes selection and calibration, fits the serving models, evaluates the final holdout once from the frozen files and writes the serving snapshot. The canonical run measured about 10 minutes of training and holdout evaluation plus a few minutes for the snapshot with four worker processes. Write experiments to a separate directory and pass it to the service with `FORECAST_ARTIFACT_DIR`.
+
+```powershell
+uv run --locked python -m scripts.train_forecasting --docs-report
+uv run --locked python -m scripts.evaluate_forecasting
+uv run --locked python -m scripts.train_forecasting --snapshot-only
+uv run --locked python -m scripts.benchmark_forecasting --report docs/forecasting_benchmarks.json
+```
+
+`evaluate_forecasting` re-runs the holdout evaluation from the frozen artifacts without refitting selection, calibration or weights. `--snapshot-only` rebuilds the serving snapshot from the existing models. For a quick smoke run use `--fast --output (Join-Path $env:TEMP "vybe-forecast-$([guid]::NewGuid())")`, which trains on the first 16 artists and refuses to overwrite the committed bundle. Other options are `--metrics`, `--threads`, `--workers`, `--seed` and `--skip-holdout`.
 
 ## Troubleshooting
 

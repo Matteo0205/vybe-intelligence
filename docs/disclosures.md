@@ -7,6 +7,7 @@
 | Runtime | Python 3.13, FastAPI, Pydantic v2, Pydantic Settings, Uvicorn and Polars |
 | Data generation | NumPy random generator and Polars Parquet writer |
 | Feature calculations | NumPy medians, array operations and percentiles, Python math, Polars calendar filtering |
+| Forecasting | statsmodels ETS (exponential smoothing state space models), XGBoost gradient-boosted trees, NumPy ridge regression and conformal quantiles; statsmodels brings SciPy, pandas and patsy as dependencies |
 | Dependency management | Astral uv and the public Python Package Index |
 | Developer checks | HTTPX, Pytest, Ruff and actionlint |
 | CI | Official Actions Checkout and Astral setup-uv GitHub Actions |
@@ -16,7 +17,7 @@ The Swagger UI and ReDoc bundles are redistributed from the listed npm releases 
 
 ## AI assistance
 
-OpenAI Codex assisted with implementation, test authoring, documentation and local verification for Tasks 01–04. Runtime analytics use deterministic numerical calculations.
+OpenAI Codex assisted with implementation, test authoring, documentation and local verification for Tasks 01–04. Anthropic Claude Code (Claude Opus) assisted with the Task 05 forecasting engine, its tests, documentation, training runs and local verification. Runtime analytics use deterministic numerical calculations and trained statistical or machine learning models; no language model is used to calculate, select or explain a number at runtime.
 
 ## Data sources
 
@@ -25,6 +26,8 @@ The service calls no external data provider. `data/synthetic/manifest.json` iden
 The offline evaluation joins the private labels to computed features after analysis. Its results describe this generated dataset and selected date windows. They provide no estimate of real-world hit prediction performance.
 
 The breakout retrospective compares a fixed descriptive model with three baselines using Polars rank transforms and NumPy correlation. Local telemetry uses standard-library timing and aggregated counters. These changes use the existing dependency set.
+
+Forecasting trains on the public daily metrics only. Model selection uses development backtests ending at 2025-05-30, and the later final holdout is evaluated once from frozen artifacts. Behavior profile labels are joined after forecasting, offline, for a descriptive breakdown in `docs/forecasting_evaluation.json`. They are never features, training targets or inference inputs. Forecasts and their evaluation describe this generated dataset and say nothing about real-world forecasting accuracy.
 
 Lifecycle uses Polars filtering and NumPy median, MAD, percentile, pairwise slope and log-excess fit calculations. The retrospective optimizer is implemented locally. The independent fixture evaluation supplies known event dates from its own constructed series. Catalog profile labels are used offline for descriptive grouping and supply no dated event labels.
 
@@ -35,3 +38,6 @@ Lifecycle uses Polars filtering and NumPy median, MAD, percentile, pairwise slop
 - Action releases used in the workflow. [Actions Checkout v7.0.1](https://github.com/actions/checkout/releases/tag/v7.0.1), [Astral setup-uv v10.4.2](https://github.com/astral-sh/setup-uv/releases/tag/v10.4.2)
 - Sources of locally served documentation assets. [Swagger UI Dist 5.36.0](https://www.npmjs.com/package/swagger-ui-dist/v/5.36.0), [ReDoc 3.3.0](https://www.npmjs.com/package/redoc/v/3.3.0)
 - ReDoc's HTML integration and telemetry setting. [Redoc CE HTML deployment](https://redocly.com/docs/redoc/deployment/html)
+- ETS state space models and AICc selection. [statsmodels ETSModel](https://www.statsmodels.org/stable/generated/statsmodels.tsa.exponential_smoothing.ets.ETSModel.html); Hyndman and Athanasopoulos, *Forecasting: Principles and Practice*, 3rd ed., chapters on ETS and forecast accuracy (MASE).
+- Gradient-boosted trees and the native UBJSON model format. [XGBoost documentation](https://xgboost.readthedocs.io/)
+- Split-conformal prediction intervals. Lei, G'Sell, Rinaldo, Tibshirani and Wasserman (2018), "Distribution-Free Predictive Inference for Regression", *Journal of the American Statistical Association*.

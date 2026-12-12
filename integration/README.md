@@ -30,6 +30,17 @@ Use the [OpenAPI contract](openapi.json) and import the types from [types.ts](ty
 | `/lifecycle/definitions` | `LifecycleDefinitions` | [lifecycle_definitions.json](examples/lifecycle_definitions.json) |
 | `/lifecycle/summary?limit=3` | `LifecycleSummary` | [lifecycle_summary.json](examples/lifecycle_summary.json) |
 | `/lifecycle/transitions?limit=5` | `TransitionFeed` | [lifecycle_transition_feed.json](examples/lifecycle_transition_feed.json) |
+| `/artists/vybe-001/forecast?horizon_days=7` | `ArtistForecast` | [forecast_7d.json](examples/forecast_7d.json) |
+| `/artists/vybe-001/forecast?horizon_days=14` | `ArtistForecast` | [forecast_14d.json](examples/forecast_14d.json) |
+| `/artists/vybe-001/forecast?horizon_days=30` | `ArtistForecast` | [forecast_30d.json](examples/forecast_30d.json) |
+| `/artists/vybe-001/forecast?metric=listeners&horizon_days=14&interval_level=95` | `ArtistForecast` | [forecast_listeners.json](examples/forecast_listeners.json) |
+| `/artists/vybe-001/forecast?horizon_days=14&as_of=2025-04-01` | `ArtistForecast` | [forecast_point_in_time.json](examples/forecast_point_in_time.json) |
+| `/artists/vybe-001/forecast/evaluation?horizon_days=7` | `ArtistForecastEvaluation` | [forecast_evaluation.json](examples/forecast_evaluation.json) |
+| `/rankings/predictive-breakout?horizon_days=14&limit=3` | `PredictiveRanking` | [predictive_breakout_rankings.json](examples/predictive_breakout_rankings.json) |
+| `/forecasting/models` | `ForecastingModels` | [forecasting_models.json](examples/forecasting_models.json) |
+| `/forecasting/leaderboard?horizon_days=7` | `ForecastLeaderboard` | [forecasting_leaderboard.json](examples/forecasting_leaderboard.json) |
+| `/forecasting/definitions` | `ForecastingDefinitions` | [forecasting_definitions.json](examples/forecasting_definitions.json) |
+| `/forecasting/summary?horizon_days=30` | `ForecastingSummary` | [forecasting_summary.json](examples/forecasting_summary.json) |
 | `/dataset/summary` | `DatasetSummary` | [dataset_summary.json](examples/dataset_summary.json) |
 | `/exports/artists.json` | `ArtistExport` | Complete public artist roster |
 | `/exports/metrics.csv` | CSV | All public daily observations |
@@ -71,6 +82,21 @@ History requires inclusive `start_date` and `end_date` and accepts `interval_day
 Render transition onset and confirmation separately. Change points provide both estimated date and detection date. The default `/change-points` mode is `point_in_time`. The default `/regimes` mode is `retrospective`. Use the same explicit `analysis_mode` on both for linked timelines. Retrospective boundaries may be revised as more data arrives. Confirmed peaks have a confirmation date, and ongoing events or peak candidates can have null closing or confirmation dates. Decay fields are nullable.
 
 Summary and feed accept `genre`, `country`, `lifecycle_state`, `limit` (1–50, default 10), and zero-based `offset`. Summary state filters apply to the current confirmed state. Its counts and percentages always cover all matching artists, including unavailable cases, before list pagination. The feed state filter applies to the destination state. Feed `start_date` and `end_date` filter confirmation dates, default to the 30 days ending at the cutoff, and can span up to 180 days. For tooltips, show the measured evidence, coverage and warnings instead of extrapolating across missing days.
+
+## Predictive forecasting (experimental)
+
+Forecasts are model predictions on synthetic data, not observations. Every forecast payload carries `data_source: "synthetic"`, `experimental: true`, versions and provenance. Display them as projections and keep them visually separate from observed history.
+
+- `/artists/{artist_id}/forecast` accepts `metric=streams|listeners`, `horizon_days=7|14|30` (default 30), `interval_level=80|95` (default 80) and inclusive ISO `as_of`. Omit `as_of` for the latest dataset date. Other horizons, metrics and levels return 422. `forecast_points` start the day after `as_of`, one per calendar day, with `days_ahead` 1..H.
+- Treat `lower_bound` and `upper_bound` as experimental prediction intervals for individual daily values, not confidence intervals for a mean. They are null when `prediction_intervals.available` is false; show `prediction_intervals.unavailable_reason` instead. Compare the nominal level with `holdout_daily_empirical_coverage` when present.
+- `forecast_summary.total_predicted_value` is a sum of daily streams. It is null for listeners because daily listeners are not additive (`total_unavailable_reason`). `expected_growth_pct` compares the mean of the last 7 forecast days with the mean of the 7 observed days ending at `as_of` (`historical_baseline`). `growth_lower_pct` and `growth_upper_pct` use the end-block interval and can be null.
+- `model_id`, `model_version`, `model_family` and `training_cutoff` identify the model actually used. `model_selection` explains the development-validated choice, any fallback (`fallback_used`, `attempted_models`) and the candidate scores. Before the selection cutoff `scope` is `a_priori_default`: the service then uses ETS without intervals, because selection and calibration evidence postdate that `as_of`.
+- `evaluation_metrics` are catalog-level final-holdout scores for the used model. They appear only when `as_of` is on or after the last holdout target date, and `warnings` then omits `holdout_evaluation_postdates_as_of`. They describe synthetic data only and are not per-artist accuracy.
+- `/artists/{artist_id}/forecast/evaluation` is retrospective: it returns the frozen holdout forecasts for that artist next to the observed values, so you can draw predicted versus actual lines.
+- `/rankings/predictive-breakout` orders artists by forecast `expected_growth` or by `conservative_growth` (the lower interval bound). It accepts the forecast parameters plus `minimum_activity` (default 100 per day), `genre`, `country`, `limit` (1–50) and `offset`. `matching_count = eligible_count + excluded_count`, and `exclusion_counts` names each reason. Each entry carries the descriptive Breakout score separately; the two scores answer different questions and should not be merged.
+- `/forecasting/models`, `/forecasting/leaderboard` (`period=final_holdout|development`), `/forecasting/definitions` and `/forecasting/summary` describe models, artifacts, measured evaluation, formulas and the catalog growth distribution. The leaderboard returns 404 if no evaluation report is deployed.
+
+A forecast for the latest cutoff is served from a checksummed precomputed snapshot and normally returns in well under a second. A historical `as_of` runs the models live and can take several hundred milliseconds per artist; a historical catalog ranking can take tens of seconds the first time and is cached afterwards. Use a longer client timeout for those requests.
 
 ## Local development
 
@@ -133,6 +159,51 @@ export async function fetchLifecycle(artistId, { windowDays = 30, metric = "stre
   const response = await fetch(baseUrl + path + "?" + params, {
     headers: { Accept: "application/json" },
     signal: AbortSignal.timeout(30000),
+  });
+  if (!response.ok) throw new Error("Intelligence API returned HTTP " + response.status);
+  return response.json();
+}
+
+export async function fetchForecast(
+  artistId,
+  { metric = "streams", horizonDays = 30, intervalLevel = 80, asOf } = {},
+) {
+  const params = new URLSearchParams({
+    metric,
+    horizon_days: String(horizonDays),
+    interval_level: String(intervalLevel),
+  });
+  if (asOf) params.set("as_of", asOf);
+  const path = "/artists/" + encodeURIComponent(artistId) + "/forecast";
+  const response = await fetch(baseUrl + path + "?" + params, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(asOf ? 30000 : 5000),
+  });
+  if (!response.ok) throw new Error("Intelligence API returned HTTP " + response.status);
+  return response.json();
+}
+
+export async function fetchPredictiveRanking({
+  metric = "streams",
+  horizonDays = 14,
+  orderBy = "expected_growth",
+  limit = 10,
+  offset = 0,
+  genre,
+  asOf,
+} = {}) {
+  const params = new URLSearchParams({
+    metric,
+    horizon_days: String(horizonDays),
+    order_by: orderBy,
+    limit: String(limit),
+    offset: String(offset),
+  });
+  if (genre) params.set("genre", genre);
+  if (asOf) params.set("as_of", asOf);
+  const response = await fetch(baseUrl + "/rankings/predictive-breakout?" + params, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(asOf ? 180000 : 10000),
   });
   if (!response.ok) throw new Error("Intelligence API returned HTTP " + response.status);
   return response.json();

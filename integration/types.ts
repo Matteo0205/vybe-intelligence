@@ -403,6 +403,14 @@ export interface TelemetrySummary {
   dataset_load_ms: number | null;
   feature_version: string;
   scoring_version: string;
+  forecasting_version: string;
+  forecast_outcomes: Record<
+    "selected_model" | "a_priori_default" | "fallback" | "unavailable" | "error",
+    number
+  >;
+  forecast_artifact_status: "available" | "missing" | "incompatible" | "not_configured";
+  forecast_artifact_load_ms: number | null;
+  active_forecast_models: string[];
 }
 
 export type LifecycleState =
@@ -665,4 +673,406 @@ export interface TransitionFeed {
   limit: number;
   offset: number;
   items: FeedEntry[];
+}
+
+// Task 05 predictive forecasting. All values are experimental model output on synthetic data.
+export type ArtifactStatusName = "available" | "missing" | "incompatible";
+export type DirectionClass = "up" | "flat" | "down";
+export type EvaluationPeriod = "development" | "final_holdout";
+export type ForecastHorizon = 7 | 14 | 30;
+export type ForecastMetricName = "streams" | "listeners";
+export type ForecastModelId =
+  | "naive" | "seasonal_naive" | "moving_average_7" | "robust_trend"
+  | "ets" | "ridge_global" | "xgboost_global" | "ensemble_ets_xgboost";
+export type IntervalLevel = 80 | 95;
+export type ModelFamilyName = "baseline" | "statistical" | "machine_learning" | "ensemble";
+export type RankingOrder = "expected_growth" | "conservative_growth";
+
+export interface ArtifactRecord {
+  metric: ForecastMetricName;
+  model_id: ForecastModelId;
+  training_start: ISODate;
+  training_cutoff: ISODate;
+  training_rows: number;
+  path: string;
+  sha256: string;
+  loaded: boolean;
+}
+
+export interface ArtistForecast {
+  artist_id: string;
+  artist_name: string;
+  metric: ForecastMetricName;
+  metric_unit: string;
+  metric_semantics: string;
+  dataset_id: string;
+  data_source: "synthetic";
+  provenance: Provenance;
+  forecasting_version: string;
+  experimental: true;
+  as_of: ISODate;
+  horizon_days: number;
+  forecast_start_date: ISODate;
+  forecast_end_date: ISODate;
+  feature_schema_version: string;
+  availability: "available" | "unavailable";
+  unavailable_reason: string | null;
+  model_id: ForecastModelId | null;
+  model_version: string | null;
+  model_family: ModelFamilyName | null;
+  training_cutoff: ISODate | null;
+  training_cutoff_semantics: string | null;
+  model_selection: ModelSelection;
+  historical_baseline: HistoricalBaseline;
+  forecast_points: ForecastPoint[];
+  forecast_summary: ForecastSummary | null;
+  prediction_intervals: PredictionIntervals;
+  evaluation_metrics: EvaluationMetrics | null;
+  data_quality: ForecastDataQuality;
+  warnings: string[];
+  interpretation: string;
+}
+
+export interface ArtistForecastEvaluation {
+  artist_id: string;
+  artist_name: string;
+  metric: ForecastMetricName;
+  metric_unit: string;
+  metric_semantics: string;
+  dataset_id: string;
+  data_source: "synthetic";
+  provenance: Provenance;
+  forecasting_version: string;
+  experimental: true;
+  horizon_days: number;
+  period: "final_holdout";
+  analysis_mode: "retrospective";
+  availability: "available" | "unavailable";
+  unavailable_reason: string | null;
+  selected_model: ForecastModelId | null;
+  origins: OriginEvaluation[];
+  catalog_metrics: EvaluationMetrics | null;
+  interpretation: string;
+}
+
+export interface AttemptedModel {
+  model_id: ForecastModelId;
+  status: "used" | "failed" | "not_attempted";
+  reason: string | null;
+}
+
+export interface CandidateScore {
+  model_id: ForecastModelId;
+  development_macro_mase: number | null;
+  development_coverage: number;
+}
+
+export interface EvaluationMetrics {
+  period: "final_holdout";
+  scope: "catalog_aggregate";
+  model_id: ForecastModelId;
+  horizon_days: number;
+  series: number;
+  mae: number | null;
+  rmse: number | null;
+  wape: number | null;
+  macro_wape: number | null;
+  mase: number | null;
+  directional_accuracy: number | null;
+  bias: number | null;
+  percentage_bias: number | null;
+  naive_mase: number | null;
+}
+
+export interface EvaluationPoint {
+  date: ISODate;
+  days_ahead: number;
+  predicted_value: number;
+  lower_bound: number | null;
+  upper_bound: number | null;
+  actual_value: number;
+}
+
+export interface ForecastDataQuality {
+  status: QualityStatus;
+  history_days: number;
+  observed_days: number;
+  missing_days: number;
+  recent_window_days: number;
+  recent_observed_days: number;
+}
+
+export interface ForecastLeaderboard {
+  metric: ForecastMetricName;
+  horizon_days: number;
+  period: EvaluationPeriod;
+  dataset_id: string;
+  data_source: "synthetic";
+  forecasting_version: string;
+  ranking_metric: "macro_mase";
+  origins: ISODate[];
+  eligible_cells: number;
+  common_cells: number;
+  selected_model: ForecastModelId;
+  always_flat_directional_accuracy: number | null;
+  actual_direction_counts: Record<DirectionClass, number>;
+  entries: LeaderboardEntry[];
+  interpretation: string;
+}
+
+export interface ForecastPoint {
+  date: ISODate;
+  days_ahead: number;
+  predicted_value: number;
+  lower_bound: number | null;
+  upper_bound: number | null;
+}
+
+export interface ForecastSummary {
+  horizon_days: number;
+  end_of_horizon_value: number;
+  mean_predicted_daily_value: number;
+  total_predicted_value: number | null;
+  total_unavailable_reason: string | null;
+  end_block_start_date: ISODate;
+  end_block_end_date: ISODate;
+  end_block_mean: number;
+  end_block_lower: number | null;
+  end_block_upper: number | null;
+  expected_growth_pct: number | null;
+  growth_lower_pct: number | null;
+  growth_upper_pct: number | null;
+  growth_unavailable_reason: string | null;
+  growth_definition: string;
+}
+
+export interface ForecastingDefinitions {
+  forecasting_version: string;
+  feature_schema_version: string;
+  calibration_version: string;
+  selection_rule_version: string;
+  ranking_version: string;
+  horizons: number[];
+  interval_levels: number[];
+  metrics: MetricDescription[];
+  models: ModelDescription[];
+  fallback_chain: ForecastModelId[];
+  a_priori_default: ForecastModelId;
+  split: SplitDefinition | null;
+  feature_groups: Record<string, string[]>;
+  formulas: Record<string, string>;
+  interval_interpretation: string;
+  selection_rule: string;
+  leakage_controls: string[];
+  limitations: string[];
+}
+
+export interface ForecastingModels {
+  forecasting_version: string;
+  feature_schema_version: string;
+  calibration_version: string;
+  selection_rule_version: string;
+  dataset_id: string | null;
+  artifact_status: ArtifactStatusName;
+  artifact_issues: string[];
+  selection_cutoff: ISODate | null;
+  supported_metrics: MetricDescription[];
+  horizons: number[];
+  interval_levels: number[];
+  models: ModelDescription[];
+  artifacts: ArtifactRecord[];
+  fallback_chain: ForecastModelId[];
+  a_priori_default: ForecastModelId;
+  serving_snapshot: ServingSnapshotRecord;
+  dependencies: Record<string, string>;
+}
+
+export interface ForecastingSummary {
+  metric: ForecastMetricName;
+  horizon_days: number;
+  as_of: ISODate;
+  dataset_id: string;
+  data_source: "synthetic";
+  forecasting_version: string;
+  artifact_status: ArtifactStatusName;
+  artist_count: number;
+  available_count: number;
+  unavailable_count: number;
+  unavailable_reasons: Record<string, number>;
+  models_used: Record<string, number>;
+  fallback_count: number;
+  interval_available_count: number;
+  expected_growth_pct: GrowthDistribution | null;
+  growth_direction_counts: Record<DirectionClass, number>;
+  experimental: true;
+}
+
+export interface GrowthDistribution {
+  minimum: number;
+  lower_quartile: number;
+  median: number;
+  upper_quartile: number;
+  maximum: number;
+}
+
+export interface HistoricalBaseline {
+  start_date: ISODate;
+  end_date: ISODate;
+  days: number;
+  observed_days: number;
+  mean_daily_value: number | null;
+  latest_value: number | null;
+  latest_date: ISODate | null;
+  definition: string;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  model_id: ForecastModelId;
+  family: ModelFamilyName;
+  selected: boolean;
+  series: number;
+  points: number;
+  coverage: number;
+  mae: number | null;
+  rmse: number | null;
+  wape: number | null;
+  macro_wape: number | null;
+  mase: number | null;
+  median_mase: number | null;
+  bias: number | null;
+  percentage_bias: number | null;
+  directional_accuracy: number | null;
+  interval_80_daily_coverage: number | null;
+  interval_95_daily_coverage: number | null;
+}
+
+export interface MetricDescription {
+  metric: ForecastMetricName;
+  unit: string;
+  semantics: string;
+  additive_total: boolean;
+}
+
+export interface ModelDescription {
+  model_id: ForecastModelId;
+  family: ModelFamilyName;
+  version: string;
+  complexity_rank: number;
+  description: string;
+  requires_artifact: boolean;
+  selected_for: string[];
+}
+
+export interface ModelSelection {
+  scope: "global_per_metric_and_horizon" | "a_priori_default";
+  selected_model: ForecastModelId | null;
+  preferred_model: ForecastModelId;
+  used_model: ForecastModelId | null;
+  fallback_used: boolean;
+  fallback_reason: string | null;
+  attempted_models: AttemptedModel[];
+  validation_metric: string | null;
+  selection_reason: string | null;
+  evaluation_cells: number | null;
+  candidates: CandidateScore[];
+  selection_cutoff: ISODate | null;
+  rule_version: string;
+  explanation: string;
+}
+
+export interface OriginEvaluation {
+  forecast_origin: ISODate;
+  model_id: ForecastModelId;
+  baseline_mean_daily_value: number | null;
+  points: EvaluationPoint[];
+  mae: number;
+  wape: number | null;
+  mase: number | null;
+  naive_mae: number | null;
+  naive_mase: number | null;
+  predicted_direction: DirectionClass | null;
+  actual_direction: DirectionClass | null;
+  interval_level: number;
+  interval_hits: number | null;
+}
+
+export interface PredictionIntervals {
+  available: boolean;
+  nominal_level: number;
+  kind: "prediction_interval";
+  calibration_method: string;
+  calibration_version: string;
+  calibration_cutoff: ISODate | null;
+  calibration_samples_min: number | null;
+  artist_scale: number | null;
+  average_width: number | null;
+  holdout_daily_empirical_coverage: number | null;
+  holdout_end_block_empirical_coverage: number | null;
+  holdout_mean_relative_width: number | null;
+  unavailable_reason: string | null;
+  interpretation: string;
+}
+
+export interface PredictiveRanking {
+  metric: ForecastMetricName;
+  metric_unit: string;
+  horizon_days: number;
+  as_of: ISODate;
+  dataset_id: string;
+  data_source: "synthetic";
+  provenance: Provenance;
+  forecasting_version: string;
+  ranking_version: string;
+  order_by: RankingOrder;
+  minimum_activity: number;
+  interval_level: number;
+  items: PredictiveRankingEntry[];
+  eligible_count: number;
+  matching_count: number;
+  excluded_count: number;
+  exclusion_counts: Record<string, number>;
+  limit: number;
+  offset: number;
+  ranking_definition: string;
+  experimental: true;
+  interpretation: string;
+}
+
+export interface PredictiveRankingEntry {
+  rank: number;
+  artist: Artist;
+  model_id: ForecastModelId;
+  ranking_value: number;
+  expected_growth_pct: number;
+  conservative_growth_pct: number | null;
+  baseline_mean_daily_value: number;
+  predicted_end_block_mean: number;
+  end_block_lower: number | null;
+  end_block_upper: number | null;
+  predicted_total: number | null;
+  descriptive_breakout_score: number | null;
+  descriptive_breakout_category: BreakoutCategory | null;
+  data_quality: QualityStatus;
+  explanation: string;
+  warnings: string[];
+}
+
+export interface ServingSnapshotRecord {
+  available: boolean;
+  as_of: ISODate | null;
+  entries: number;
+  path: string | null;
+  sha256: string | null;
+  issues: string[];
+  semantics: string;
+}
+
+export interface SplitDefinition {
+  dataset_start: ISODate;
+  dataset_end: ISODate;
+  development_origins: ISODate[];
+  development_target_end: ISODate;
+  holdout_origins: Record<string, ISODate[]>;
+  selection_cutoff: ISODate;
 }

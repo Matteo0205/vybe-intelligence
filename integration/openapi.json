@@ -2822,6 +2822,614 @@
         }
       }
     },
+    "/api/v1/intelligence/forecasting/definitions": {
+      "get": {
+        "tags": [
+          "Predictive Forecasting"
+        ],
+        "summary": "Definitions",
+        "operationId": "definitions_api_v1_intelligence_forecasting_definitions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastingDefinitions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/forecasting/models": {
+      "get": {
+        "tags": [
+          "Predictive Forecasting"
+        ],
+        "summary": "Models",
+        "operationId": "models_api_v1_intelligence_forecasting_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastingModels"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/forecasting/leaderboard": {
+      "get": {
+        "tags": [
+          "Predictive Forecasting"
+        ],
+        "summary": "Model Leaderboard",
+        "operationId": "model_leaderboard_api_v1_intelligence_forecasting_leaderboard_get",
+        "parameters": [
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ForecastMetricName",
+              "description": "Daily activity metric to forecast",
+              "default": "streams"
+            },
+            "description": "Daily activity metric to forecast"
+          },
+          {
+            "name": "horizon_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ForecastHorizon",
+              "description": "Forecast horizon in calendar days",
+              "default": 30
+            },
+            "description": "Forecast horizon in calendar days"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/EvaluationPeriod",
+              "default": "final_holdout"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastLeaderboard"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No evaluation report for this metric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/forecasting/summary": {
+      "get": {
+        "tags": [
+          "Predictive Forecasting"
+        ],
+        "summary": "Summary",
+        "operationId": "summary_api_v1_intelligence_forecasting_summary_get",
+        "parameters": [
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ForecastMetricName",
+              "description": "Daily activity metric to forecast",
+              "default": "streams"
+            },
+            "description": "Daily activity metric to forecast"
+          },
+          {
+            "name": "horizon_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ForecastHorizon",
+              "description": "Forecast horizon in calendar days",
+              "default": 30
+            },
+            "description": "Forecast horizon in calendar days"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastingSummary"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/rankings/predictive-breakout": {
+      "get": {
+        "tags": [
+          "Predictive Forecasting"
+        ],
+        "summary": "Predictive Breakout",
+        "operationId": "predictive_breakout_api_v1_intelligence_rankings_predictive_breakout_get",
+        "parameters": [
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ForecastMetricName",
+              "description": "Daily activity metric to forecast",
+              "default": "streams"
+            },
+            "description": "Daily activity metric to forecast"
+          },
+          {
+            "name": "horizon_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ForecastHorizon",
+              "description": "Forecast horizon in calendar days",
+              "default": 30
+            },
+            "description": "Forecast horizon in calendar days"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "interval_level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/IntervalLevel",
+              "description": "Nominal prediction interval level, percent",
+              "default": 80
+            },
+            "description": "Nominal prediction interval level, percent"
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/RankingOrder",
+              "default": "expected_growth"
+            }
+          },
+          {
+            "name": "minimum_activity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 1000000,
+              "minimum": 0,
+              "description": "Minimum observed 7-day mean daily activity",
+              "default": 100.0,
+              "title": "Minimum Activity"
+            },
+            "description": "Minimum observed 7-day mean daily activity"
+          },
+          {
+            "name": "genre",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive exact match",
+              "title": "Genre"
+            },
+            "description": "Case-insensitive exact match"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive exact match",
+              "title": "Country"
+            },
+            "description": "Case-insensitive exact match"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictiveRanking"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/artists/{artist_id}/forecast": {
+      "get": {
+        "tags": [
+          "Predictive Forecasting"
+        ],
+        "summary": "Forecast",
+        "operationId": "forecast_api_v1_intelligence_artists__artist_id__forecast_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ForecastMetricName",
+              "description": "Daily activity metric to forecast",
+              "default": "streams"
+            },
+            "description": "Daily activity metric to forecast"
+          },
+          {
+            "name": "horizon_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ForecastHorizon",
+              "description": "Forecast horizon in calendar days",
+              "default": 30
+            },
+            "description": "Forecast horizon in calendar days"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "interval_level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/IntervalLevel",
+              "description": "Nominal prediction interval level, percent",
+              "default": 80
+            },
+            "description": "Nominal prediction interval level, percent"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtistForecast"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artist ID not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/artists/{artist_id}/forecast/evaluation": {
+      "get": {
+        "tags": [
+          "Predictive Forecasting"
+        ],
+        "summary": "Forecast Evaluation",
+        "operationId": "forecast_evaluation_api_v1_intelligence_artists__artist_id__forecast_evaluation_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ForecastMetricName",
+              "description": "Daily activity metric to forecast",
+              "default": "streams"
+            },
+            "description": "Daily activity metric to forecast"
+          },
+          {
+            "name": "horizon_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ForecastHorizon",
+              "description": "Forecast horizon in calendar days",
+              "default": 30
+            },
+            "description": "Forecast horizon in calendar days"
+          },
+          {
+            "name": "interval_level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/IntervalLevel",
+              "description": "Nominal prediction interval level, percent",
+              "default": 80
+            },
+            "description": "Nominal prediction interval level, percent"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtistForecastEvaluation"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artist ID not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/intelligence/telemetry/summary": {
       "get": {
         "tags": [
@@ -3002,6 +3610,63 @@
           "provenance"
         ],
         "title": "AnomalyEvent"
+      },
+      "ArtifactRecord": {
+        "properties": {
+          "metric": {
+            "$ref": "#/components/schemas/ForecastMetricName"
+          },
+          "model_id": {
+            "$ref": "#/components/schemas/ForecastModelId"
+          },
+          "training_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Training Start"
+          },
+          "training_cutoff": {
+            "type": "string",
+            "format": "date",
+            "title": "Training Cutoff"
+          },
+          "training_rows": {
+            "type": "integer",
+            "title": "Training Rows"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "loaded": {
+            "type": "boolean",
+            "title": "Loaded"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "metric",
+          "model_id",
+          "training_start",
+          "training_cutoff",
+          "training_rows",
+          "path",
+          "sha256",
+          "loaded"
+        ],
+        "title": "ArtifactRecord"
+      },
+      "ArtifactStatusName": {
+        "type": "string",
+        "enum": [
+          "available",
+          "missing",
+          "incompatible"
+        ]
       },
       "Artist": {
         "properties": {
@@ -3368,6 +4033,366 @@
         ],
         "title": "ArtistFeatures"
       },
+      "ArtistForecast": {
+        "properties": {
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-[0-9]{3}$",
+            "title": "Artist Id"
+          },
+          "artist_name": {
+            "type": "string",
+            "title": "Artist Name"
+          },
+          "metric": {
+            "$ref": "#/components/schemas/ForecastMetricName"
+          },
+          "metric_unit": {
+            "type": "string",
+            "title": "Metric Unit"
+          },
+          "metric_semantics": {
+            "type": "string",
+            "title": "Metric Semantics"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "data_source": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Data Source"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "forecasting_version": {
+            "type": "string",
+            "title": "Forecasting Version"
+          },
+          "experimental": {
+            "type": "boolean",
+            "const": true,
+            "title": "Experimental",
+            "default": true
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "horizon_days": {
+            "type": "integer",
+            "title": "Horizon Days"
+          },
+          "forecast_start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Forecast Start Date"
+          },
+          "forecast_end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Forecast End Date"
+          },
+          "feature_schema_version": {
+            "type": "string",
+            "title": "Feature Schema Version"
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Availability"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastModelId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "model_family": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelFamilyName"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "training_cutoff": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Training Cutoff"
+          },
+          "training_cutoff_semantics": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Training Cutoff Semantics"
+          },
+          "model_selection": {
+            "$ref": "#/components/schemas/ModelSelection"
+          },
+          "historical_baseline": {
+            "$ref": "#/components/schemas/HistoricalBaseline"
+          },
+          "forecast_points": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastPoint"
+            },
+            "type": "array",
+            "title": "Forecast Points"
+          },
+          "forecast_summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prediction_intervals": {
+            "$ref": "#/components/schemas/PredictionIntervals"
+          },
+          "evaluation_metrics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationMetrics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/ForecastDataQuality"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "interpretation": {
+            "type": "string",
+            "title": "Interpretation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist_id",
+          "artist_name",
+          "metric",
+          "metric_unit",
+          "metric_semantics",
+          "dataset_id",
+          "data_source",
+          "provenance",
+          "forecasting_version",
+          "as_of",
+          "horizon_days",
+          "forecast_start_date",
+          "forecast_end_date",
+          "feature_schema_version",
+          "availability",
+          "unavailable_reason",
+          "model_id",
+          "model_version",
+          "model_family",
+          "training_cutoff",
+          "training_cutoff_semantics",
+          "model_selection",
+          "historical_baseline",
+          "forecast_points",
+          "forecast_summary",
+          "prediction_intervals",
+          "evaluation_metrics",
+          "data_quality",
+          "warnings",
+          "interpretation"
+        ],
+        "title": "ArtistForecast"
+      },
+      "ArtistForecastEvaluation": {
+        "properties": {
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-[0-9]{3}$",
+            "title": "Artist Id"
+          },
+          "artist_name": {
+            "type": "string",
+            "title": "Artist Name"
+          },
+          "metric": {
+            "$ref": "#/components/schemas/ForecastMetricName"
+          },
+          "metric_unit": {
+            "type": "string",
+            "title": "Metric Unit"
+          },
+          "metric_semantics": {
+            "type": "string",
+            "title": "Metric Semantics"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "data_source": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Data Source"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "forecasting_version": {
+            "type": "string",
+            "title": "Forecasting Version"
+          },
+          "experimental": {
+            "type": "boolean",
+            "const": true,
+            "title": "Experimental",
+            "default": true
+          },
+          "horizon_days": {
+            "type": "integer",
+            "title": "Horizon Days"
+          },
+          "period": {
+            "type": "string",
+            "const": "final_holdout",
+            "title": "Period",
+            "default": "final_holdout"
+          },
+          "analysis_mode": {
+            "type": "string",
+            "const": "retrospective",
+            "title": "Analysis Mode",
+            "default": "retrospective"
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Availability"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "selected_model": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastModelId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "origins": {
+            "items": {
+              "$ref": "#/components/schemas/OriginEvaluation"
+            },
+            "type": "array",
+            "title": "Origins"
+          },
+          "catalog_metrics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationMetrics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "interpretation": {
+            "type": "string",
+            "title": "Interpretation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist_id",
+          "artist_name",
+          "metric",
+          "metric_unit",
+          "metric_semantics",
+          "dataset_id",
+          "data_source",
+          "provenance",
+          "forecasting_version",
+          "horizon_days",
+          "availability",
+          "unavailable_reason",
+          "selected_model",
+          "origins",
+          "catalog_metrics",
+          "interpretation"
+        ],
+        "title": "ArtistForecastEvaluation"
+      },
       "ArtistProfile": {
         "properties": {
           "provenance": {
@@ -3731,6 +4756,41 @@
         ],
         "title": "ArtistViralEvents"
       },
+      "AttemptedModel": {
+        "properties": {
+          "model_id": {
+            "$ref": "#/components/schemas/ForecastModelId"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "used",
+              "failed",
+              "not_attempted"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model_id",
+          "status",
+          "reason"
+        ],
+        "title": "AttemptedModel"
+      },
       "Availability": {
         "type": "string",
         "enum": [
@@ -4005,6 +5065,35 @@
           "capacity"
         ],
         "title": "CacheSummary"
+      },
+      "CandidateScore": {
+        "properties": {
+          "model_id": {
+            "$ref": "#/components/schemas/ForecastModelId"
+          },
+          "development_macro_mase": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Development Macro Mase"
+          },
+          "development_coverage": {
+            "$ref": "#/components/schemas/Fraction"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model_id",
+          "development_macro_mase",
+          "development_coverage"
+        ],
+        "title": "CandidateScore"
       },
       "Category": {
         "type": "string",
@@ -4487,6 +5576,14 @@
         ],
         "title": "DatasetSummary"
       },
+      "DirectionClass": {
+        "type": "string",
+        "enum": [
+          "up",
+          "flat",
+          "down"
+        ]
+      },
       "DiscoveryEntry": {
         "properties": {
           "artist": {
@@ -4642,6 +5739,199 @@
           "detail"
         ],
         "title": "ErrorResponse"
+      },
+      "EvaluationMetrics": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "const": "final_holdout",
+            "title": "Period"
+          },
+          "scope": {
+            "type": "string",
+            "const": "catalog_aggregate",
+            "title": "Scope"
+          },
+          "model_id": {
+            "$ref": "#/components/schemas/ForecastModelId"
+          },
+          "horizon_days": {
+            "type": "integer",
+            "title": "Horizon Days"
+          },
+          "series": {
+            "type": "integer",
+            "title": "Series"
+          },
+          "mae": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rmse": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "wape": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "macro_wape": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "directional_accuracy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bias": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bias"
+          },
+          "percentage_bias": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage Bias"
+          },
+          "naive_mase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "scope",
+          "model_id",
+          "horizon_days",
+          "series",
+          "mae",
+          "rmse",
+          "wape",
+          "macro_wape",
+          "mase",
+          "directional_accuracy",
+          "bias",
+          "percentage_bias",
+          "naive_mase"
+        ],
+        "title": "EvaluationMetrics"
+      },
+      "EvaluationPeriod": {
+        "type": "string",
+        "enum": [
+          "development",
+          "final_holdout"
+        ]
+      },
+      "EvaluationPoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "days_ahead": {
+            "type": "integer",
+            "title": "Days Ahead"
+          },
+          "predicted_value": {
+            "$ref": "#/components/schemas/NonNegative"
+          },
+          "lower_bound": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "upper_bound": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actual_value": {
+            "$ref": "#/components/schemas/NonNegative"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "days_ahead",
+          "predicted_value",
+          "lower_bound",
+          "upper_bound",
+          "actual_value"
+        ],
+        "title": "EvaluationPoint"
       },
       "Feature": {
         "properties": {
@@ -4865,6 +6155,734 @@
       "FiniteFloat": {
         "type": "number"
       },
+      "ForecastDataQuality": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/QualityStatus"
+          },
+          "history_days": {
+            "type": "integer",
+            "title": "History Days"
+          },
+          "observed_days": {
+            "type": "integer",
+            "title": "Observed Days"
+          },
+          "missing_days": {
+            "type": "integer",
+            "title": "Missing Days"
+          },
+          "recent_window_days": {
+            "type": "integer",
+            "title": "Recent Window Days"
+          },
+          "recent_observed_days": {
+            "type": "integer",
+            "title": "Recent Observed Days"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "history_days",
+          "observed_days",
+          "missing_days",
+          "recent_window_days",
+          "recent_observed_days"
+        ],
+        "title": "ForecastDataQuality"
+      },
+      "ForecastHorizon": {
+        "type": "integer",
+        "enum": [
+          7,
+          14,
+          30
+        ],
+        "title": "ForecastHorizon"
+      },
+      "ForecastLeaderboard": {
+        "properties": {
+          "metric": {
+            "$ref": "#/components/schemas/ForecastMetricName"
+          },
+          "horizon_days": {
+            "type": "integer",
+            "title": "Horizon Days"
+          },
+          "period": {
+            "$ref": "#/components/schemas/EvaluationPeriod"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "data_source": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Data Source"
+          },
+          "forecasting_version": {
+            "type": "string",
+            "title": "Forecasting Version"
+          },
+          "ranking_metric": {
+            "type": "string",
+            "const": "macro_mase",
+            "title": "Ranking Metric"
+          },
+          "origins": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Origins"
+          },
+          "eligible_cells": {
+            "type": "integer",
+            "title": "Eligible Cells"
+          },
+          "common_cells": {
+            "type": "integer",
+            "title": "Common Cells"
+          },
+          "selected_model": {
+            "$ref": "#/components/schemas/ForecastModelId"
+          },
+          "always_flat_directional_accuracy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actual_direction_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/DirectionClass"
+            },
+            "type": "object",
+            "title": "Actual Direction Counts"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/LeaderboardEntry"
+            },
+            "type": "array",
+            "title": "Entries"
+          },
+          "interpretation": {
+            "type": "string",
+            "title": "Interpretation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "metric",
+          "horizon_days",
+          "period",
+          "dataset_id",
+          "data_source",
+          "forecasting_version",
+          "ranking_metric",
+          "origins",
+          "eligible_cells",
+          "common_cells",
+          "selected_model",
+          "always_flat_directional_accuracy",
+          "actual_direction_counts",
+          "entries",
+          "interpretation"
+        ],
+        "title": "ForecastLeaderboard"
+      },
+      "ForecastMetricName": {
+        "type": "string",
+        "enum": [
+          "streams",
+          "listeners"
+        ]
+      },
+      "ForecastModelId": {
+        "type": "string",
+        "enum": [
+          "naive",
+          "seasonal_naive",
+          "moving_average_7",
+          "robust_trend",
+          "ets",
+          "ridge_global",
+          "xgboost_global",
+          "ensemble_ets_xgboost"
+        ]
+      },
+      "ForecastPoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "days_ahead": {
+            "type": "integer",
+            "title": "Days Ahead"
+          },
+          "predicted_value": {
+            "$ref": "#/components/schemas/NonNegative"
+          },
+          "lower_bound": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "upper_bound": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "days_ahead",
+          "predicted_value",
+          "lower_bound",
+          "upper_bound"
+        ],
+        "title": "ForecastPoint"
+      },
+      "ForecastSummary": {
+        "properties": {
+          "horizon_days": {
+            "type": "integer",
+            "title": "Horizon Days"
+          },
+          "end_of_horizon_value": {
+            "$ref": "#/components/schemas/NonNegative"
+          },
+          "mean_predicted_daily_value": {
+            "$ref": "#/components/schemas/NonNegative"
+          },
+          "total_predicted_value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Unavailable Reason"
+          },
+          "end_block_start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "End Block Start Date"
+          },
+          "end_block_end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "End Block End Date"
+          },
+          "end_block_mean": {
+            "$ref": "#/components/schemas/NonNegative"
+          },
+          "end_block_lower": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "end_block_upper": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expected_growth_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Growth Pct"
+          },
+          "growth_lower_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Growth Lower Pct"
+          },
+          "growth_upper_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Growth Upper Pct"
+          },
+          "growth_unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Growth Unavailable Reason"
+          },
+          "growth_definition": {
+            "type": "string",
+            "title": "Growth Definition"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "horizon_days",
+          "end_of_horizon_value",
+          "mean_predicted_daily_value",
+          "total_predicted_value",
+          "total_unavailable_reason",
+          "end_block_start_date",
+          "end_block_end_date",
+          "end_block_mean",
+          "end_block_lower",
+          "end_block_upper",
+          "expected_growth_pct",
+          "growth_lower_pct",
+          "growth_upper_pct",
+          "growth_unavailable_reason",
+          "growth_definition"
+        ],
+        "title": "ForecastSummary"
+      },
+      "ForecastingDefinitions": {
+        "properties": {
+          "forecasting_version": {
+            "type": "string",
+            "title": "Forecasting Version"
+          },
+          "feature_schema_version": {
+            "type": "string",
+            "title": "Feature Schema Version"
+          },
+          "calibration_version": {
+            "type": "string",
+            "title": "Calibration Version"
+          },
+          "selection_rule_version": {
+            "type": "string",
+            "title": "Selection Rule Version"
+          },
+          "ranking_version": {
+            "type": "string",
+            "title": "Ranking Version"
+          },
+          "horizons": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Horizons"
+          },
+          "interval_levels": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Interval Levels"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/MetricDescription"
+            },
+            "type": "array",
+            "title": "Metrics"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelDescription"
+            },
+            "type": "array",
+            "title": "Models"
+          },
+          "fallback_chain": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastModelId"
+            },
+            "type": "array",
+            "title": "Fallback Chain"
+          },
+          "a_priori_default": {
+            "$ref": "#/components/schemas/ForecastModelId"
+          },
+          "split": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitDefinition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "feature_groups": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Feature Groups"
+          },
+          "formulas": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Formulas"
+          },
+          "interval_interpretation": {
+            "type": "string",
+            "title": "Interval Interpretation"
+          },
+          "selection_rule": {
+            "type": "string",
+            "title": "Selection Rule"
+          },
+          "leakage_controls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Leakage Controls"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "forecasting_version",
+          "feature_schema_version",
+          "calibration_version",
+          "selection_rule_version",
+          "ranking_version",
+          "horizons",
+          "interval_levels",
+          "metrics",
+          "models",
+          "fallback_chain",
+          "a_priori_default",
+          "split",
+          "feature_groups",
+          "formulas",
+          "interval_interpretation",
+          "selection_rule",
+          "leakage_controls",
+          "limitations"
+        ],
+        "title": "ForecastingDefinitions"
+      },
+      "ForecastingModels": {
+        "properties": {
+          "forecasting_version": {
+            "type": "string",
+            "title": "Forecasting Version"
+          },
+          "feature_schema_version": {
+            "type": "string",
+            "title": "Feature Schema Version"
+          },
+          "calibration_version": {
+            "type": "string",
+            "title": "Calibration Version"
+          },
+          "selection_rule_version": {
+            "type": "string",
+            "title": "Selection Rule Version"
+          },
+          "dataset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id"
+          },
+          "artifact_status": {
+            "$ref": "#/components/schemas/ArtifactStatusName"
+          },
+          "artifact_issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Artifact Issues"
+          },
+          "selection_cutoff": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selection Cutoff"
+          },
+          "supported_metrics": {
+            "items": {
+              "$ref": "#/components/schemas/MetricDescription"
+            },
+            "type": "array",
+            "title": "Supported Metrics"
+          },
+          "horizons": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Horizons"
+          },
+          "interval_levels": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Interval Levels"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelDescription"
+            },
+            "type": "array",
+            "title": "Models"
+          },
+          "artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRecord"
+            },
+            "type": "array",
+            "title": "Artifacts"
+          },
+          "fallback_chain": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastModelId"
+            },
+            "type": "array",
+            "title": "Fallback Chain"
+          },
+          "a_priori_default": {
+            "$ref": "#/components/schemas/ForecastModelId"
+          },
+          "serving_snapshot": {
+            "$ref": "#/components/schemas/ServingSnapshotRecord"
+          },
+          "dependencies": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Dependencies"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "forecasting_version",
+          "feature_schema_version",
+          "calibration_version",
+          "selection_rule_version",
+          "dataset_id",
+          "artifact_status",
+          "artifact_issues",
+          "selection_cutoff",
+          "supported_metrics",
+          "horizons",
+          "interval_levels",
+          "models",
+          "artifacts",
+          "fallback_chain",
+          "a_priori_default",
+          "serving_snapshot",
+          "dependencies"
+        ],
+        "title": "ForecastingModels"
+      },
+      "ForecastingSummary": {
+        "properties": {
+          "metric": {
+            "$ref": "#/components/schemas/ForecastMetricName"
+          },
+          "horizon_days": {
+            "type": "integer",
+            "title": "Horizon Days"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "data_source": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Data Source"
+          },
+          "forecasting_version": {
+            "type": "string",
+            "title": "Forecasting Version"
+          },
+          "artifact_status": {
+            "$ref": "#/components/schemas/ArtifactStatusName"
+          },
+          "artist_count": {
+            "type": "integer",
+            "title": "Artist Count"
+          },
+          "available_count": {
+            "type": "integer",
+            "title": "Available Count"
+          },
+          "unavailable_count": {
+            "type": "integer",
+            "title": "Unavailable Count"
+          },
+          "unavailable_reasons": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Unavailable Reasons"
+          },
+          "models_used": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Models Used"
+          },
+          "fallback_count": {
+            "type": "integer",
+            "title": "Fallback Count"
+          },
+          "interval_available_count": {
+            "type": "integer",
+            "title": "Interval Available Count"
+          },
+          "expected_growth_pct": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GrowthDistribution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "growth_direction_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/DirectionClass"
+            },
+            "type": "object",
+            "title": "Growth Direction Counts"
+          },
+          "experimental": {
+            "type": "boolean",
+            "const": true,
+            "title": "Experimental",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "metric",
+          "horizon_days",
+          "as_of",
+          "dataset_id",
+          "data_source",
+          "forecasting_version",
+          "artifact_status",
+          "artist_count",
+          "available_count",
+          "unavailable_count",
+          "unavailable_reasons",
+          "models_used",
+          "fallback_count",
+          "interval_available_count",
+          "expected_growth_pct",
+          "growth_direction_counts"
+        ],
+        "title": "ForecastingSummary"
+      },
       "Fraction": {
         "type": "number",
         "maximum": 1.0,
@@ -4944,6 +6962,40 @@
         ],
         "title": "Fragility"
       },
+      "GrowthDistribution": {
+        "properties": {
+          "minimum": {
+            "type": "number",
+            "title": "Minimum"
+          },
+          "lower_quartile": {
+            "type": "number",
+            "title": "Lower Quartile"
+          },
+          "median": {
+            "type": "number",
+            "title": "Median"
+          },
+          "upper_quartile": {
+            "type": "number",
+            "title": "Upper Quartile"
+          },
+          "maximum": {
+            "type": "number",
+            "title": "Maximum"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "minimum",
+          "lower_quartile",
+          "median",
+          "upper_quartile",
+          "maximum"
+        ],
+        "title": "GrowthDistribution"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -4981,6 +7033,77 @@
         ],
         "title": "HealthResponse",
         "description": "Liveness and service identity."
+      },
+      "HistoricalBaseline": {
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "End Date"
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "observed_days": {
+            "type": "integer",
+            "title": "Observed Days"
+          },
+          "mean_daily_value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latest_value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latest_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Date"
+          },
+          "definition": {
+            "type": "string",
+            "title": "Definition"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start_date",
+          "end_date",
+          "days",
+          "observed_days",
+          "mean_daily_value",
+          "latest_value",
+          "latest_date",
+          "definition"
+        ],
+        "title": "HistoricalBaseline"
       },
       "HistoryPoint": {
         "properties": {
@@ -5057,6 +7180,14 @@
         ],
         "title": "HistoryPoint"
       },
+      "IntervalLevel": {
+        "type": "integer",
+        "enum": [
+          80,
+          95
+        ],
+        "title": "IntervalLevel"
+      },
       "LatencySummary": {
         "properties": {
           "count": {
@@ -5094,6 +7225,170 @@
           "max_ms"
         ],
         "title": "LatencySummary"
+      },
+      "LeaderboardEntry": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "model_id": {
+            "$ref": "#/components/schemas/ForecastModelId"
+          },
+          "family": {
+            "$ref": "#/components/schemas/ModelFamilyName"
+          },
+          "selected": {
+            "type": "boolean",
+            "title": "Selected"
+          },
+          "series": {
+            "type": "integer",
+            "title": "Series"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "mae": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rmse": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "wape": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "macro_wape": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "median_mase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bias": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bias"
+          },
+          "percentage_bias": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentage Bias"
+          },
+          "directional_accuracy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "interval_80_daily_coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "interval_95_daily_coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rank",
+          "model_id",
+          "family",
+          "selected",
+          "series",
+          "points",
+          "coverage",
+          "mae",
+          "rmse",
+          "wape",
+          "macro_wape",
+          "mase",
+          "median_mase",
+          "bias",
+          "percentage_bias",
+          "directional_accuracy",
+          "interval_80_daily_coverage",
+          "interval_95_daily_coverage"
+        ],
+        "title": "LeaderboardEntry"
       },
       "LifecycleDefinitions": {
         "properties": {
@@ -5831,6 +8126,34 @@
         ],
         "title": "LifecycleSummary"
       },
+      "MetricDescription": {
+        "properties": {
+          "metric": {
+            "$ref": "#/components/schemas/ForecastMetricName"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "semantics": {
+            "type": "string",
+            "title": "Semantics"
+          },
+          "additive_total": {
+            "type": "boolean",
+            "title": "Additive Total"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "metric",
+          "unit",
+          "semantics",
+          "additive_total"
+        ],
+        "title": "MetricDescription"
+      },
       "MetricQuality": {
         "properties": {
           "valid": {
@@ -5859,6 +8182,200 @@
           "constant"
         ],
         "title": "MetricQuality"
+      },
+      "ModelDescription": {
+        "properties": {
+          "model_id": {
+            "$ref": "#/components/schemas/ForecastModelId"
+          },
+          "family": {
+            "$ref": "#/components/schemas/ModelFamilyName"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "complexity_rank": {
+            "type": "integer",
+            "title": "Complexity Rank"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "requires_artifact": {
+            "type": "boolean",
+            "title": "Requires Artifact"
+          },
+          "selected_for": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Selected For"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model_id",
+          "family",
+          "version",
+          "complexity_rank",
+          "description",
+          "requires_artifact",
+          "selected_for"
+        ],
+        "title": "ModelDescription"
+      },
+      "ModelFamilyName": {
+        "type": "string",
+        "enum": [
+          "baseline",
+          "statistical",
+          "machine_learning",
+          "ensemble"
+        ]
+      },
+      "ModelSelection": {
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "global_per_metric_and_horizon",
+              "a_priori_default"
+            ],
+            "title": "Scope"
+          },
+          "selected_model": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastModelId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preferred_model": {
+            "$ref": "#/components/schemas/ForecastModelId"
+          },
+          "used_model": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastModelId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fallback_used": {
+            "type": "boolean",
+            "title": "Fallback Used"
+          },
+          "fallback_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Reason"
+          },
+          "attempted_models": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptedModel"
+            },
+            "type": "array",
+            "title": "Attempted Models"
+          },
+          "validation_metric": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validation Metric"
+          },
+          "selection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selection Reason"
+          },
+          "evaluation_cells": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluation Cells"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateScore"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "selection_cutoff": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selection Cutoff"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scope",
+          "selected_model",
+          "preferred_model",
+          "used_model",
+          "fallback_used",
+          "fallback_reason",
+          "attempted_models",
+          "validation_metric",
+          "selection_reason",
+          "evaluation_cells",
+          "candidates",
+          "selection_cutoff",
+          "rule_version",
+          "explanation"
+        ],
+        "title": "ModelSelection"
+      },
+      "NonNegative": {
+        "type": "number",
+        "minimum": 0.0
       },
       "Observation": {
         "properties": {
@@ -5898,6 +8415,131 @@
           "saves"
         ],
         "title": "Observation"
+      },
+      "OriginEvaluation": {
+        "properties": {
+          "forecast_origin": {
+            "type": "string",
+            "format": "date",
+            "title": "Forecast Origin"
+          },
+          "model_id": {
+            "$ref": "#/components/schemas/ForecastModelId"
+          },
+          "baseline_mean_daily_value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "mae": {
+            "$ref": "#/components/schemas/NonNegative"
+          },
+          "wape": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "naive_mae": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "naive_mase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "predicted_direction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DirectionClass"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actual_direction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DirectionClass"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "interval_level": {
+            "type": "integer",
+            "title": "Interval Level"
+          },
+          "interval_hits": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval Hits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "forecast_origin",
+          "model_id",
+          "baseline_mean_daily_value",
+          "points",
+          "mae",
+          "wape",
+          "mase",
+          "naive_mae",
+          "naive_mase",
+          "predicted_direction",
+          "actual_direction",
+          "interval_level",
+          "interval_hits"
+        ],
+        "title": "OriginEvaluation"
       },
       "Page_Artist_": {
         "properties": {
@@ -6077,6 +8719,387 @@
           "status"
         ],
         "title": "Peak"
+      },
+      "PredictionIntervals": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "nominal_level": {
+            "type": "integer",
+            "title": "Nominal Level"
+          },
+          "kind": {
+            "type": "string",
+            "const": "prediction_interval",
+            "title": "Kind",
+            "default": "prediction_interval"
+          },
+          "calibration_method": {
+            "type": "string",
+            "title": "Calibration Method"
+          },
+          "calibration_version": {
+            "type": "string",
+            "title": "Calibration Version"
+          },
+          "calibration_cutoff": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calibration Cutoff"
+          },
+          "calibration_samples_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calibration Samples Min"
+          },
+          "artist_scale": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "average_width": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "holdout_daily_empirical_coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "holdout_end_block_empirical_coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "holdout_mean_relative_width": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "interpretation": {
+            "type": "string",
+            "title": "Interpretation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "available",
+          "nominal_level",
+          "calibration_method",
+          "calibration_version",
+          "calibration_cutoff",
+          "calibration_samples_min",
+          "artist_scale",
+          "average_width",
+          "holdout_daily_empirical_coverage",
+          "holdout_end_block_empirical_coverage",
+          "holdout_mean_relative_width",
+          "unavailable_reason",
+          "interpretation"
+        ],
+        "title": "PredictionIntervals"
+      },
+      "PredictiveRanking": {
+        "properties": {
+          "metric": {
+            "$ref": "#/components/schemas/ForecastMetricName"
+          },
+          "metric_unit": {
+            "type": "string",
+            "title": "Metric Unit"
+          },
+          "horizon_days": {
+            "type": "integer",
+            "title": "Horizon Days"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "data_source": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Data Source"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "forecasting_version": {
+            "type": "string",
+            "title": "Forecasting Version"
+          },
+          "ranking_version": {
+            "type": "string",
+            "title": "Ranking Version"
+          },
+          "order_by": {
+            "$ref": "#/components/schemas/RankingOrder"
+          },
+          "minimum_activity": {
+            "$ref": "#/components/schemas/NonNegative"
+          },
+          "interval_level": {
+            "type": "integer",
+            "title": "Interval Level"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PredictiveRankingEntry"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "eligible_count": {
+            "type": "integer",
+            "title": "Eligible Count"
+          },
+          "matching_count": {
+            "type": "integer",
+            "title": "Matching Count"
+          },
+          "excluded_count": {
+            "type": "integer",
+            "title": "Excluded Count"
+          },
+          "exclusion_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Exclusion Counts"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "ranking_definition": {
+            "type": "string",
+            "title": "Ranking Definition"
+          },
+          "experimental": {
+            "type": "boolean",
+            "const": true,
+            "title": "Experimental",
+            "default": true
+          },
+          "interpretation": {
+            "type": "string",
+            "title": "Interpretation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "metric",
+          "metric_unit",
+          "horizon_days",
+          "as_of",
+          "dataset_id",
+          "data_source",
+          "provenance",
+          "forecasting_version",
+          "ranking_version",
+          "order_by",
+          "minimum_activity",
+          "interval_level",
+          "items",
+          "eligible_count",
+          "matching_count",
+          "excluded_count",
+          "exclusion_counts",
+          "limit",
+          "offset",
+          "ranking_definition",
+          "interpretation"
+        ],
+        "title": "PredictiveRanking"
+      },
+      "PredictiveRankingEntry": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "artist": {
+            "$ref": "#/components/schemas/Artist"
+          },
+          "model_id": {
+            "$ref": "#/components/schemas/ForecastModelId"
+          },
+          "ranking_value": {
+            "type": "number",
+            "title": "Ranking Value"
+          },
+          "expected_growth_pct": {
+            "type": "number",
+            "title": "Expected Growth Pct"
+          },
+          "conservative_growth_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conservative Growth Pct"
+          },
+          "baseline_mean_daily_value": {
+            "$ref": "#/components/schemas/NonNegative"
+          },
+          "predicted_end_block_mean": {
+            "$ref": "#/components/schemas/NonNegative"
+          },
+          "end_block_lower": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "end_block_upper": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "predicted_total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NonNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "descriptive_breakout_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descriptive Breakout Score"
+          },
+          "descriptive_breakout_category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Category"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/QualityStatus"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rank",
+          "artist",
+          "model_id",
+          "ranking_value",
+          "expected_growth_pct",
+          "conservative_growth_pct",
+          "baseline_mean_daily_value",
+          "predicted_end_block_mean",
+          "end_block_lower",
+          "end_block_upper",
+          "predicted_total",
+          "descriptive_breakout_score",
+          "descriptive_breakout_category",
+          "data_quality",
+          "explanation",
+          "warnings"
+        ],
+        "title": "PredictiveRankingEntry"
       },
       "Provenance": {
         "properties": {
@@ -6283,6 +9306,13 @@
         "enum": [
           "breakout",
           "momentum"
+        ]
+      },
+      "RankingOrder": {
+        "type": "string",
+        "enum": [
+          "expected_growth",
+          "conservative_growth"
         ]
       },
       "Recovery": {
@@ -6776,6 +9806,75 @@
         ],
         "title": "SensitivityPoint"
       },
+      "ServingSnapshotRecord": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "entries": {
+            "type": "integer",
+            "title": "Entries"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "semantics": {
+            "type": "string",
+            "title": "Semantics"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "available",
+          "as_of",
+          "entries",
+          "path",
+          "sha256",
+          "issues",
+          "semantics"
+        ],
+        "title": "ServingSnapshotRecord"
+      },
       "Signal": {
         "properties": {
           "id": {
@@ -6820,6 +9919,60 @@
           "explanation"
         ],
         "title": "Signal"
+      },
+      "SplitDefinition": {
+        "properties": {
+          "dataset_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Dataset Start"
+          },
+          "dataset_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Dataset End"
+          },
+          "development_origins": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Development Origins"
+          },
+          "development_target_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Development Target End"
+          },
+          "holdout_origins": {
+            "additionalProperties": {
+              "items": {
+                "type": "string",
+                "format": "date"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Holdout Origins"
+          },
+          "selection_cutoff": {
+            "type": "string",
+            "format": "date",
+            "title": "Selection Cutoff"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_start",
+          "dataset_end",
+          "development_origins",
+          "development_target_end",
+          "holdout_origins",
+          "selection_cutoff"
+        ],
+        "title": "SplitDefinition"
       },
       "SystemInfoResponse": {
         "properties": {
@@ -6943,6 +10096,45 @@
           "scoring_version": {
             "type": "string",
             "title": "Scoring Version"
+          },
+          "forecasting_version": {
+            "type": "string",
+            "title": "Forecasting Version"
+          },
+          "forecast_outcomes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Forecast Outcomes"
+          },
+          "forecast_artifact_status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "missing",
+              "incompatible",
+              "not_configured"
+            ],
+            "title": "Forecast Artifact Status"
+          },
+          "forecast_artifact_load_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forecast Artifact Load Ms"
+          },
+          "active_forecast_models": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Active Forecast Models"
           }
         },
         "additionalProperties": false,
@@ -6960,7 +10152,12 @@
           "dataset_status",
           "dataset_load_ms",
           "feature_version",
-          "scoring_version"
+          "scoring_version",
+          "forecasting_version",
+          "forecast_outcomes",
+          "forecast_artifact_status",
+          "forecast_artifact_load_ms",
+          "active_forecast_models"
         ],
         "title": "TelemetrySummary"
       },

@@ -1,1 +1,2 @@
 app/api/docs_assets/* -text -diff
+artifacts/forecasting/** -text

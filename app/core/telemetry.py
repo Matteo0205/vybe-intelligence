@@ -9,6 +9,7 @@ from typing import Literal
 
 from app.intelligence.breakout.config import DEFAULT_SCORING
 from app.intelligence.features.definitions import FEATURE_VERSION
+from app.intelligence.forecasting.config import FORECASTING_VERSION
 from app.schemas.telemetry import CacheSummary, LatencySummary, TelemetrySummary
 
 logger = logging.getLogger(__name__)
@@ -23,8 +24,15 @@ type Operation = Literal[
     "lifecycle_change_points",
     "lifecycle_segmentation",
     "lifecycle_aggregation",
+    "forecast",
+    "forecast_inference",
+    "forecast_ranking",
 ]
 type LifecycleOutcome = Literal["classified", "unavailable", "error"]
+type ForecastOutcome = Literal[
+    "selected_model", "a_priori_default", "fallback", "unavailable", "error"
+]
+type ArtifactStatus = Literal["available", "missing", "incompatible", "not_configured"]
 
 
 @dataclass
@@ -63,6 +71,25 @@ class Telemetry:
             "unavailable": 0,
             "error": 0,
         }
+        self.forecast_outcomes: dict[ForecastOutcome, int] = dict.fromkeys(
+            ("selected_model", "a_priori_default", "fallback", "unavailable", "error"), 0
+        )
+        self.forecast_artifact_status: ArtifactStatus = "not_configured"
+        self.forecast_artifact_load_ms: float | None = None
+        self.active_forecast_models: list[str] = []
+
+    def register_forecasting(
+        self, status: ArtifactStatus, load_ms: float, active_models: list[str]
+    ) -> None:
+        with self.lock:
+            self.forecast_artifact_status = status
+            self.forecast_artifact_load_ms = load_ms
+            self.active_forecast_models = list(active_models)
+
+    def count_forecast(self, outcome: ForecastOutcome) -> None:
+        if self.enabled:
+            with self.lock:
+                self.forecast_outcomes[outcome] += 1
 
     def count_lifecycle(self, outcome: LifecycleOutcome) -> None:
         if self.enabled:
@@ -117,4 +144,9 @@ class Telemetry:
                 else "not_configured",
                 feature_version=FEATURE_VERSION,
                 scoring_version=DEFAULT_SCORING.version,
+                forecasting_version=FORECASTING_VERSION,
+                forecast_outcomes=dict(self.forecast_outcomes),
+                forecast_artifact_status=self.forecast_artifact_status,
+                forecast_artifact_load_ms=self.forecast_artifact_load_ms,
+                active_forecast_models=list(self.active_forecast_models),
             )

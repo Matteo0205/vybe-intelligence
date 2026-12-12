@@ -34,3 +34,8 @@ class TelemetrySummary(DatasetRecord):
     dataset_load_ms: FiniteFloat | None
     feature_version: str
     scoring_version: str
+    forecasting_version: str
+    forecast_outcomes: dict[str, int]
+    forecast_artifact_status: Literal["available", "missing", "incompatible", "not_configured"]
+    forecast_artifact_load_ms: FiniteFloat | None
+    active_forecast_models: list[str]

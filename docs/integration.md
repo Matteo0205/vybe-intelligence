@@ -43,6 +43,13 @@ Paths in this table are relative to the configured Intelligence base URL. Succes
 | `GET /artists/{artist_id}/viral-events` | Positive bursts, retention and eligible decay fits |
 | `GET /lifecycle/definitions` | Versioned lifecycle definitions and thresholds |
 | `GET /lifecycle/summary`, `GET /lifecycle/transitions` | Cohort distribution, discovery lists and transition feed |
+| `GET /artists/{artist_id}/forecast` | Experimental 7/14/30-day forecast of daily streams or listeners with intervals, model selection and provenance |
+| `GET /artists/{artist_id}/forecast/evaluation` | Retrospective frozen holdout forecasts next to observed values |
+| `GET /rankings/predictive-breakout` | Artists ordered by forecast end-block growth, with the descriptive Breakout score alongside |
+| `GET /forecasting/models` | Model catalog, artifact checksums, serving snapshot status and dependencies |
+| `GET /forecasting/leaderboard` | Measured development or final-holdout metrics per model |
+| `GET /forecasting/definitions` | Versions, split dates, formulas, feature groups and limitations |
+| `GET /forecasting/summary` | Catalog forecast coverage, models used and growth distribution |
 | `GET /dataset/summary` | Provenance, dimensions and date range |
 | `GET /exports/artists.json` | Complete roster with provenance |
 | `GET /exports/metrics.csv` | Complete observations with provenance columns |
@@ -56,6 +63,8 @@ The analytic routes accept `window_days` (7, 14, 30, 60 or 90, default 30). For 
 For artist comparison send repeated `artist_ids` parameters. Each historical point uses its own date as cutoff. The history endpoint accepts required `start_date` and `end_date` with optional `interval_days`. The ranking routes accept `limit`, `offset`, `genre`, `country`, `market` and `min_feature_coverage`. See [Breakout scoring](breakout_scoring.md) for coverage, exclusions and score reconciliation.
 
 Lifecycle accepts `metric=streams` or `metric=listeners`. The lifecycle history uses `end_date` as its outer cutoff. For change points and regimes, request `analysis_mode=point_in_time` or `retrospective` explicitly when matching views. Lifecycle summary and the transition feed support state, genre and country filters. [Lifecycle API examples and interpretation](../integration/README.md)
+
+Forecasting accepts `metric=streams|listeners`, `horizon_days=7|14|30`, `interval_level=80|95` and an inclusive `as_of`. Forecast values are predictions on synthetic data. Intervals are experimental prediction intervals, and listener totals are null because daily listeners are not additive. The predictive ranking is separate from the descriptive Breakout score. See [Forecasting](forecasting.md) for the method and measured results and the [integration kit](../integration/README.md) for frontend handling.
 
 ## CORS
 

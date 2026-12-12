@@ -10,7 +10,9 @@ dependencies = [
     "polars>=2.2.0",
     "pydantic>=2,<3",
     "pydantic-settings>=2,<3",
+    "statsmodels>=0.15.0",
     "uvicorn",
+    "xgboost>=3.4.1",
 ]
 
 [dependency-groups]

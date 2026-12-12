@@ -44,6 +44,27 @@ LIFECYCLE_EXAMPLES = {
     "lifecycle_transition_feed.json": f"{PREFIX}/lifecycle/transitions?limit=5",
 }
 
+FORECAST_EXAMPLES = {
+    "forecast_7d.json": f"{PREFIX}/artists/vybe-001/forecast?horizon_days=7",
+    "forecast_14d.json": f"{PREFIX}/artists/vybe-001/forecast?horizon_days=14",
+    "forecast_30d.json": f"{PREFIX}/artists/vybe-001/forecast?horizon_days=30",
+    "forecast_listeners.json": (
+        f"{PREFIX}/artists/vybe-001/forecast?metric=listeners&horizon_days=14&interval_level=95"
+    ),
+    "forecast_point_in_time.json": (
+        f"{PREFIX}/artists/vybe-001/forecast?horizon_days=14&as_of=2025-04-01"
+    ),
+    "forecast_evaluation.json": f"{PREFIX}/artists/vybe-001/forecast/evaluation?horizon_days=7",
+    "forecasting_models.json": f"{PREFIX}/forecasting/models",
+    "forecasting_leaderboard.json": f"{PREFIX}/forecasting/leaderboard?horizon_days=7",
+    "forecasting_definitions.json": f"{PREFIX}/forecasting/definitions",
+    "forecasting_summary.json": f"{PREFIX}/forecasting/summary?horizon_days=30",
+    "predictive_breakout_rankings.json": (
+        f"{PREFIX}/rankings/predictive-breakout?horizon_days=14&limit=3"
+    ),
+}
+ALL_EXAMPLES = EXAMPLES | LIFECYCLE_EXAMPLES | FORECAST_EXAMPLES
+
 
 def write_response(destination: Path, payload: object) -> None:
     encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, indent=2)
@@ -54,7 +75,7 @@ def write_response(destination: Path, payload: object) -> None:
 def main() -> None:
     """Capture OpenAPI and public examples from the committed dataset."""
     settings = Settings.model_construct(dataset_dir=ROOT / "data/synthetic")
-    paths = {f"examples/{name}": route for name, route in (EXAMPLES | LIFECYCLE_EXAMPLES).items()}
+    paths = {f"examples/{name}": route for name, route in ALL_EXAMPLES.items()}
     paths["openapi.json"] = "/openapi.json"
     with TestClient(create_app(settings)) as client:
         for filename, route in paths.items():

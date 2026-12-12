@@ -14,10 +14,14 @@ Breakout Intelligence adds descriptive opportunity scores, contribution breakdow
 
 Trend Lifecycle adds causal artist states and transitions, statistical breaks, separate retrospective regimes, viral events, confirmed peaks, drawdown and recovery. See [Lifecycle methodology](docs/lifecycle.md) and the [offline lifecycle evaluation](docs/lifecycle_evaluation.json).
 
+Predictive Forecasting adds experimental 7, 14 and 30-day forecasts of daily streams and listeners. Candidates are naive and trend baselines, ETS, and pooled ridge and XGBoost models with a pre-declared ETS + XGBoost ensemble. A model is chosen on rolling-origin development backtests and evaluated once on a final holdout. Forecasts carry experimental conformal prediction intervals, and a predictive ranking sits separately from the descriptive Breakout score. Results describe synthetic data only. See [Forecasting](docs/forecasting.md), the [holdout evaluation](docs/forecasting_evaluation.json) and the [benchmarks](docs/forecasting_benchmarks.json).
+
 | Layer | Technology |
 | --- | --- |
 | Runtime and dependency management | Python 3.13 and uv |
 | API, configuration and serving | FastAPI, Pydantic v2, Pydantic Settings and Uvicorn |
+| Data and numerical analysis | Polars and NumPy |
+| Forecasting | statsmodels (ETS) and XGBoost, with artifacts in native UBJSON and JSON |
 | Local checks and CI | Pytest, HTTPX, Ruff and GitHub Actions |
 
 ## Architecture
@@ -87,6 +91,13 @@ The default base URL for teammates is `http://localhost:8000/api/v1/intelligence
 | GET | `/api/v1/intelligence/lifecycle/definitions` | Version, rules and thresholds |
 | GET | `/api/v1/intelligence/lifecycle/summary` | Filtered state distribution and discovery lists |
 | GET | `/api/v1/intelligence/lifecycle/transitions` | Paginated transition feed |
+| GET | `/api/v1/intelligence/artists/{artist_id}/forecast` | Experimental forecast with intervals and model metadata |
+| GET | `/api/v1/intelligence/artists/{artist_id}/forecast/evaluation` | Frozen holdout forecasts against observed values |
+| GET | `/api/v1/intelligence/rankings/predictive-breakout` | Artists ordered by forecast growth |
+| GET | `/api/v1/intelligence/forecasting/models` | Models, artifacts and snapshot status |
+| GET | `/api/v1/intelligence/forecasting/leaderboard` | Measured development or holdout metrics |
+| GET | `/api/v1/intelligence/forecasting/definitions` | Versions, split, formulas and limitations |
+| GET | `/api/v1/intelligence/forecasting/summary` | Catalog forecast coverage and growth distribution |
 | GET | `/api/v1/intelligence/dataset/summary` | Dataset dimensions and provenance |
 | GET | `/api/v1/intelligence/exports/artists.json` | Full public roster with provenance |
 | GET | `/api/v1/intelligence/exports/metrics.csv` | All public daily observations |
@@ -128,6 +139,8 @@ uv run --locked python -m scripts.evaluate_breakout
 uv run --locked python -m scripts.benchmark_breakout
 uv run --locked python -m scripts.evaluate_lifecycle
 uv run --locked python -m scripts.benchmark_lifecycle
+uv run --locked python -m scripts.evaluate_forecasting
+uv run --locked python -m scripts.benchmark_forecasting
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked pytest -v
