@@ -112,6 +112,50 @@ Each forecast has `reliability`, each predictive ranking has `reliability`, and 
 
 A forecast for the latest cutoff is served from a checksummed precomputed snapshot and normally returns in well under a second. A historical `as_of` runs the models live and can take several hundred milliseconds per artist. A cold historical catalog ranking can take tens of seconds. Repeat requests can reuse cached per-artist forecasts. Use a longer client timeout for those requests.
 
+## Artist similarity
+
+All paths below are under `/api/v1/intelligence`.
+
+| GET path | Query options | Example |
+|---|---|---|
+| `/artists/{artist_id}/similar` | `mode`, `as_of`, `window_days`, `limit`, `offset`, `genre`, `country` | [Similar artist cards](examples/similar_artists.json) |
+| `/artists/{artist_id}/similarity/{other_artist_id}` | `mode`, `as_of`, `window_days` | [Pair and feature differences](examples/artist_similarity.json) |
+| `/similarity/definitions` | None | [Method and thresholds](examples/similarity_definitions.json) |
+| `/similarity/map` | `as_of`, `window_days` | [PCA coordinates](examples/similarity_map.json) |
+
+`mode` defaults to `hybrid` (60% behavioral, 40% trajectory). `behavioral` measures distance between Trend DNA scores and `trajectory` compares aligned stream shape. Each score is on a descriptive 0–100 scale. Higher means closer, and the score does not express a probability. `as_of` is inclusive and defaults to the last dataset date. Windows are 7, 14, 30 (default), 60 and 90 calendar days. Match pagination uses `limit` 1–50 (default 10) and zero-based `offset`. Genre and country are exact, case-insensitive candidate filters. Leave genre unset for cross-genre discovery or use the query artist's genre for same-genre discovery.
+
+For cards, use `items[].artist` and `items[].similarity` for context, score, coverage and explanations. For the pair table, use `comparable_features` and check `similarity.unavailable_reason` when `overall_similarity` is null. `feature_coverage` measures shared configured weight on a 0–1 scale. Trajectory evidence has its own `paired_days` and `coverage`. Missing scores stay null, and `warnings` can flag partial coverage, missing overlap, constant series or synthetic provenance. The map provides `items[].x` and `items[].y` plus `explained_variance_ratio` in axis order. The coordinates represent synthetic behavior at the selected cutoff.
+
+```ts
+const query = new URLSearchParams({ mode: "hybrid", window_days: "30", limit: "5" });
+const response = await fetch(`${INTELLIGENCE_API_BASE_URL}/artists/vybe-001/similar?${query}`);
+if (!response.ok) throw new Error(`Similarity API returned ${response.status}`);
+const matches: SimilarArtists = await response.json();
+```
+
+Set `INTELLIGENCE_API_BASE_URL` to the versioned API base, for example `http://127.0.0.1:8000/api/v1/intelligence`. See [similarity methodology](../docs/similarity.md) for formulas and limitations.
+
+## Market Opportunity Radar
+
+| GET path under `/api/v1/intelligence` | Result | Example |
+|---|---|---|
+| `/market/genres` | Paginated genre cohorts and lifecycle counts | [Genres](examples/market_genres.json) |
+| `/market/genres/{genre}` | One genre cohort | [Genre detail](examples/market_genre_detail.json) |
+| `/market/countries` | Paginated cohorts by artist country | [Countries](examples/market_countries.json) |
+| `/market/trends` | Calendar-day stream series for filtered artists | [Trends](examples/market_trends.json) |
+| `/market/opportunities` | Genre scores, contributions, representative IDs and risks | [Opportunities](examples/market_opportunities.json) |
+| `/market/definitions` | Capability gaps and methodology | [Definitions](examples/market_definitions.json) |
+
+Use inclusive `as_of` (`YYYY-MM-DD`, default last dataset date) and `window_days` (7, 14, 30, 60 or 90, default 30) on analytics routes. Exact case-insensitive `genre` and `country` filters are supported on all analytics routes. On genre detail, supply the URL-encoded genre in the path. Pages use `limit` (1–50, default 10) and zero-based `offset`. Genre and country pages are alphabetical. Opportunity pages rank available scores first and preserve rows with insufficient evidence at the end.
+
+- Chart `points[].comparable_streams` for fixed-cohort comparisons. Use `observed_streams`, `missing_observations` and `coverage` together for observed activity. The units are stream events per date. Incomplete dates can have partial totals or nulls.
+- Show `aggregate_growth_pct` and `artist_growth_pct.median` separately. The former compares aggregated daily means. The latter describes typical artist growth and reports a sample count.
+- Format `catalog_concentration.top_artist_share` and `top_three_share` as percentages. HHI is on a 0–1 scale. All three are computed within the complete cohort and stay null when there is no measurable activity.
+- Use `opportunity_score.final_score` on a 0–100 evidence scale and `opportunity_score.contributions` for attribution. Show `unavailable_reason` when the score is null. Use `signals[].kind` to distinguish opportunities, risks and evidence gaps. Lifecycle counts appear on genre and country responses.
+
+Current results represent the synthetic catalog. Country comes from artist metadata, and the current data lacks audience geography, market saturation and market fit. [Definitions and formulas](../docs/market_intelligence.md)
+
 ## Local development
 
 Run `uv sync --locked` and `uv run --locked python -m app` from the backend repository root. Set `VYBE_INTELLIGENCE_BASE_URL` to `http://127.0.0.1:8000/api/v1/intelligence`. For browser code, use your framework's public configuration, such as `NEXT_PUBLIC_VYBE_INTELLIGENCE_BASE_URL` in Next.js. The backend allows both localhost and loopback on port 3000 by default.

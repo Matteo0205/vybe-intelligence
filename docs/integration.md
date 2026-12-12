@@ -49,6 +49,16 @@ Paths in this table are relative to the configured Intelligence base URL. Succes
 | `GET /forecasting/models` | Model catalog, artifact checksums, serving snapshot status and dependencies |
 | `GET /forecasting/leaderboard` | Measured development or final-holdout metrics per model |
 | `GET /forecasting/definitions` | Versions, split dates, formulas, feature groups and limitations |
+| `GET /artists/{artist_id}/similar` | Ranked similar artists with filters, pagination and explanations |
+| `GET /artists/{artist_id}/similarity/{other_artist_id}` | Point-in-time comparison with component scores and feature differences |
+| `GET /similarity/definitions` | Similarity methodology, thresholds and limitations |
+| `GET /similarity/map` | PCA coordinates and explained variance |
+| `GET /market/genres` | Paginated primary-genre catalog statistics |
+| `GET /market/genres/{genre}` | Genre details with causal lifecycle counts |
+| `GET /market/countries` | Artist-country catalog cohorts |
+| `GET /market/trends` | Daily observed and comparable cohort streams |
+| `GET /market/opportunities` | Ranked genre scores, contributions and signals |
+| `GET /market/definitions` | Supported metrics, thresholds, score and limitations |
 | `GET /forecasting/summary` | Catalog forecast coverage, models used and growth distribution |
 | `GET /dataset/summary` | Provenance, dimensions and date range |
 | `GET /exports/artists.json` | Complete roster with provenance |
@@ -69,6 +79,14 @@ Forecasting accepts `metric=streams|listeners`, `horizon_days=7|14|30`, `interva
 ## Forecast reliability
 
 Forecast and predictive-ranking responses include a `reliability` object (version `forecast-reliability-1.0.0`). It separates input completeness, historical accuracy, interval calibration and ranking evidence, each with sample counts and an explicit `unavailable_reason`. Holdout evidence is withheld for `as_of` dates before the last holdout target. Display guidance is in [integration/README.md](../integration/README.md#reliability-metadata-and-display-guidance), and the warning rules are in `/forecasting/definitions` (`reliability_rules`).
+
+## Similarity
+
+Behavioral, trajectory and hybrid modes use synthetic observations through the requested inclusive `as_of`. For card and comparison views, use `similarity` for component scores, evidence coverage and warnings. For a scatter plot, use the PCA projection at one cutoff and window. See the [frontend contract](../integration/README.md#artist-similarity) and [methodology](similarity.md).
+
+## Market Opportunity Radar
+
+Market responses describe the synthetic catalog at an inclusive cutoff. Use `comparable_streams` for like-for-like trend lines, `catalog_concentration` for shares and HHI, and `opportunity_score.contributions` with `signals` for cohort ranking. Artist country is roster metadata. [Frontend contract](../integration/README.md#market-opportunity-radar)
 
 ## CORS
 

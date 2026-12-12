@@ -19,6 +19,10 @@ The Swagger UI and ReDoc bundles are redistributed from the listed npm releases 
 
 OpenAI Codex assisted with implementation, test authoring, documentation and local verification for Tasks 01–04. Anthropic Claude Code (Claude Opus) assisted with the Task 05 forecasting engine and the Task 05.1 reliability metadata and independent evaluation, including their tests, documentation, training and evaluation runs and local verification. Codex completed the Task 05.1 handover audit, fixed ranking evidence applicability and verified the results and API contracts. Runtime analytics use deterministic numerical calculations and trained statistical or machine learning models; no language model is used to calculate, select or explain a number at runtime.
 
+OpenAI Codex implemented and verified Task 06. Artist Similarity uses the existing NumPy and Polars dependencies with synthetic observational metrics. The pairwise explanations are deterministic templates, and private generator labels remain outside the serving path.
+
+OpenAI Codex implemented and verified Task 07. Market Opportunity Radar uses the existing Polars and NumPy dependencies and synthetic stream observations from the catalog. Opportunity signals use fixed rules and remain descriptive.
+
 ## Data sources
 
 The service calls no external data provider. `data/synthetic/manifest.json` identifies the dataset, generator version, seed, date range and artifact hashes. Artist identities and daily metrics are fictional. NumPy generates the measurements and Polars stores the daily metrics and separate evaluation labels. Public API responses and exports carry synthetic provenance.

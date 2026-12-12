@@ -63,7 +63,23 @@ FORECAST_EXAMPLES = {
         f"{PREFIX}/rankings/predictive-breakout?horizon_days=14&limit=3"
     ),
 }
-ALL_EXAMPLES = EXAMPLES | LIFECYCLE_EXAMPLES | FORECAST_EXAMPLES
+SIMILARITY_EXAMPLES = {
+    "similar_artists.json": f"{PREFIX}/artists/vybe-001/similar?limit=3",
+    "artist_similarity.json": f"{PREFIX}/artists/vybe-001/similarity/vybe-002",
+    "similarity_definitions.json": f"{PREFIX}/similarity/definitions",
+    "similarity_map.json": f"{PREFIX}/similarity/map",
+}
+MARKET_EXAMPLES = {
+    "market_genres.json": f"{PREFIX}/market/genres?limit=2",
+    "market_genre_detail.json": f"{PREFIX}/market/genres/Indie",
+    "market_trends.json": f"{PREFIX}/market/trends?genre=Indie&window_days=14",
+    "market_opportunities.json": f"{PREFIX}/market/opportunities?limit=3",
+    "market_definitions.json": f"{PREFIX}/market/definitions",
+    "market_countries.json": f"{PREFIX}/market/countries?limit=2",
+}
+ALL_EXAMPLES = (
+    EXAMPLES | LIFECYCLE_EXAMPLES | FORECAST_EXAMPLES | SIMILARITY_EXAMPLES | MARKET_EXAMPLES
+)
 
 
 def write_response(destination: Path, payload: object) -> None:

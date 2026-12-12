@@ -3430,6 +3430,1021 @@
         }
       }
     },
+    "/api/v1/intelligence/similarity/definitions": {
+      "get": {
+        "tags": [
+          "Artist Similarity"
+        ],
+        "summary": "Similarity Definitions",
+        "operationId": "similarity_definitions_api_v1_intelligence_similarity_definitions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimilarityDefinitions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/artists/{artist_id}/similar": {
+      "get": {
+        "tags": [
+          "Artist Similarity"
+        ],
+        "summary": "Similar Artists",
+        "operationId": "similar_artists_api_v1_intelligence_artists__artist_id__similar_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "behavioral",
+                "trajectory",
+                "hybrid"
+              ],
+              "type": "string",
+              "default": "hybrid",
+              "title": "Mode"
+            }
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "genre",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive exact candidate match",
+              "title": "Genre"
+            },
+            "description": "Case-insensitive exact candidate match"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive exact candidate match",
+              "title": "Country"
+            },
+            "description": "Case-insensitive exact candidate match"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimilarArtists"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artist ID not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/artists/{artist_id}/similarity/{other_artist_id}": {
+      "get": {
+        "tags": [
+          "Artist Similarity"
+        ],
+        "summary": "Artist Similarity",
+        "operationId": "artist_similarity_api_v1_intelligence_artists__artist_id__similarity__other_artist_id__get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "other_artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$",
+              "title": "Other Artist Id"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "behavioral",
+                "trajectory",
+                "hybrid"
+              ],
+              "type": "string",
+              "default": "hybrid",
+              "title": "Mode"
+            }
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtistSimilarity"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artist ID not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/similarity/map": {
+      "get": {
+        "tags": [
+          "Artist Similarity"
+        ],
+        "summary": "Similarity Map",
+        "operationId": "similarity_map_api_v1_intelligence_similarity_map_get",
+        "parameters": [
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimilarityMap"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/market/definitions": {
+      "get": {
+        "tags": [
+          "Market Opportunity Radar"
+        ],
+        "summary": "Market Definitions",
+        "operationId": "market_definitions_api_v1_intelligence_market_definitions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketDefinitions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/market/genres": {
+      "get": {
+        "tags": [
+          "Market Opportunity Radar"
+        ],
+        "summary": "Market Genres",
+        "operationId": "market_genres_api_v1_intelligence_market_genres_get",
+        "parameters": [
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "genre",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive exact artist metadata",
+              "title": "Genre"
+            },
+            "description": "Case-insensitive exact artist metadata"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive exact artist metadata",
+              "title": "Country"
+            },
+            "description": "Case-insensitive exact artist metadata"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketCohortPage"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/market/countries": {
+      "get": {
+        "tags": [
+          "Market Opportunity Radar"
+        ],
+        "summary": "Market Countries",
+        "operationId": "market_countries_api_v1_intelligence_market_countries_get",
+        "parameters": [
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "genre",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive exact artist metadata",
+              "title": "Genre"
+            },
+            "description": "Case-insensitive exact artist metadata"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive exact artist metadata",
+              "title": "Country"
+            },
+            "description": "Case-insensitive exact artist metadata"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketCohortPage"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/market/genres/{genre}": {
+      "get": {
+        "tags": [
+          "Market Opportunity Radar"
+        ],
+        "summary": "Market Genre Detail",
+        "operationId": "market_genre_detail_api_v1_intelligence_market_genres__genre__get",
+        "parameters": [
+          {
+            "name": "genre",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Genre"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive exact artist metadata",
+              "title": "Country"
+            },
+            "description": "Case-insensitive exact artist metadata"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketCohortDetail"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Genre cohort not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/market/trends": {
+      "get": {
+        "tags": [
+          "Market Opportunity Radar"
+        ],
+        "summary": "Market Trends",
+        "operationId": "market_trends_api_v1_intelligence_market_trends_get",
+        "parameters": [
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "genre",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive exact artist metadata",
+              "title": "Genre"
+            },
+            "description": "Case-insensitive exact artist metadata"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive exact artist metadata",
+              "title": "Country"
+            },
+            "description": "Case-insensitive exact artist metadata"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketTrends"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/market/opportunities": {
+      "get": {
+        "tags": [
+          "Market Opportunity Radar"
+        ],
+        "summary": "Market Opportunities",
+        "operationId": "market_opportunities_api_v1_intelligence_market_opportunities_get",
+        "parameters": [
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "genre",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive exact artist metadata",
+              "title": "Genre"
+            },
+            "description": "Case-insensitive exact artist metadata"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive exact artist metadata",
+              "title": "Country"
+            },
+            "description": "Case-insensitive exact artist metadata"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketOpportunityPage"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/intelligence/telemetry/summary": {
       "get": {
         "tags": [
@@ -4584,6 +5599,59 @@
         ],
         "title": "ArtistSignals"
       },
+      "ArtistSimilarity": {
+        "properties": {
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "methodology_version": {
+            "type": "string",
+            "title": "Methodology Version"
+          },
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "left": {
+            "$ref": "#/components/schemas/SimilarityArtist"
+          },
+          "right": {
+            "$ref": "#/components/schemas/SimilarityArtist"
+          },
+          "similarity": {
+            "$ref": "#/components/schemas/SimilarityEvidence"
+          },
+          "comparable_features": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureComparison"
+            },
+            "type": "array",
+            "title": "Comparable Features"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provenance",
+          "as_of",
+          "window_days",
+          "methodology_version",
+          "feature_version",
+          "left",
+          "right",
+          "similarity",
+          "comparable_features"
+        ],
+        "title": "ArtistSimilarity"
+      },
       "ArtistTransitions": {
         "properties": {
           "artist_id": {
@@ -4802,6 +5870,27 @@
           "unadjusted",
           "unavailable"
         ]
+      },
+      "BehavioralFeature": {
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/FeatureName"
+          },
+          "weight": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "score_direction": {
+            "$ref": "#/components/schemas/ScoreDirection"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "weight",
+          "score_direction"
+        ],
+        "title": "BehavioralFeature"
       },
       "BreakoutHistory": {
         "properties": {
@@ -5099,6 +6188,323 @@
         ],
         "title": "CandidateScore"
       },
+      "CatalogCohort": {
+        "properties": {
+          "dimension": {
+            "$ref": "#/components/schemas/CohortDimension"
+          },
+          "cohort": {
+            "type": "string",
+            "title": "Cohort"
+          },
+          "artist_count": {
+            "type": "integer",
+            "title": "Artist Count"
+          },
+          "eligible_artist_count": {
+            "type": "integer",
+            "title": "Eligible Artist Count"
+          },
+          "observation_coverage": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "cohort_coverage": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "observed_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Streams"
+          },
+          "observed_day_count": {
+            "type": "integer",
+            "title": "Observed Day Count"
+          },
+          "average_daily_observed_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Daily Observed Streams"
+          },
+          "previous_daily_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Daily Streams"
+          },
+          "recent_daily_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recent Daily Streams"
+          },
+          "aggregate_growth_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aggregate Growth Pct"
+          },
+          "artist_growth_pct": {
+            "$ref": "#/components/schemas/Distribution"
+          },
+          "positive_growth_breadth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "growing_artists": {
+            "type": "integer",
+            "title": "Growing Artists"
+          },
+          "declining_artists": {
+            "type": "integer",
+            "title": "Declining Artists"
+          },
+          "median_momentum": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__features__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "median_acceleration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__features__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "median_trend_persistence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__features__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "breakout_scores": {
+            "$ref": "#/components/schemas/Distribution"
+          },
+          "top_positive_change_share": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "catalog_concentration": {
+            "$ref": "#/components/schemas/CatalogConcentration"
+          },
+          "opportunity_score": {
+            "$ref": "#/components/schemas/CatalogScore"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/MarketSignal"
+            },
+            "type": "array",
+            "title": "Signals"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dimension",
+          "cohort",
+          "artist_count",
+          "eligible_artist_count",
+          "observation_coverage",
+          "cohort_coverage",
+          "observed_streams",
+          "observed_day_count",
+          "average_daily_observed_streams",
+          "previous_daily_streams",
+          "recent_daily_streams",
+          "aggregate_growth_pct",
+          "artist_growth_pct",
+          "positive_growth_breadth",
+          "growing_artists",
+          "declining_artists",
+          "median_momentum",
+          "median_acceleration",
+          "median_trend_persistence",
+          "breakout_scores",
+          "top_positive_change_share",
+          "catalog_concentration",
+          "opportunity_score",
+          "signals",
+          "warnings"
+        ],
+        "title": "CatalogCohort"
+      },
+      "CatalogConcentration": {
+        "properties": {
+          "eligible_artists": {
+            "type": "integer",
+            "title": "Eligible Artists"
+          },
+          "eligible_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eligible Streams"
+          },
+          "top_artist_share": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "top_three_share": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hhi": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "eligible_artists",
+          "eligible_streams",
+          "top_artist_share",
+          "top_three_share",
+          "hhi"
+        ],
+        "title": "CatalogConcentration"
+      },
+      "CatalogScore": {
+        "properties": {
+          "base_score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__features__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "final_score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__features__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "eligible_artists": {
+            "type": "integer",
+            "title": "Eligible Artists"
+          },
+          "contributions": {
+            "items": {
+              "$ref": "#/components/schemas/OpportunityContribution"
+            },
+            "type": "array",
+            "title": "Contributions"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base_score",
+          "final_score",
+          "coverage",
+          "eligible_artists",
+          "contributions",
+          "unavailable_reason"
+        ],
+        "title": "CatalogScore"
+      },
       "Category": {
         "type": "string",
         "enum": [
@@ -5212,6 +6618,230 @@
           "data_quality"
         ],
         "title": "ChangePoint"
+      },
+      "CohortDetail": {
+        "properties": {
+          "dimension": {
+            "$ref": "#/components/schemas/CohortDimension"
+          },
+          "cohort": {
+            "type": "string",
+            "title": "Cohort"
+          },
+          "artist_count": {
+            "type": "integer",
+            "title": "Artist Count"
+          },
+          "eligible_artist_count": {
+            "type": "integer",
+            "title": "Eligible Artist Count"
+          },
+          "observation_coverage": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "cohort_coverage": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "observed_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Streams"
+          },
+          "observed_day_count": {
+            "type": "integer",
+            "title": "Observed Day Count"
+          },
+          "average_daily_observed_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Daily Observed Streams"
+          },
+          "previous_daily_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Daily Streams"
+          },
+          "recent_daily_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recent Daily Streams"
+          },
+          "aggregate_growth_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aggregate Growth Pct"
+          },
+          "artist_growth_pct": {
+            "$ref": "#/components/schemas/Distribution"
+          },
+          "positive_growth_breadth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "growing_artists": {
+            "type": "integer",
+            "title": "Growing Artists"
+          },
+          "declining_artists": {
+            "type": "integer",
+            "title": "Declining Artists"
+          },
+          "median_momentum": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__features__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "median_acceleration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__features__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "median_trend_persistence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__features__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "breakout_scores": {
+            "$ref": "#/components/schemas/Distribution"
+          },
+          "top_positive_change_share": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "catalog_concentration": {
+            "$ref": "#/components/schemas/CatalogConcentration"
+          },
+          "opportunity_score": {
+            "$ref": "#/components/schemas/CatalogScore"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/MarketSignal"
+            },
+            "type": "array",
+            "title": "Signals"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "genre_artist_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Genre Artist Counts"
+          },
+          "lifecycle_distribution": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/LifecycleState"
+            },
+            "type": "object",
+            "title": "Lifecycle Distribution"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dimension",
+          "cohort",
+          "artist_count",
+          "eligible_artist_count",
+          "observation_coverage",
+          "cohort_coverage",
+          "observed_streams",
+          "observed_day_count",
+          "average_daily_observed_streams",
+          "previous_daily_streams",
+          "recent_daily_streams",
+          "aggregate_growth_pct",
+          "artist_growth_pct",
+          "positive_growth_breadth",
+          "growing_artists",
+          "declining_artists",
+          "median_momentum",
+          "median_acceleration",
+          "median_trend_persistence",
+          "breakout_scores",
+          "top_positive_change_share",
+          "catalog_concentration",
+          "opportunity_score",
+          "signals",
+          "warnings",
+          "genre_artist_counts",
+          "lifecycle_distribution"
+        ],
+        "title": "CohortDetail"
+      },
+      "CohortDimension": {
+        "type": "string",
+        "enum": [
+          "genre",
+          "country"
+        ]
       },
       "ComparedArtist": {
         "properties": {
@@ -5628,6 +7258,56 @@
           "trend_velocity"
         ],
         "title": "DiscoveryEntry"
+      },
+      "Distribution": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "p25": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P25"
+          },
+          "median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          },
+          "p75": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P75"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "count",
+          "p25",
+          "median",
+          "p75"
+        ],
+        "title": "Distribution"
       },
       "Drawdown": {
         "properties": {
@@ -6093,6 +7773,78 @@
           "evidence_dates"
         ],
         "title": "Feature"
+      },
+      "FeatureComparison": {
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/FeatureName"
+          },
+          "weight": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "score_direction": {
+            "$ref": "#/components/schemas/ScoreDirection"
+          },
+          "left_score": {
+            "$ref": "#/components/schemas/app__schemas__features__Score"
+          },
+          "right_score": {
+            "$ref": "#/components/schemas/app__schemas__features__Score"
+          },
+          "left_raw_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Left Raw Value"
+          },
+          "right_raw_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Right Raw Value"
+          },
+          "raw_unit": {
+            "type": "string",
+            "title": "Raw Unit"
+          },
+          "score_difference": {
+            "type": "number",
+            "title": "Score Difference"
+          },
+          "absolute_score_difference": {
+            "$ref": "#/components/schemas/app__schemas__features__Score"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "weight",
+          "score_direction",
+          "left_score",
+          "right_score",
+          "left_raw_value",
+          "right_raw_value",
+          "raw_unit",
+          "score_difference",
+          "absolute_score_difference",
+          "explanation"
+        ],
+        "title": "FeatureComparison"
       },
       "FeatureDefinition": {
         "properties": {
@@ -8531,6 +10283,408 @@
         ],
         "title": "LifecycleSummary"
       },
+      "MarketCohortDetail": {
+        "properties": {
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "methodology_version": {
+            "type": "string",
+            "title": "Methodology Version"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "item": {
+            "$ref": "#/components/schemas/CohortDetail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provenance",
+          "methodology_version",
+          "as_of",
+          "window_days",
+          "start_date",
+          "item"
+        ],
+        "title": "MarketCohortDetail"
+      },
+      "MarketCohortPage": {
+        "properties": {
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "methodology_version": {
+            "type": "string",
+            "title": "Methodology Version"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CohortDetail"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provenance",
+          "methodology_version",
+          "as_of",
+          "window_days",
+          "start_date",
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "MarketCohortPage"
+      },
+      "MarketDefinitions": {
+        "properties": {
+          "methodology_version": {
+            "type": "string",
+            "title": "Methodology Version"
+          },
+          "minimum_score_artists": {
+            "type": "integer",
+            "title": "Minimum Score Artists"
+          },
+          "minimum_cohort_coverage": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "score_weights": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Fraction"
+            },
+            "type": "object",
+            "title": "Score Weights"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Metrics"
+          },
+          "unavailable_metrics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Unavailable Metrics"
+          },
+          "methods": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Methods"
+          },
+          "signal_rules": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Signal Rules"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "methodology_version",
+          "minimum_score_artists",
+          "minimum_cohort_coverage",
+          "score_weights",
+          "metrics",
+          "unavailable_metrics",
+          "methods",
+          "signal_rules"
+        ],
+        "title": "MarketDefinitions"
+      },
+      "MarketOpportunityPage": {
+        "properties": {
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "methodology_version": {
+            "type": "string",
+            "title": "Methodology Version"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogCohort"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provenance",
+          "methodology_version",
+          "as_of",
+          "window_days",
+          "start_date",
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "MarketOpportunityPage"
+      },
+      "MarketSignal": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "opportunity",
+              "risk",
+              "evidence"
+            ],
+            "title": "Kind"
+          },
+          "evidence": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Evidence"
+          },
+          "representative_artist_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$"
+            },
+            "type": "array",
+            "title": "Representative Artist Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "category",
+          "kind",
+          "evidence",
+          "representative_artist_ids"
+        ],
+        "title": "MarketSignal"
+      },
+      "MarketTrendPoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "contributing_artists": {
+            "type": "integer",
+            "title": "Contributing Artists"
+          },
+          "observed_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Streams"
+          },
+          "average_streams_per_contributing_artist": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Streams Per Contributing Artist"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "missing_observations": {
+            "type": "integer",
+            "title": "Missing Observations"
+          },
+          "incomplete": {
+            "type": "boolean",
+            "title": "Incomplete"
+          },
+          "comparable_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comparable Streams"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "contributing_artists",
+          "observed_streams",
+          "average_streams_per_contributing_artist",
+          "coverage",
+          "missing_observations",
+          "incomplete",
+          "comparable_streams"
+        ],
+        "title": "MarketTrendPoint"
+      },
+      "MarketTrends": {
+        "properties": {
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "methodology_version": {
+            "type": "string",
+            "title": "Methodology Version"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "genre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Genre"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "artist_count": {
+            "type": "integer",
+            "title": "Artist Count"
+          },
+          "comparable_artist_count": {
+            "type": "integer",
+            "title": "Comparable Artist Count"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/MarketTrendPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provenance",
+          "methodology_version",
+          "as_of",
+          "window_days",
+          "start_date",
+          "genre",
+          "country",
+          "artist_count",
+          "comparable_artist_count",
+          "points"
+        ],
+        "title": "MarketTrends"
+      },
       "MetricDescription": {
         "properties": {
           "metric": {
@@ -8820,6 +10974,69 @@
           "saves"
         ],
         "title": "Observation"
+      },
+      "OpportunityContribution": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          },
+          "raw_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Value"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__features__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "configured_weight": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "effective_weight": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contribution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__features__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "feature",
+          "raw_value",
+          "score",
+          "configured_weight",
+          "effective_weight",
+          "contribution"
+        ],
+        "title": "OpportunityContribution"
       },
       "OriginEvaluation": {
         "properties": {
@@ -10509,6 +12726,477 @@
         ],
         "title": "Signal"
       },
+      "SimilarArtistMatch": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "artist": {
+            "$ref": "#/components/schemas/SimilarityArtist"
+          },
+          "similarity": {
+            "$ref": "#/components/schemas/SimilarityEvidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rank",
+          "artist",
+          "similarity"
+        ],
+        "title": "SimilarArtistMatch"
+      },
+      "SimilarArtists": {
+        "properties": {
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "methodology_version": {
+            "type": "string",
+            "title": "Methodology Version"
+          },
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "query_artist": {
+            "$ref": "#/components/schemas/SimilarityArtist"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/SimilarityMode"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SimilarArtistMatch"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "matching_count": {
+            "type": "integer",
+            "title": "Matching Count"
+          },
+          "eligible_count": {
+            "type": "integer",
+            "title": "Eligible Count"
+          },
+          "excluded_count": {
+            "type": "integer",
+            "title": "Excluded Count"
+          },
+          "exclusion_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Exclusion Counts"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provenance",
+          "as_of",
+          "window_days",
+          "methodology_version",
+          "feature_version",
+          "query_artist",
+          "mode",
+          "items",
+          "matching_count",
+          "eligible_count",
+          "excluded_count",
+          "exclusion_counts",
+          "limit",
+          "offset"
+        ],
+        "title": "SimilarArtists"
+      },
+      "SimilarityArtist": {
+        "properties": {
+          "artist": {
+            "$ref": "#/components/schemas/Artist"
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/QualityStatus"
+          },
+          "lifecycle_state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LifecycleState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "breakout_score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__features__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist",
+          "data_quality",
+          "lifecycle_state",
+          "breakout_score"
+        ],
+        "title": "SimilarityArtist"
+      },
+      "SimilarityCoordinate": {
+        "properties": {
+          "artist": {
+            "$ref": "#/components/schemas/Artist"
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/QualityStatus"
+          },
+          "lifecycle_state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LifecycleState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "breakout_score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__features__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist",
+          "data_quality",
+          "lifecycle_state",
+          "breakout_score",
+          "x",
+          "y"
+        ],
+        "title": "SimilarityCoordinate"
+      },
+      "SimilarityDefinitions": {
+        "properties": {
+          "methodology_version": {
+            "type": "string",
+            "title": "Methodology Version"
+          },
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "modes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/SimilarityMode"
+            },
+            "type": "object",
+            "title": "Modes"
+          },
+          "hybrid_weights": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Fraction"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/SimilarityMode"
+            },
+            "type": "object",
+            "title": "Hybrid Weights"
+          },
+          "behavioral_features": {
+            "items": {
+              "$ref": "#/components/schemas/BehavioralFeature"
+            },
+            "type": "array",
+            "title": "Behavioral Features"
+          },
+          "minimum_comparable_features": {
+            "type": "integer",
+            "title": "Minimum Comparable Features"
+          },
+          "minimum_feature_coverage": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "minimum_paired_days": {
+            "type": "integer",
+            "title": "Minimum Paired Days"
+          },
+          "minimum_trajectory_coverage": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "trajectory_metric": {
+            "type": "string",
+            "const": "streams",
+            "title": "Trajectory Metric"
+          },
+          "trajectory_correlation_weight": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "trajectory_log_distance_scale": {
+            "type": "number",
+            "title": "Trajectory Log Distance Scale"
+          },
+          "trajectory_minimum_log_std": {
+            "type": "number",
+            "title": "Trajectory Minimum Log Std"
+          },
+          "score_interpretation": {
+            "type": "string",
+            "title": "Score Interpretation"
+          },
+          "map_method": {
+            "type": "string",
+            "title": "Map Method"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "methodology_version",
+          "feature_version",
+          "modes",
+          "hybrid_weights",
+          "behavioral_features",
+          "minimum_comparable_features",
+          "minimum_feature_coverage",
+          "minimum_paired_days",
+          "minimum_trajectory_coverage",
+          "trajectory_metric",
+          "trajectory_correlation_weight",
+          "trajectory_log_distance_scale",
+          "trajectory_minimum_log_std",
+          "score_interpretation",
+          "map_method",
+          "limitations"
+        ],
+        "title": "SimilarityDefinitions"
+      },
+      "SimilarityEvidence": {
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/SimilarityMode"
+          },
+          "overall_similarity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__features__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "behavioral_similarity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__features__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trajectory_similarity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__features__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comparable_feature_count": {
+            "type": "integer",
+            "title": "Comparable Feature Count"
+          },
+          "feature_coverage": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "trajectory": {
+            "$ref": "#/components/schemas/TrajectoryEvidence"
+          },
+          "strongest_shared_characteristics": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureComparison"
+            },
+            "type": "array",
+            "title": "Strongest Shared Characteristics"
+          },
+          "largest_observed_differences": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureComparison"
+            },
+            "type": "array",
+            "title": "Largest Observed Differences"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode",
+          "overall_similarity",
+          "behavioral_similarity",
+          "trajectory_similarity",
+          "comparable_feature_count",
+          "feature_coverage",
+          "trajectory",
+          "strongest_shared_characteristics",
+          "largest_observed_differences",
+          "unavailable_reason",
+          "warnings"
+        ],
+        "title": "SimilarityEvidence"
+      },
+      "SimilarityMap": {
+        "properties": {
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "methodology_version": {
+            "type": "string",
+            "title": "Methodology Version"
+          },
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SimilarityCoordinate"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "catalog_count": {
+            "type": "integer",
+            "title": "Catalog Count"
+          },
+          "excluded_count": {
+            "type": "integer",
+            "title": "Excluded Count"
+          },
+          "explained_variance_ratio": {
+            "items": {
+              "$ref": "#/components/schemas/Fraction"
+            },
+            "type": "array",
+            "title": "Explained Variance Ratio"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provenance",
+          "as_of",
+          "window_days",
+          "methodology_version",
+          "feature_version",
+          "items",
+          "catalog_count",
+          "excluded_count",
+          "explained_variance_ratio",
+          "unavailable_reason"
+        ],
+        "title": "SimilarityMap"
+      },
+      "SimilarityMode": {
+        "type": "string",
+        "enum": [
+          "behavioral",
+          "trajectory",
+          "hybrid"
+        ]
+      },
       "SplitDefinition": {
         "properties": {
           "dataset_start": {
@@ -10749,6 +13437,83 @@
           "active_forecast_models"
         ],
         "title": "TelemetrySummary"
+      },
+      "TrajectoryEvidence": {
+        "properties": {
+          "metric": {
+            "type": "string",
+            "const": "streams",
+            "title": "Metric"
+          },
+          "expected_days": {
+            "type": "integer",
+            "title": "Expected Days"
+          },
+          "paired_days": {
+            "type": "integer",
+            "title": "Paired Days"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "pearson_correlation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pearson Correlation"
+          },
+          "centered_log_rmse": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centered Log Rmse"
+          },
+          "left_median_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Left Median Streams"
+          },
+          "right_median_streams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Right Median Streams"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "metric",
+          "expected_days",
+          "paired_days",
+          "coverage",
+          "pearson_correlation",
+          "centered_log_rmse",
+          "left_median_streams",
+          "right_median_streams"
+        ],
+        "title": "TrajectoryEvidence"
       },
       "Transition": {
         "properties": {

@@ -12,15 +12,19 @@ from app.api.intelligence.breakout import create_breakout_router
 from app.api.intelligence.features import create_feature_router
 from app.api.intelligence.forecasting import create_forecasting_router
 from app.api.intelligence.lifecycle import create_lifecycle_router
+from app.api.intelligence.market import create_market_router
+from app.api.intelligence.similarity import create_similarity_router
 from app.api.intelligence.system import create_system_router
 from app.api.intelligence.telemetry import create_telemetry_router, install_http_telemetry
 from app.core.config import Settings
 from app.core.telemetry import Telemetry
-from app.dataset import load_dataset
+from app.dataset import load_dataset, sha256
 from app.intelligence.analysis import AnalysisService
 from app.intelligence.forecasting.artifacts import DEFAULT_ARTIFACT_DIR
 from app.intelligence.forecasting.service import ForecastService
 from app.intelligence.lifecycle.service import LifecycleService
+from app.intelligence.market import MarketService
+from app.intelligence.similarity import SimilarityService
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +40,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     service = AnalysisService(dataset, telemetry) if dataset is not None else None
     lifecycle = LifecycleService(service, telemetry) if service is not None else None
+    revision = sha256(config.dataset_dir / "manifest.json") if dataset is not None else ""
+    similarity = (
+        SimilarityService(service, lifecycle, revision)
+        if service is not None and lifecycle is not None
+        else None
+    )
     forecasting = (
         ForecastService(
             service,
@@ -44,6 +54,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             config.dataset_dir,
         )
         if service is not None
+        else None
+    )
+    market = (
+        MarketService(service, lifecycle, revision)
+        if service is not None and lifecycle is not None
         else None
     )
 
@@ -71,8 +86,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(create_feature_router(service), prefix=config.api_prefix)
     app.include_router(create_lifecycle_router(lifecycle), prefix=config.api_prefix)
     app.include_router(create_forecasting_router(forecasting), prefix=config.api_prefix)
+    app.include_router(create_similarity_router(similarity), prefix=config.api_prefix)
+    app.include_router(create_market_router(market), prefix=config.api_prefix)
     app.include_router(
-        create_telemetry_router(telemetry, service, lifecycle, forecasting),
+        create_telemetry_router(telemetry, service, lifecycle, forecasting, similarity, market),
         prefix=config.api_prefix,
     )
     add_documentation(app)

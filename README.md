@@ -16,6 +16,10 @@ Trend Lifecycle adds causal artist states and transitions, statistical breaks, s
 
 Predictive Forecasting adds experimental 7, 14 and 30-day forecasts of daily streams and listeners. Candidates are naive and trend baselines, ETS, and pooled ridge and XGBoost models with a pre-declared ETS + XGBoost ensemble. A model is chosen on rolling-origin development backtests and evaluated once on a final holdout. Forecasts carry experimental conformal prediction intervals, and a predictive ranking sits separately from the descriptive Breakout score. Results describe synthetic data only. See [Forecasting](docs/forecasting.md), the [holdout evaluation](docs/forecasting_evaluation.json) and the [benchmarks](docs/forecasting_benchmarks.json). Each forecast and ranking carries additive `reliability` evidence with explicit sample counts and warnings. An offline [independent-seed evaluation](docs/forecasting_generalization.md) applies the frozen artifacts to newly generated trajectories: 7 and 14-day skill transfers, while 30-day skill and the 30-day ranking remain weak.
 
+Artist Similarity adds behavioral and trajectory comparisons, ranked matches with feature evidence, and a PCA catalog map based on synthetic metrics. See [Similarity methodology](docs/similarity.md) and [frontend integration](integration/README.md#artist-similarity).
+
+Market Opportunity Radar adds genre and artist-country cohorts, matched-cohort stream trends, catalog concentration and explainable opportunity scores. See [Market Intelligence](docs/market_intelligence.md).
+
 | Layer | Technology |
 | --- | --- |
 | Runtime and dependency management | Python 3.13 and uv |
@@ -97,6 +101,16 @@ The default base URL for teammates is `http://localhost:8000/api/v1/intelligence
 | GET | `/api/v1/intelligence/forecasting/models` | Models, artifacts and snapshot status |
 | GET | `/api/v1/intelligence/forecasting/leaderboard` | Measured development or holdout metrics |
 | GET | `/api/v1/intelligence/forecasting/definitions` | Versions, split, formulas and limitations |
+| GET | `/api/v1/intelligence/artists/{artist_id}/similar` | Filter and page through explainable similar artists |
+| GET | `/api/v1/intelligence/artists/{artist_id}/similarity/{other_artist_id}` | Compare scores, coverage, and feature and trajectory evidence |
+| GET | `/api/v1/intelligence/similarity/definitions` | Read modes, thresholds and score semantics |
+| GET | `/api/v1/intelligence/similarity/map` | Retrieve the 2D PCA catalog projection |
+| GET | `/api/v1/intelligence/market/genres` | Page through primary-genre catalog statistics |
+| GET | `/api/v1/intelligence/market/genres/{genre}` | Inspect a genre cohort and its lifecycle distribution |
+| GET | `/api/v1/intelligence/market/countries` | Page through artist-country catalog cohorts |
+| GET | `/api/v1/intelligence/market/trends` | Retrieve daily observed and comparable stream series |
+| GET | `/api/v1/intelligence/market/opportunities` | Rank genre cohorts with score contributions and risks |
+| GET | `/api/v1/intelligence/market/definitions` | Read metrics, capabilities and score methodology |
 | GET | `/api/v1/intelligence/forecasting/summary` | Catalog forecast coverage and growth distribution |
 | GET | `/api/v1/intelligence/dataset/summary` | Dataset dimensions and provenance |
 | GET | `/api/v1/intelligence/exports/artists.json` | Full public roster with provenance |

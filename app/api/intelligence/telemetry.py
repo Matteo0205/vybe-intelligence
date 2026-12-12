@@ -7,6 +7,8 @@ from app.core.telemetry import Telemetry
 from app.intelligence.analysis import AnalysisService
 from app.intelligence.forecasting.service import ForecastService
 from app.intelligence.lifecycle.service import LifecycleService
+from app.intelligence.market import MarketService
+from app.intelligence.similarity import SimilarityService
 from app.schemas.artists import ErrorResponse
 from app.schemas.telemetry import TelemetrySummary
 
@@ -18,6 +20,8 @@ def create_telemetry_router(
     service: AnalysisService | None,
     lifecycle: LifecycleService | None,
     forecasting: ForecastService | None = None,
+    similarity: SimilarityService | None = None,
+    market: MarketService | None = None,
 ) -> APIRouter:
     router = APIRouter(tags=["Technical diagnostics"])
 
@@ -33,6 +37,10 @@ def create_telemetry_router(
             caches.update(lifecycle.cache_summary())
         if forecasting:
             caches.update(forecasting.cache_summary())
+        if similarity:
+            caches.update(similarity.cache_summary())
+        if market:
+            caches.update(market.cache_summary())
         return telemetry.summary(caches)
 
     return router

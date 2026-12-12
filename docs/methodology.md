@@ -1,5 +1,9 @@
 # Trend DNA methodology
 
+The [Market Intelligence methodology](market_intelligence.md) defines balanced-catalog stream growth, concentration and the weighted opportunity score.
+
+The [Artist Similarity methodology](similarity.md) defines fixed weighted distances on selected Trend DNA scores, aligned stream trajectory comparisons and the catalog PCA projection.
+
 The [Breakout scoring methodology](breakout_scoring.md) describes the separate composite, volume regularization, and treatment of shared feature inputs.
 
 The [Forecasting methodology](forecasting_methodology.md) describes the experimental predictive engine, with [model selection](model_selection.md), [forecast uncertainty](forecast_uncertainty.md) and measured results in [Forecasting](forecasting.md). Trend DNA and lifecycle values enter forecasting only as causal features computed at each forecast origin.

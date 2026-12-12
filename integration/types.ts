@@ -1,6 +1,251 @@
 /** ISO 8601 calendar date serialized as YYYY-MM-DD. */
 export type ISODate = string;
 
+export interface MarketScope {
+  provenance: Provenance;
+  methodology_version: string;
+  as_of: ISODate;
+  window_days: AnalysisWindow;
+  start_date: ISODate;
+}
+
+export interface MarketDefinitions {
+  methodology_version: string;
+  minimum_score_artists: number;
+  minimum_cohort_coverage: number;
+  score_weights: Record<string, number>;
+  metrics: Record<string, string>;
+  unavailable_metrics: Record<string, string>;
+  methods: Record<string, string>;
+  signal_rules: Record<string, string>;
+}
+
+export interface Distribution {
+  count: number;
+  p25: number | null;
+  median: number | null;
+  p75: number | null;
+}
+
+export interface CatalogConcentration {
+  eligible_artists: number;
+  eligible_streams: number | null;
+  top_artist_share: number | null;
+  top_three_share: number | null;
+  hhi: number | null;
+}
+
+export interface OpportunityContribution {
+  feature: string;
+  raw_value: number | null;
+  score: number | null;
+  configured_weight: number;
+  effective_weight: number | null;
+  contribution: number | null;
+}
+
+export interface CatalogScore {
+  base_score: number | null;
+  final_score: number | null;
+  coverage: number;
+  eligible_artists: number;
+  contributions: OpportunityContribution[];
+  unavailable_reason: string | null;
+}
+
+export interface MarketSignal {
+  category: string;
+  kind: "opportunity" | "risk" | "evidence";
+  evidence: Record<string, number>;
+  representative_artist_ids: string[];
+}
+
+export interface CatalogCohort {
+  dimension: "genre" | "country";
+  cohort: string;
+  artist_count: number;
+  eligible_artist_count: number;
+  observation_coverage: number;
+  cohort_coverage: number;
+  observed_streams: number | null;
+  observed_day_count: number;
+  average_daily_observed_streams: number | null;
+  previous_daily_streams: number | null;
+  recent_daily_streams: number | null;
+  aggregate_growth_pct: number | null;
+  artist_growth_pct: Distribution;
+  positive_growth_breadth: number | null;
+  growing_artists: number;
+  declining_artists: number;
+  median_momentum: number | null;
+  median_acceleration: number | null;
+  median_trend_persistence: number | null;
+  breakout_scores: Distribution;
+  top_positive_change_share: number | null;
+  catalog_concentration: CatalogConcentration;
+  opportunity_score: CatalogScore;
+  signals: MarketSignal[];
+  warnings: string[];
+}
+
+export interface CohortDetail extends CatalogCohort {
+  genre_artist_counts: Record<string, number>;
+  lifecycle_distribution: Partial<Record<LifecycleState, number>>;
+}
+
+export interface MarketCohortDetail extends MarketScope {
+  item: CohortDetail;
+}
+
+export interface MarketCohortPage extends MarketScope {
+  items: CohortDetail[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface MarketOpportunityPage extends MarketScope {
+  items: CatalogCohort[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface MarketTrendPoint {
+  date: ISODate;
+  contributing_artists: number;
+  observed_streams: number | null;
+  average_streams_per_contributing_artist: number | null;
+  coverage: number;
+  missing_observations: number;
+  incomplete: boolean;
+  comparable_streams: number | null;
+}
+
+export interface MarketTrends extends MarketScope {
+  genre: string | null;
+  country: string | null;
+  artist_count: number;
+  comparable_artist_count: number;
+  points: MarketTrendPoint[];
+}
+
+export type SimilarityMode = "behavioral" | "trajectory" | "hybrid";
+
+export interface BehavioralFeature {
+  name: FeatureName;
+  weight: number;
+  score_direction: ScoreDirection;
+}
+
+export interface SimilarityDefinitions {
+  methodology_version: string;
+  feature_version: string;
+  modes: Record<SimilarityMode, string>;
+  hybrid_weights: Partial<Record<SimilarityMode, number>>;
+  behavioral_features: BehavioralFeature[];
+  minimum_comparable_features: number;
+  minimum_feature_coverage: number;
+  minimum_paired_days: number;
+  minimum_trajectory_coverage: number;
+  trajectory_metric: "streams";
+  trajectory_correlation_weight: number;
+  trajectory_log_distance_scale: number;
+  trajectory_minimum_log_std: number;
+  score_interpretation: string;
+  map_method: string;
+  limitations: string[];
+}
+
+export interface SimilarityScope {
+  provenance: Provenance;
+  as_of: ISODate;
+  window_days: AnalysisWindow;
+  methodology_version: string;
+  feature_version: string;
+}
+
+export interface SimilarityArtist {
+  artist: Artist;
+  data_quality: QualityStatus;
+  lifecycle_state: LifecycleState | null;
+  breakout_score: number | null;
+}
+
+export interface FeatureComparison extends BehavioralFeature {
+  left_score: number;
+  right_score: number;
+  left_raw_value: number | null;
+  right_raw_value: number | null;
+  raw_unit: string;
+  score_difference: number;
+  absolute_score_difference: number;
+  explanation: string;
+}
+
+export interface TrajectoryEvidence {
+  metric: "streams";
+  expected_days: number;
+  paired_days: number;
+  coverage: number;
+  pearson_correlation: number | null;
+  centered_log_rmse: number | null;
+  left_median_streams: number | null;
+  right_median_streams: number | null;
+}
+
+export interface SimilarityEvidence {
+  mode: SimilarityMode;
+  overall_similarity: number | null;
+  behavioral_similarity: number | null;
+  trajectory_similarity: number | null;
+  comparable_feature_count: number;
+  feature_coverage: number;
+  trajectory: TrajectoryEvidence;
+  strongest_shared_characteristics: FeatureComparison[];
+  largest_observed_differences: FeatureComparison[];
+  unavailable_reason: string | null;
+  warnings: string[];
+}
+
+export interface ArtistSimilarity extends SimilarityScope {
+  left: SimilarityArtist;
+  right: SimilarityArtist;
+  similarity: SimilarityEvidence;
+  comparable_features: FeatureComparison[];
+}
+
+export interface SimilarArtistMatch {
+  rank: number;
+  artist: SimilarityArtist;
+  similarity: SimilarityEvidence;
+}
+
+export interface SimilarArtists extends SimilarityScope {
+  query_artist: SimilarityArtist;
+  mode: SimilarityMode;
+  items: SimilarArtistMatch[];
+  matching_count: number;
+  eligible_count: number;
+  excluded_count: number;
+  exclusion_counts: Record<string, number>;
+  limit: number;
+  offset: number;
+}
+
+export interface SimilarityCoordinate extends SimilarityArtist {
+  x: number;
+  y: number;
+}
+
+export interface SimilarityMap extends SimilarityScope {
+  items: SimilarityCoordinate[];
+  catalog_count: number;
+  excluded_count: number;
+  explained_variance_ratio: number[];
+  unavailable_reason: string | null;
+}
+
 export interface Provenance {
   source: "synthetic";
   dataset_id: string;

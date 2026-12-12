@@ -27,6 +27,13 @@ type Operation = Literal[
     "forecast",
     "forecast_inference",
     "forecast_ranking",
+    "similarity_pair",
+    "similarity_matching",
+    "similarity_map",
+    "market_cohort",
+    "market_lifecycle_context",
+    "market_opportunities",
+    "market_trends",
 ]
 type LifecycleOutcome = Literal["classified", "unavailable", "error"]
 type ForecastOutcome = Literal[
