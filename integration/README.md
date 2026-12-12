@@ -21,6 +21,15 @@ Use the [OpenAPI contract](openapi.json) and import the types from [types.ts](ty
 | `/artists/compare?artist_ids=vybe-001&artist_ids=vybe-002` | `ArtistComparison` | [artist_comparison.json](examples/artist_comparison.json) |
 | `/scoring/definitions` | `ScoringDefinitions` | [scoring_definitions.json](examples/scoring_definitions.json) |
 | `/telemetry/summary` | `TelemetrySummary` | [telemetry_summary.json](examples/telemetry_summary.json) |
+| `/artists/vybe-001/lifecycle` | `LifecycleProfile` | [lifecycle.json](examples/lifecycle.json) |
+| `/artists/vybe-010/lifecycle/history?start_date=2025-03-20&end_date=2025-05-01` | `LifecycleHistory` | [lifecycle_history.json](examples/lifecycle_history.json) |
+| `/artists/vybe-010/lifecycle/transitions` | `ArtistTransitions` | [lifecycle_transitions.json](examples/lifecycle_transitions.json) |
+| `/artists/vybe-010/change-points` | `ArtistChangePoints` | [change_points.json](examples/change_points.json) |
+| `/artists/vybe-010/regimes` | `ArtistRegimes` | [regimes.json](examples/regimes.json) |
+| `/artists/vybe-012/viral-events` | `ArtistViralEvents` | [viral_events.json](examples/viral_events.json) |
+| `/lifecycle/definitions` | `LifecycleDefinitions` | [lifecycle_definitions.json](examples/lifecycle_definitions.json) |
+| `/lifecycle/summary?limit=3` | `LifecycleSummary` | [lifecycle_summary.json](examples/lifecycle_summary.json) |
+| `/lifecycle/transitions?limit=5` | `TransitionFeed` | [lifecycle_transition_feed.json](examples/lifecycle_transition_feed.json) |
 | `/dataset/summary` | `DatasetSummary` | [dataset_summary.json](examples/dataset_summary.json) |
 | `/exports/artists.json` | `ArtistExport` | Complete public artist roster |
 | `/exports/metrics.csv` | CSV | All public daily observations |
@@ -52,6 +61,16 @@ The individual score, sensitivity, comparison and rankings use the same `window_
 - History uses inclusive `start_date` and `end_date` (ISO calendar dates), `window_days`, and `interval_days` (1–90, default 7). The date span is capped at 180 days and 60 points. Use each `points[].date` as its own cutoff and retain gaps for unavailable scores.
 - Sensitivity accepts `perturbation` in normalized feature points (greater than 0 and at most 25, default 10). `actual_perturbation` is signed and may be smaller at a boundary. Use `score_delta` and `penalty_delta` as returned. Null indicates the underlying score or penalty could not be calculated.
 - `/telemetry/summary` uses local counters and returns 404 unless `TELEMETRY_ENABLED=true`. The example captures an actual enabled app after two identical breakout requests.
+
+## Lifecycle
+
+Lifecycle accepts `window_days` (7, 14, 30, 60 or 90), `metric=streams|listeners` and inclusive ISO `as_of`. Use `current_state` for the confirmed label and `candidate_state` for the latest evidence. Keep `state_entry_date` nullable when `left_censored` is true. The duration then covers the observed portion of the run. `/lifecycle/definitions` supplies stable identifiers, descriptions and thresholds.
+
+History requires inclusive `start_date` and `end_date` and accepts `interval_days` (1–90, default 7). It permits up to 180 days and 60 returned points. Every point uses its own date. Treat null activity values as gaps. Use metric units for raw counts, log units per day for slope, log units per day squared for acceleration, and fractions for drawdown and recovery. A recovered fraction can exceed 1. The 0–100 trend strength is a descriptive magnitude.
+
+Render transition onset and confirmation separately. Change points provide both estimated date and detection date. The default `/change-points` mode is `point_in_time`. The default `/regimes` mode is `retrospective`. Use the same explicit `analysis_mode` on both for linked timelines. Retrospective boundaries may be revised as more data arrives. Confirmed peaks have a confirmation date, and ongoing events or peak candidates can have null closing or confirmation dates. Decay fields are nullable.
+
+Summary and feed accept `genre`, `country`, `lifecycle_state`, `limit` (1–50, default 10), and zero-based `offset`. Summary state filters apply to the current confirmed state. Its counts and percentages always cover all matching artists, including unavailable cases, before list pagination. The feed state filter applies to the destination state. Feed `start_date` and `end_date` filter confirmation dates, default to the 30 days ending at the cutoff, and can span up to 180 days. For tooltips, show the measured evidence, coverage and warnings instead of extrapolating across missing days.
 
 ## Local development
 
@@ -104,6 +123,18 @@ export async function fetchBreakoutComparison(artistIds, { windowDays = 30, asOf
   if (!response.ok) {
     throw new Error("Intelligence API returned HTTP " + response.status);
   }
+  return response.json();
+}
+
+export async function fetchLifecycle(artistId, { windowDays = 30, metric = "streams", asOf } = {}) {
+  const params = new URLSearchParams({ window_days: String(windowDays), metric });
+  if (asOf) params.set("as_of", asOf);
+  const path = "/artists/" + encodeURIComponent(artistId) + "/lifecycle";
+  const response = await fetch(baseUrl + path + "?" + params, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!response.ok) throw new Error("Intelligence API returned HTTP " + response.status);
   return response.json();
 }
 ```

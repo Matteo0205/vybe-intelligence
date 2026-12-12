@@ -30,6 +30,19 @@ EXAMPLES = {
     "artist_comparison.json": f"{PREFIX}/artists/compare?artist_ids=vybe-001&artist_ids=vybe-002",
     "scoring_definitions.json": f"{PREFIX}/scoring/definitions",
 }
+LIFECYCLE_EXAMPLES = {
+    "lifecycle.json": f"{PREFIX}/artists/vybe-001/lifecycle",
+    "lifecycle_history.json": (
+        f"{PREFIX}/artists/vybe-010/lifecycle/history?start_date=2025-03-20&end_date=2025-05-01"
+    ),
+    "lifecycle_transitions.json": f"{PREFIX}/artists/vybe-010/lifecycle/transitions",
+    "change_points.json": f"{PREFIX}/artists/vybe-010/change-points",
+    "regimes.json": f"{PREFIX}/artists/vybe-010/regimes",
+    "viral_events.json": f"{PREFIX}/artists/vybe-012/viral-events",
+    "lifecycle_definitions.json": f"{PREFIX}/lifecycle/definitions",
+    "lifecycle_summary.json": f"{PREFIX}/lifecycle/summary?limit=3",
+    "lifecycle_transition_feed.json": f"{PREFIX}/lifecycle/transitions?limit=5",
+}
 
 
 def write_response(destination: Path, payload: object) -> None:
@@ -41,7 +54,7 @@ def write_response(destination: Path, payload: object) -> None:
 def main() -> None:
     """Capture OpenAPI and public examples from the committed dataset."""
     settings = Settings.model_construct(dataset_dir=ROOT / "data/synthetic")
-    paths = {f"examples/{name}": route for name, route in EXAMPLES.items()}
+    paths = {f"examples/{name}": route for name, route in (EXAMPLES | LIFECYCLE_EXAMPLES).items()}
     paths["openapi.json"] = "/openapi.json"
     with TestClient(create_app(settings)) as client:
         for filename, route in paths.items():

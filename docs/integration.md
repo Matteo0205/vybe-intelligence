@@ -35,6 +35,14 @@ Paths in this table are relative to the configured Intelligence base URL. Succes
 | `GET /rankings/breakout`, `GET /rankings/momentum` | Leaderboards with cohort counts and exclusions |
 | `GET /scoring/definitions` | Exact weights, method version and category bands |
 | `GET /telemetry/summary` | Opt-in technical diagnostics |
+| `GET /artists/{artist_id}/lifecycle` | Lifecycle state, evidence, peaks, drawdown and recovery |
+| `GET /artists/{artist_id}/lifecycle/history` | Causal sampled timeline |
+| `GET /artists/{artist_id}/lifecycle/transitions` | Confirmed chronological transitions |
+| `GET /artists/{artist_id}/change-points` | Detected changes with onset and detection dates |
+| `GET /artists/{artist_id}/regimes` | Disjoint statistical activity segments |
+| `GET /artists/{artist_id}/viral-events` | Positive bursts, retention and eligible decay fits |
+| `GET /lifecycle/definitions` | Versioned lifecycle definitions and thresholds |
+| `GET /lifecycle/summary`, `GET /lifecycle/transitions` | Cohort distribution, discovery lists and transition feed |
 | `GET /dataset/summary` | Provenance, dimensions and date range |
 | `GET /exports/artists.json` | Complete roster with provenance |
 | `GET /exports/metrics.csv` | Complete observations with provenance columns |
@@ -46,6 +54,8 @@ Swagger UI, ReDoc and the OpenAPI contract sit at the server root under [`/docs`
 The analytic routes accept `window_days` (7, 14, 30, 60 or 90, default 30). For a single cutoff, supply an inclusive ISO `as_of` date. The feature summary route also accepts `limit` (1–50, default 10), zero-based `offset`, and case-insensitive exact `genre` and `market` filters. Market is the artist's catalog country. For frontend handling of null scores and warnings, see the [integration kit](../integration/README.md).
 
 For artist comparison send repeated `artist_ids` parameters. Each historical point uses its own date as cutoff. The history endpoint accepts required `start_date` and `end_date` with optional `interval_days`. The ranking routes accept `limit`, `offset`, `genre`, `country`, `market` and `min_feature_coverage`. See [Breakout scoring](breakout_scoring.md) for coverage, exclusions and score reconciliation.
+
+Lifecycle accepts `metric=streams` or `metric=listeners`. The lifecycle history uses `end_date` as its outer cutoff. For change points and regimes, request `analysis_mode=point_in_time` or `retrospective` explicitly when matching views. Lifecycle summary and the transition feed support state, genre and country filters. [Lifecycle API examples and interpretation](../integration/README.md)
 
 ## CORS
 

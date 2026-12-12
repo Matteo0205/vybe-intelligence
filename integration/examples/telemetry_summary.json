@@ -1,12 +1,12 @@
 {
-  "uptime_seconds": 0.06872370000019146,
+  "uptime_seconds": 0.09960030000002007,
   "request_count": 2,
   "error_count": 0,
   "error_rate": 0.0,
   "http_latency": {
     "count": 2,
-    "mean_ms": 8.319000000483356,
-    "max_ms": 15.802800000528805
+    "mean_ms": 9.347200000775047,
+    "max_ms": 18.01330000125745
   },
   "requests_by_route": {
     "/artists/{artist_id}/breakout": 2
@@ -14,13 +14,13 @@
   "operations": {
     "trend_dna_uncached": {
       "count": 1,
-      "mean_ms": 3.193200000168872,
-      "max_ms": 3.193200000168872
+      "mean_ms": 3.9789999991626246,
+      "max_ms": 3.9789999991626246
     },
     "breakout_uncached": {
       "count": 1,
-      "mean_ms": 3.3808000007411465,
-      "max_ms": 3.3808000007411465
+      "mean_ms": 4.169499999989057,
+      "max_ms": 4.169499999989057
     }
   },
   "caches": {
@@ -37,10 +37,29 @@
       "hit_rate": 0.5,
       "entries": 1,
       "capacity": 512
+    },
+    "lifecycle": {
+      "hits": 0,
+      "misses": 0,
+      "hit_rate": null,
+      "entries": 0,
+      "capacity": 192
+    },
+    "lifecycle_segments": {
+      "hits": 0,
+      "misses": 0,
+      "hit_rate": null,
+      "entries": 0,
+      "capacity": 192
     }
   },
+  "lifecycle_outcomes": {
+    "classified": 0,
+    "unavailable": 0,
+    "error": 0
+  },
   "dataset_status": "validated_public_snapshot",
-  "dataset_load_ms": 53.63209999995888,
+  "dataset_load_ms": 22.129700000732555,
   "feature_version": "trend-dna-1.0.0",
   "scoring_version": "breakout-1.0.0"
 }

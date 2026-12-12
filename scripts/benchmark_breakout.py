@@ -5,6 +5,8 @@ import socket
 import subprocess
 import sys
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import date, timedelta
 from pathlib import Path
 from statistics import median, quantiles
@@ -127,12 +129,9 @@ def bench(client: httpx.Client, count: int) -> None:
     )
 
 
-def main() -> None:
-    """Verify live HTTP contracts and time bounded local requests."""
-    parser = argparse.ArgumentParser(description=main.__doc__)
-    parser.add_argument("--samples", type=int, choices=range(2, 15), default=10)
-    parser.add_argument("--typecheck-dir", type=Path)
-    args = parser.parse_args()
+@contextmanager
+def loopback_api() -> Iterator[httpx.Client]:
+    """Run a local verification server and close only the process started here."""
     port = choose_port()
     environment = os.environ | {
         "HOST": "127.0.0.1",
@@ -153,7 +152,7 @@ def main() -> None:
     )
     try:
         with httpx.Client(
-            base_url=f"http://127.0.0.1:{port}", trust_env=False, timeout=30
+            base_url=f"http://127.0.0.1:{port}", trust_env=False, timeout=120
         ) as client:
             for _ in range(100):
                 if process.poll() is not None:
@@ -166,8 +165,7 @@ def main() -> None:
             else:
                 raise TimeoutError("Temporary HTTP server did not start")
             print(f"Temporary HTTP server on port {port}")
-            verify(client, args.typecheck_dir)
-            bench(client, args.samples)
+            yield client
     finally:
         if process.poll() is None:
             process.terminate()
@@ -177,6 +175,17 @@ def main() -> None:
                 process.kill()
                 process.wait(timeout=10)
         print(f"Stopped temporary HTTP server on port {port}")
+
+
+def main() -> None:
+    """Verify live HTTP contracts and time bounded local requests."""
+    parser = argparse.ArgumentParser(description=main.__doc__)
+    parser.add_argument("--samples", type=int, choices=range(2, 15), default=10)
+    parser.add_argument("--typecheck-dir", type=Path)
+    args = parser.parse_args()
+    with loopback_api() as client:
+        verify(client, args.typecheck_dir)
+        bench(client, args.samples)
 
 
 if __name__ == "__main__":

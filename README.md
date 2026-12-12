@@ -12,6 +12,8 @@ Trend DNA provides windowed artist features, statistical anomalies, deterministi
 
 Breakout Intelligence adds descriptive opportunity scores, contribution breakdowns, fragility adjustments, rankings, artist comparison, score history and local sensitivity. See [Breakout scoring](docs/breakout_scoring.md), the [synthetic evaluation report](docs/breakout_evaluation.json), and [local telemetry](docs/telemetry.md).
 
+Trend Lifecycle adds causal artist states and transitions, statistical breaks, separate retrospective regimes, viral events, confirmed peaks, drawdown and recovery. See [Lifecycle methodology](docs/lifecycle.md) and the [offline lifecycle evaluation](docs/lifecycle_evaluation.json).
+
 | Layer | Technology |
 | --- | --- |
 | Runtime and dependency management | Python 3.13 and uv |
@@ -76,6 +78,15 @@ The default base URL for teammates is `http://localhost:8000/api/v1/intelligence
 | GET | `/api/v1/intelligence/rankings/momentum` | Paginated momentum leaderboard |
 | GET | `/api/v1/intelligence/scoring/definitions` | Weights, score formulas and category bands |
 | GET | `/api/v1/intelligence/telemetry/summary` | Local diagnostics when enabled |
+| GET | `/api/v1/intelligence/artists/{artist_id}/lifecycle` | Current or historical lifecycle profile |
+| GET | `/api/v1/intelligence/artists/{artist_id}/lifecycle/history` | Sampled causal timeline |
+| GET | `/api/v1/intelligence/artists/{artist_id}/lifecycle/transitions` | Confirmed artist transitions |
+| GET | `/api/v1/intelligence/artists/{artist_id}/change-points` | Sequential or retrospective changes |
+| GET | `/api/v1/intelligence/artists/{artist_id}/regimes` | Statistical activity segments |
+| GET | `/api/v1/intelligence/artists/{artist_id}/viral-events` | Positive bursts and observed post-peak behavior |
+| GET | `/api/v1/intelligence/lifecycle/definitions` | Version, rules and thresholds |
+| GET | `/api/v1/intelligence/lifecycle/summary` | Filtered state distribution and discovery lists |
+| GET | `/api/v1/intelligence/lifecycle/transitions` | Paginated transition feed |
 | GET | `/api/v1/intelligence/dataset/summary` | Dataset dimensions and provenance |
 | GET | `/api/v1/intelligence/exports/artists.json` | Full public roster with provenance |
 | GET | `/api/v1/intelligence/exports/metrics.csv` | All public daily observations |
@@ -115,6 +126,8 @@ uv run --locked python -m scripts.validate_dataset
 uv run --locked python -m scripts.evaluate_features --window-days 90
 uv run --locked python -m scripts.evaluate_breakout
 uv run --locked python -m scripts.benchmark_breakout
+uv run --locked python -m scripts.evaluate_lifecycle
+uv run --locked python -m scripts.benchmark_lifecycle
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked pytest -v

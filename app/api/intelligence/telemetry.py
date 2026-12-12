@@ -5,13 +5,18 @@ from fastapi import APIRouter, FastAPI, HTTPException, Request, Response
 
 from app.core.telemetry import Telemetry
 from app.intelligence.analysis import AnalysisService
+from app.intelligence.lifecycle.service import LifecycleService
 from app.schemas.artists import ErrorResponse
 from app.schemas.telemetry import TelemetrySummary
 
 SUMMARY_ROUTE = "/telemetry/summary"
 
 
-def create_telemetry_router(telemetry: Telemetry, service: AnalysisService | None) -> APIRouter:
+def create_telemetry_router(
+    telemetry: Telemetry,
+    service: AnalysisService | None,
+    lifecycle: LifecycleService | None,
+) -> APIRouter:
     router = APIRouter(tags=["Technical diagnostics"])
 
     @router.get(
@@ -21,7 +26,10 @@ def create_telemetry_router(telemetry: Telemetry, service: AnalysisService | Non
     def telemetry_summary() -> TelemetrySummary:
         if not telemetry.enabled:
             raise HTTPException(404, "Local telemetry is disabled")
-        return telemetry.summary(service.cache_summary() if service else {})
+        caches = service.cache_summary() if service else {}
+        if lifecycle:
+            caches.update(lifecycle.cache_summary())
+        return telemetry.summary(caches)
 
     return router
 

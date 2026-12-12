@@ -398,8 +398,271 @@ export interface TelemetrySummary {
   requests_by_route: Record<string, number>;
   operations: Record<string, LatencySummary>;
   caches: Record<string, CacheSummary>;
+  lifecycle_outcomes: Record<string, number>;
   dataset_status: "validated_public_snapshot" | "not_configured";
   dataset_load_ms: number | null;
   feature_version: string;
   scoring_version: string;
+}
+
+export type LifecycleState =
+  | "dormant" | "emerging" | "rising" | "accelerating" | "viral" | "peak"
+  | "stable" | "declining" | "recovery" | "insufficient_data" | "uncertain";
+export type ActivityMetric = "streams" | "listeners";
+export type AnalysisMode = "point_in_time" | "retrospective";
+export type TrendDirection = "positive" | "negative" | "flat" | "insufficient";
+
+export interface Coverage {
+  status: QualityStatus;
+  expected: number;
+  observed: number;
+  missing: number;
+  invalid: number;
+  duplicate_dates: number;
+}
+
+export interface LifecycleContext {
+  artist_id: string;
+  artist_name: string;
+  dataset_id: string;
+  data_source: "synthetic";
+  provenance: Provenance;
+  as_of: ISODate;
+  window_days: AnalysisWindow;
+  analysis_start_date: ISODate;
+  analysis_end_date: ISODate;
+  lifecycle_version: string;
+  feature_version: string;
+  primary_metric: ActivityMetric;
+  metric_unit: "streams_per_day" | "listeners_per_day";
+}
+
+export interface ActivityPoint {
+  observed_value: number | null;
+  trailing_mean_7: number | null;
+  trailing_median_7: number | null;
+  ewma_7: number | null;
+}
+
+export interface TrendEvidence {
+  short_slope: number | null;
+  medium_slope: number | null;
+  long_slope: number | null;
+  acceleration: number | null;
+  divergence: number | null;
+  growth_pct: number | null;
+  residual_dispersion: number | null;
+  raw_residual_dispersion: number | null;
+  positive_persistence: number | null;
+  negative_persistence: number | null;
+  consistency: number | null;
+}
+
+export interface LifecyclePoint {
+  date: ISODate;
+  current_state: LifecycleState;
+  candidate_state: LifecycleState;
+  previous_state: LifecycleState | null;
+  state_entry_date: ISODate | null;
+  state_confirmation_date: ISODate | null;
+  days_in_current_state: number;
+  left_censored: boolean;
+  trend_direction: TrendDirection;
+  trend_strength: number | null;
+  trend_velocity: number | null;
+  trend_acceleration: number | null;
+  activity: ActivityPoint;
+  evidence: TrendEvidence;
+  data_quality: Coverage;
+  rationale: string;
+  warnings: string[];
+}
+
+export interface Transition {
+  id: string;
+  previous_state: LifecycleState;
+  new_state: LifecycleState;
+  onset_date: ISODate;
+  confirmation_date: ISODate;
+  triggering_metrics: ActivityMetric;
+  evidence: TrendEvidence;
+  rationale: string;
+  data_quality: Coverage;
+}
+
+export interface ChangePoint {
+  id: string;
+  artist_id: string;
+  estimated_change_date: ISODate;
+  detection_date: ISODate;
+  method: string;
+  metric: ActivityMetric;
+  previous_baseline: number;
+  subsequent_baseline: number;
+  magnitude_pct: number;
+  direction: "increase" | "decrease";
+  evidence: Record<string, number>;
+  analysis_mode: AnalysisMode;
+  data_quality: QualityStatus;
+}
+
+export interface Regime {
+  start_date: ISODate;
+  end_date: ISODate;
+  duration_days: number;
+  observation_count: number;
+  mean_activity: number;
+  median_activity: number;
+  trend_slope: number | null;
+  relative_growth_pct: number | null;
+  dispersion: number;
+  classification:
+    | "stable" | "positive_growth" | "negative_growth" | "high_volatility"
+    | "elevated_activity" | "reduced_activity";
+  evidence: Record<string, number>;
+  change_point_ids: string[];
+}
+
+export interface Peak {
+  peak_date: ISODate;
+  confirmation_date: ISODate | null;
+  observed_value: number;
+  baseline: number;
+  prominence: number;
+  peak_to_baseline_ratio: number | null;
+  subsequent_decline_fraction: number | null;
+  status: "candidate" | "confirmed";
+}
+
+export interface ViralEvent {
+  onset_date: ISODate;
+  detection_date: ISODate;
+  end_date: ISODate | null;
+  peak_date: ISODate;
+  peak_activity: number;
+  baseline: number;
+  peak_to_baseline_ratio: number | null;
+  initial_robust_z: number;
+  duration_days: number;
+  excess_activity: number;
+  observed_days_above_baseline: number;
+  status: "ongoing" | "closed";
+  kind: "isolated_spike" | "temporary_elevation" | "sustained_elevation" | "structural_growth";
+  post_peak_observations: number;
+  observed_peak_decline_fraction: number | null;
+  retention_ratio: number | null;
+  observed_decay_slope: number | null;
+  observed_half_life_days: number | null;
+  fitted_decay_r_squared: number | null;
+}
+
+export interface Drawdown {
+  basis: "trailing_median_7";
+  peak_date: ISODate | null;
+  peak_activity: number | null;
+  current_fraction: number | null;
+  maximum_fraction: number | null;
+  maximum_date: ISODate | null;
+  days_below_peak: number;
+  distance_from_peak: number | null;
+  decline_persistence: number | null;
+}
+
+export interface Recovery {
+  status: "candidate" | "confirmed";
+  onset_date: ISODate;
+  confirmation_date: ISODate | null;
+  previous_peak: number;
+  previous_trough: number;
+  current_activity: number;
+  recovered_activity: number;
+  recovered_fraction: number;
+  duration_days: number;
+  persistence: number;
+}
+
+export interface LifecycleProfile extends LifecycleContext, LifecyclePoint {
+  analysis_mode: "point_in_time";
+  transition_count: number;
+  last_transition_date: ISODate | null;
+  recent_transitions: Transition[];
+  recent_change_points: ChangePoint[];
+  running_max_date: ISODate | null;
+  running_max_activity: number | null;
+  peak_candidate: Peak | null;
+  confirmed_peaks: Peak[];
+  viral_event_summary: ViralEvent[];
+  repeated_viral_events: boolean;
+  drawdown: Drawdown;
+  recovery: Recovery | null;
+}
+
+export interface LifecycleHistory extends LifecycleContext {
+  analysis_mode: "point_in_time";
+  start_date: ISODate;
+  end_date: ISODate;
+  interval_days: number;
+  points: LifecyclePoint[];
+}
+
+export interface ArtistTransitions extends LifecycleContext { transitions: Transition[] }
+export interface ArtistChangePoints extends LifecycleContext {
+  analysis_mode: AnalysisMode;
+  change_points: ChangePoint[];
+}
+export interface ArtistRegimes extends LifecycleContext {
+  analysis_mode: AnalysisMode;
+  regimes: Regime[];
+}
+export interface ArtistViralEvents extends LifecycleContext { events: ViralEvent[] }
+
+export interface LifecycleDefinitions {
+  lifecycle_version: string;
+  feature_version: string;
+  thresholds: Record<string, number>;
+  descriptions: Partial<Record<LifecycleState, string>>;
+  methods: Record<string, string>;
+}
+
+export interface DiscoveryEntry {
+  artist: Artist;
+  state: LifecycleState;
+  confirmation_date: ISODate | null;
+  trend_velocity: number | null;
+}
+
+export interface FeedEntry {
+  artist: Artist;
+  transition: Transition;
+}
+
+export interface LifecycleSummary {
+  provenance: Provenance;
+  as_of: ISODate;
+  window_days: AnalysisWindow;
+  metric: ActivityMetric;
+  lifecycle_version: string;
+  total_matching: number;
+  classified_count: number;
+  unavailable_count: number;
+  counts: Partial<Record<LifecycleState, number>>;
+  percentages: Partial<Record<LifecycleState, number>>;
+  recently_rising: DiscoveryEntry[];
+  recently_accelerating: DiscoveryEntry[];
+  detected_viral: DiscoveryEntry[];
+  confirmed_recoveries: DiscoveryEntry[];
+  deteriorating: DiscoveryEntry[];
+  recent_feed: FeedEntry[];
+}
+
+export interface TransitionFeed {
+  provenance: Provenance;
+  as_of: ISODate;
+  window_days: AnalysisWindow;
+  metric: ActivityMetric;
+  lifecycle_version: string;
+  total: number;
+  limit: number;
+  offset: number;
+  items: FeedEntry[];
 }

@@ -16,7 +16,7 @@ The Swagger UI and ReDoc bundles are redistributed from the listed npm releases 
 
 ## AI assistance
 
-OpenAI Codex assisted with implementation, test authoring, documentation and local verification for Tasks 01–03. Runtime analytics use deterministic numerical calculations.
+OpenAI Codex assisted with implementation, test authoring, documentation and local verification for Tasks 01–04. Runtime analytics use deterministic numerical calculations.
 
 ## Data sources
 
@@ -25,6 +25,8 @@ The service calls no external data provider. `data/synthetic/manifest.json` iden
 The offline evaluation joins the private labels to computed features after analysis. Its results describe this generated dataset and selected date windows. They provide no estimate of real-world hit prediction performance.
 
 The breakout retrospective compares a fixed descriptive model with three baselines using Polars rank transforms and NumPy correlation. Local telemetry uses standard-library timing and aggregated counters. These changes use the existing dependency set.
+
+Lifecycle uses Polars filtering and NumPy median, MAD, percentile, pairwise slope and log-excess fit calculations. The retrospective optimizer is implemented locally. The independent fixture evaluation supplies known event dates from its own constructed series. Catalog profile labels are used offline for descriptive grouping and supply no dated event labels.
 
 ## HTTP and dependency references
 

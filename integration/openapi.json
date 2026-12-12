@@ -1740,6 +1740,1088 @@
         }
       }
     },
+    "/api/v1/intelligence/lifecycle/definitions": {
+      "get": {
+        "tags": [
+          "Trend lifecycle"
+        ],
+        "summary": "Definitions",
+        "operationId": "definitions_api_v1_intelligence_lifecycle_definitions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleDefinitions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/artists/{artist_id}/lifecycle": {
+      "get": {
+        "tags": [
+          "Trend lifecycle"
+        ],
+        "summary": "Lifecycle",
+        "operationId": "lifecycle_api_v1_intelligence_artists__artist_id__lifecycle_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "streams",
+                "listeners"
+              ],
+              "type": "string",
+              "default": "streams",
+              "title": "Metric"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProfile"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artist ID not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/artists/{artist_id}/lifecycle/history": {
+      "get": {
+        "tags": [
+          "Trend lifecycle"
+        ],
+        "summary": "History",
+        "operationId": "history_api_v1_intelligence_artists__artist_id__lifecycle_history_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Start Date"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "End Date"
+            }
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "streams",
+                "listeners"
+              ],
+              "type": "string",
+              "default": "streams",
+              "title": "Metric"
+            }
+          },
+          {
+            "name": "interval_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 90,
+              "minimum": 1,
+              "default": 7,
+              "title": "Interval Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleHistory"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artist ID not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Inverted or oversized date range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/artists/{artist_id}/lifecycle/transitions": {
+      "get": {
+        "tags": [
+          "Trend lifecycle"
+        ],
+        "summary": "Artist Transitions",
+        "operationId": "artist_transitions_api_v1_intelligence_artists__artist_id__lifecycle_transitions_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "streams",
+                "listeners"
+              ],
+              "type": "string",
+              "default": "streams",
+              "title": "Metric"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtistTransitions"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artist ID not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/artists/{artist_id}/change-points": {
+      "get": {
+        "tags": [
+          "Trend lifecycle"
+        ],
+        "summary": "Change Points",
+        "operationId": "change_points_api_v1_intelligence_artists__artist_id__change_points_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "streams",
+                "listeners"
+              ],
+              "type": "string",
+              "default": "streams",
+              "title": "Metric"
+            }
+          },
+          {
+            "name": "analysis_mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "point_in_time",
+                "retrospective"
+              ],
+              "type": "string",
+              "default": "point_in_time",
+              "title": "Analysis Mode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtistChangePoints"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artist ID not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/artists/{artist_id}/regimes": {
+      "get": {
+        "tags": [
+          "Trend lifecycle"
+        ],
+        "summary": "Regimes",
+        "operationId": "regimes_api_v1_intelligence_artists__artist_id__regimes_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "streams",
+                "listeners"
+              ],
+              "type": "string",
+              "default": "streams",
+              "title": "Metric"
+            }
+          },
+          {
+            "name": "analysis_mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "point_in_time",
+                "retrospective"
+              ],
+              "type": "string",
+              "default": "retrospective",
+              "title": "Analysis Mode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtistRegimes"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artist ID not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/artists/{artist_id}/viral-events": {
+      "get": {
+        "tags": [
+          "Trend lifecycle"
+        ],
+        "summary": "Viral Events",
+        "operationId": "viral_events_api_v1_intelligence_artists__artist_id__viral_events_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^vybe-[0-9]{3}$",
+              "title": "Artist Id"
+            }
+          },
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "streams",
+                "listeners"
+              ],
+              "type": "string",
+              "default": "streams",
+              "title": "Metric"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtistViralEvents"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artist ID not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/lifecycle/summary": {
+      "get": {
+        "tags": [
+          "Trend lifecycle"
+        ],
+        "summary": "Summary",
+        "operationId": "summary_api_v1_intelligence_lifecycle_summary_get",
+        "parameters": [
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "streams",
+                "listeners"
+              ],
+              "type": "string",
+              "default": "streams",
+              "title": "Metric"
+            }
+          },
+          {
+            "name": "genre",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive exact catalog match",
+              "title": "Genre"
+            },
+            "description": "Case-insensitive exact catalog match"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive exact catalog match",
+              "title": "Country"
+            },
+            "description": "Case-insensitive exact catalog match"
+          },
+          {
+            "name": "lifecycle_state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/LifecycleState"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lifecycle State"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleSummary"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/lifecycle/transitions": {
+      "get": {
+        "tags": [
+          "Trend lifecycle"
+        ],
+        "summary": "Transition Feed",
+        "operationId": "transition_feed_api_v1_intelligence_lifecycle_transitions_get",
+        "parameters": [
+          {
+            "name": "window_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AnalysisWindow",
+              "description": "Number of calendar days ending at as_of",
+              "default": 30
+            },
+            "description": "Number of calendar days ending at as_of"
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date.",
+              "title": "As Of"
+            },
+            "description": "Inclusive ISO calendar cutoff. Defaults to the latest dataset date."
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "streams",
+                "listeners"
+              ],
+              "type": "string",
+              "default": "streams",
+              "title": "Metric"
+            }
+          },
+          {
+            "name": "genre",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive exact catalog match",
+              "title": "Genre"
+            },
+            "description": "Case-insensitive exact catalog match"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive exact catalog match",
+              "title": "Country"
+            },
+            "description": "Case-insensitive exact catalog match"
+          },
+          {
+            "name": "lifecycle_state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/LifecycleState"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lifecycle State"
+            }
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start Date"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End Date"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransitionFeed"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Synthetic dataset is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Inverted or oversized date range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/intelligence/telemetry/summary": {
       "get": {
         "tags": [
@@ -1774,6 +2856,73 @@
   },
   "components": {
     "schemas": {
+      "ActivityMetric": {
+        "type": "string",
+        "enum": [
+          "streams",
+          "listeners"
+        ]
+      },
+      "ActivityPoint": {
+        "properties": {
+          "observed_value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trailing_mean_7": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trailing_median_7": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ewma_7": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "observed_value",
+          "trailing_mean_7",
+          "trailing_median_7",
+          "ewma_7"
+        ],
+        "title": "ActivityPoint"
+      },
+      "AnalysisMode": {
+        "type": "string",
+        "enum": [
+          "point_in_time",
+          "retrospective"
+        ]
+      },
       "AnalysisWindow": {
         "type": "integer",
         "enum": [
@@ -1819,7 +2968,7 @@
             "title": "Robust Z"
           },
           "severity": {
-            "$ref": "#/components/schemas/Score"
+            "$ref": "#/components/schemas/app__schemas__features__Score"
           },
           "direction": {
             "type": "string",
@@ -1961,6 +3110,98 @@
           "anomalies"
         ],
         "title": "ArtistAnomalies"
+      },
+      "ArtistChangePoints": {
+        "properties": {
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-[0-9]{3}$",
+            "title": "Artist Id"
+          },
+          "artist_name": {
+            "type": "string",
+            "title": "Artist Name"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "data_source": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Data Source"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "analysis_start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis Start Date"
+          },
+          "analysis_end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis End Date"
+          },
+          "lifecycle_version": {
+            "type": "string",
+            "title": "Lifecycle Version"
+          },
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "primary_metric": {
+            "$ref": "#/components/schemas/ActivityMetric"
+          },
+          "metric_unit": {
+            "type": "string",
+            "enum": [
+              "streams_per_day",
+              "listeners_per_day"
+            ],
+            "title": "Metric Unit"
+          },
+          "analysis_mode": {
+            "$ref": "#/components/schemas/AnalysisMode"
+          },
+          "change_points": {
+            "items": {
+              "$ref": "#/components/schemas/ChangePoint"
+            },
+            "type": "array",
+            "title": "Change Points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist_id",
+          "artist_name",
+          "dataset_id",
+          "data_source",
+          "provenance",
+          "as_of",
+          "window_days",
+          "analysis_start_date",
+          "analysis_end_date",
+          "lifecycle_version",
+          "feature_version",
+          "primary_metric",
+          "metric_unit",
+          "analysis_mode",
+          "change_points"
+        ],
+        "title": "ArtistChangePoints"
       },
       "ArtistComparison": {
         "properties": {
@@ -2144,6 +3385,98 @@
         ],
         "title": "ArtistProfile"
       },
+      "ArtistRegimes": {
+        "properties": {
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-[0-9]{3}$",
+            "title": "Artist Id"
+          },
+          "artist_name": {
+            "type": "string",
+            "title": "Artist Name"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "data_source": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Data Source"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "analysis_start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis Start Date"
+          },
+          "analysis_end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis End Date"
+          },
+          "lifecycle_version": {
+            "type": "string",
+            "title": "Lifecycle Version"
+          },
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "primary_metric": {
+            "$ref": "#/components/schemas/ActivityMetric"
+          },
+          "metric_unit": {
+            "type": "string",
+            "enum": [
+              "streams_per_day",
+              "listeners_per_day"
+            ],
+            "title": "Metric Unit"
+          },
+          "analysis_mode": {
+            "$ref": "#/components/schemas/AnalysisMode"
+          },
+          "regimes": {
+            "items": {
+              "$ref": "#/components/schemas/Regime"
+            },
+            "type": "array",
+            "title": "Regimes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist_id",
+          "artist_name",
+          "dataset_id",
+          "data_source",
+          "provenance",
+          "as_of",
+          "window_days",
+          "analysis_start_date",
+          "analysis_end_date",
+          "lifecycle_version",
+          "feature_version",
+          "primary_metric",
+          "metric_unit",
+          "analysis_mode",
+          "regimes"
+        ],
+        "title": "ArtistRegimes"
+      },
       "ArtistSignals": {
         "properties": {
           "artist_id": {
@@ -2221,6 +3554,182 @@
           "signals"
         ],
         "title": "ArtistSignals"
+      },
+      "ArtistTransitions": {
+        "properties": {
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-[0-9]{3}$",
+            "title": "Artist Id"
+          },
+          "artist_name": {
+            "type": "string",
+            "title": "Artist Name"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "data_source": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Data Source"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "analysis_start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis Start Date"
+          },
+          "analysis_end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis End Date"
+          },
+          "lifecycle_version": {
+            "type": "string",
+            "title": "Lifecycle Version"
+          },
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "primary_metric": {
+            "$ref": "#/components/schemas/ActivityMetric"
+          },
+          "metric_unit": {
+            "type": "string",
+            "enum": [
+              "streams_per_day",
+              "listeners_per_day"
+            ],
+            "title": "Metric Unit"
+          },
+          "transitions": {
+            "items": {
+              "$ref": "#/components/schemas/Transition"
+            },
+            "type": "array",
+            "title": "Transitions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist_id",
+          "artist_name",
+          "dataset_id",
+          "data_source",
+          "provenance",
+          "as_of",
+          "window_days",
+          "analysis_start_date",
+          "analysis_end_date",
+          "lifecycle_version",
+          "feature_version",
+          "primary_metric",
+          "metric_unit",
+          "transitions"
+        ],
+        "title": "ArtistTransitions"
+      },
+      "ArtistViralEvents": {
+        "properties": {
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-[0-9]{3}$",
+            "title": "Artist Id"
+          },
+          "artist_name": {
+            "type": "string",
+            "title": "Artist Name"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "data_source": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Data Source"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "analysis_start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis Start Date"
+          },
+          "analysis_end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis End Date"
+          },
+          "lifecycle_version": {
+            "type": "string",
+            "title": "Lifecycle Version"
+          },
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "primary_metric": {
+            "$ref": "#/components/schemas/ActivityMetric"
+          },
+          "metric_unit": {
+            "type": "string",
+            "enum": [
+              "streams_per_day",
+              "listeners_per_day"
+            ],
+            "title": "Metric Unit"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ViralEvent"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist_id",
+          "artist_name",
+          "dataset_id",
+          "data_source",
+          "provenance",
+          "as_of",
+          "window_days",
+          "analysis_start_date",
+          "analysis_end_date",
+          "lifecycle_version",
+          "feature_version",
+          "primary_metric",
+          "metric_unit",
+          "events"
+        ],
+        "title": "ArtistViralEvents"
       },
       "Availability": {
         "type": "string",
@@ -2372,7 +3881,7 @@
           "base_score": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -2382,7 +3891,7 @@
           "final_score": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -2513,10 +4022,10 @@
             "$ref": "#/components/schemas/Category"
           },
           "lower_bound": {
-            "$ref": "#/components/schemas/Score"
+            "$ref": "#/components/schemas/app__schemas__features__Score"
           },
           "upper_bound": {
-            "$ref": "#/components/schemas/Score"
+            "$ref": "#/components/schemas/app__schemas__features__Score"
           },
           "upper_inclusive": {
             "type": "boolean",
@@ -2532,6 +4041,84 @@
           "upper_inclusive"
         ],
         "title": "CategoryBand"
+      },
+      "ChangePoint": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-[0-9]{3}$",
+            "title": "Artist Id"
+          },
+          "estimated_change_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Estimated Change Date"
+          },
+          "detection_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Detection Date"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "metric": {
+            "$ref": "#/components/schemas/ActivityMetric"
+          },
+          "previous_baseline": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "subsequent_baseline": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "magnitude_pct": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "increase",
+              "decrease"
+            ],
+            "title": "Direction"
+          },
+          "evidence": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FiniteFloat"
+            },
+            "type": "object",
+            "title": "Evidence"
+          },
+          "analysis_mode": {
+            "$ref": "#/components/schemas/AnalysisMode"
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/QualityStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "artist_id",
+          "estimated_change_date",
+          "detection_date",
+          "method",
+          "metric",
+          "previous_baseline",
+          "subsequent_baseline",
+          "magnitude_pct",
+          "direction",
+          "evidence",
+          "analysis_mode",
+          "data_quality"
+        ],
+        "title": "ChangePoint"
       },
       "ComparedArtist": {
         "properties": {
@@ -2599,7 +4186,7 @@
           "original_value": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -2609,7 +4196,7 @@
           "scoring_input": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -2632,7 +4219,7 @@
           "weighted_contribution": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -2642,7 +4229,7 @@
           "maximum_contribution": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -2652,7 +4239,7 @@
           "weighted_shortfall": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -2699,6 +4286,44 @@
           "explanation"
         ],
         "title": "Contribution"
+      },
+      "Coverage": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/QualityStatus"
+          },
+          "expected": {
+            "type": "integer",
+            "title": "Expected"
+          },
+          "observed": {
+            "type": "integer",
+            "title": "Observed"
+          },
+          "missing": {
+            "type": "integer",
+            "title": "Missing"
+          },
+          "invalid": {
+            "type": "integer",
+            "title": "Invalid"
+          },
+          "duplicate_dates": {
+            "type": "integer",
+            "title": "Duplicate Dates"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "expected",
+          "observed",
+          "missing",
+          "invalid",
+          "duplicate_dates"
+        ],
+        "title": "Coverage"
       },
       "DataConfidence": {
         "properties": {
@@ -2862,6 +4487,148 @@
         ],
         "title": "DatasetSummary"
       },
+      "DiscoveryEntry": {
+        "properties": {
+          "artist": {
+            "$ref": "#/components/schemas/Artist"
+          },
+          "state": {
+            "$ref": "#/components/schemas/LifecycleState"
+          },
+          "confirmation_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmation Date"
+          },
+          "trend_velocity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist",
+          "state",
+          "confirmation_date",
+          "trend_velocity"
+        ],
+        "title": "DiscoveryEntry"
+      },
+      "Drawdown": {
+        "properties": {
+          "basis": {
+            "type": "string",
+            "const": "trailing_median_7",
+            "title": "Basis",
+            "default": "trailing_median_7"
+          },
+          "peak_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Date"
+          },
+          "peak_activity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current_fraction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maximum_fraction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maximum_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum Date"
+          },
+          "days_below_peak": {
+            "type": "integer",
+            "title": "Days Below Peak"
+          },
+          "distance_from_peak": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decline_persistence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "peak_date",
+          "peak_activity",
+          "current_fraction",
+          "maximum_fraction",
+          "maximum_date",
+          "days_below_peak",
+          "distance_from_peak",
+          "decline_persistence"
+        ],
+        "title": "Drawdown"
+      },
       "ErrorResponse": {
         "properties": {
           "detail": {
@@ -2921,7 +4688,7 @@
           "score": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -3078,6 +4845,26 @@
           "anomaly_score"
         ]
       },
+      "FeedEntry": {
+        "properties": {
+          "artist": {
+            "$ref": "#/components/schemas/Artist"
+          },
+          "transition": {
+            "$ref": "#/components/schemas/Transition"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist",
+          "transition"
+        ],
+        "title": "FeedEntry"
+      },
+      "FiniteFloat": {
+        "type": "number"
+      },
       "Fraction": {
         "type": "number",
         "maximum": 1.0,
@@ -3088,7 +4875,7 @@
           "base_score": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -3098,7 +4885,7 @@
           "penalty": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -3106,12 +4893,12 @@
             ]
           },
           "maximum_penalty": {
-            "$ref": "#/components/schemas/Score"
+            "$ref": "#/components/schemas/app__schemas__features__Score"
           },
           "final_score": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -3126,7 +4913,7 @@
             "additionalProperties": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/Score"
+                  "$ref": "#/components/schemas/app__schemas__features__Score"
                 },
                 {
                   "type": "null"
@@ -3205,7 +4992,7 @@
           "base_score": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -3215,7 +5002,7 @@
           "final_score": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -3225,7 +5012,7 @@
           "penalty": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -3307,6 +5094,742 @@
           "max_ms"
         ],
         "title": "LatencySummary"
+      },
+      "LifecycleDefinitions": {
+        "properties": {
+          "lifecycle_version": {
+            "type": "string",
+            "title": "Lifecycle Version"
+          },
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "thresholds": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FiniteFloat"
+            },
+            "type": "object",
+            "title": "Thresholds"
+          },
+          "descriptions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/LifecycleState"
+            },
+            "type": "object",
+            "title": "Descriptions"
+          },
+          "methods": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Methods"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lifecycle_version",
+          "feature_version",
+          "thresholds",
+          "descriptions",
+          "methods"
+        ],
+        "title": "LifecycleDefinitions"
+      },
+      "LifecycleHistory": {
+        "properties": {
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-[0-9]{3}$",
+            "title": "Artist Id"
+          },
+          "artist_name": {
+            "type": "string",
+            "title": "Artist Name"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "data_source": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Data Source"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "analysis_start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis Start Date"
+          },
+          "analysis_end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis End Date"
+          },
+          "lifecycle_version": {
+            "type": "string",
+            "title": "Lifecycle Version"
+          },
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "primary_metric": {
+            "$ref": "#/components/schemas/ActivityMetric"
+          },
+          "metric_unit": {
+            "type": "string",
+            "enum": [
+              "streams_per_day",
+              "listeners_per_day"
+            ],
+            "title": "Metric Unit"
+          },
+          "analysis_mode": {
+            "type": "string",
+            "const": "point_in_time",
+            "title": "Analysis Mode",
+            "default": "point_in_time"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "End Date"
+          },
+          "interval_days": {
+            "type": "integer",
+            "title": "Interval Days"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/LifecyclePoint"
+            },
+            "type": "array",
+            "title": "Points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artist_id",
+          "artist_name",
+          "dataset_id",
+          "data_source",
+          "provenance",
+          "as_of",
+          "window_days",
+          "analysis_start_date",
+          "analysis_end_date",
+          "lifecycle_version",
+          "feature_version",
+          "primary_metric",
+          "metric_unit",
+          "start_date",
+          "end_date",
+          "interval_days",
+          "points"
+        ],
+        "title": "LifecycleHistory"
+      },
+      "LifecyclePoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "current_state": {
+            "$ref": "#/components/schemas/LifecycleState"
+          },
+          "candidate_state": {
+            "$ref": "#/components/schemas/LifecycleState"
+          },
+          "previous_state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LifecycleState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state_entry_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Entry Date"
+          },
+          "state_confirmation_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Confirmation Date"
+          },
+          "days_in_current_state": {
+            "type": "integer",
+            "title": "Days In Current State"
+          },
+          "left_censored": {
+            "type": "boolean",
+            "title": "Left Censored"
+          },
+          "trend_direction": {
+            "$ref": "#/components/schemas/TrendDirection"
+          },
+          "trend_strength": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__lifecycle__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trend_velocity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trend_acceleration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "activity": {
+            "$ref": "#/components/schemas/ActivityPoint"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/TrendEvidence"
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/Coverage"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "current_state",
+          "candidate_state",
+          "previous_state",
+          "state_entry_date",
+          "state_confirmation_date",
+          "days_in_current_state",
+          "left_censored",
+          "trend_direction",
+          "trend_strength",
+          "trend_velocity",
+          "trend_acceleration",
+          "activity",
+          "evidence",
+          "data_quality",
+          "rationale",
+          "warnings"
+        ],
+        "title": "LifecyclePoint"
+      },
+      "LifecycleProfile": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "current_state": {
+            "$ref": "#/components/schemas/LifecycleState"
+          },
+          "candidate_state": {
+            "$ref": "#/components/schemas/LifecycleState"
+          },
+          "previous_state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LifecycleState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state_entry_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Entry Date"
+          },
+          "state_confirmation_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Confirmation Date"
+          },
+          "days_in_current_state": {
+            "type": "integer",
+            "title": "Days In Current State"
+          },
+          "left_censored": {
+            "type": "boolean",
+            "title": "Left Censored"
+          },
+          "trend_direction": {
+            "$ref": "#/components/schemas/TrendDirection"
+          },
+          "trend_strength": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__lifecycle__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trend_velocity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trend_acceleration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "activity": {
+            "$ref": "#/components/schemas/ActivityPoint"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/TrendEvidence"
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/Coverage"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "artist_id": {
+            "type": "string",
+            "pattern": "^vybe-[0-9]{3}$",
+            "title": "Artist Id"
+          },
+          "artist_name": {
+            "type": "string",
+            "title": "Artist Name"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "data_source": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Data Source"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "analysis_start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis Start Date"
+          },
+          "analysis_end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Analysis End Date"
+          },
+          "lifecycle_version": {
+            "type": "string",
+            "title": "Lifecycle Version"
+          },
+          "feature_version": {
+            "type": "string",
+            "title": "Feature Version"
+          },
+          "primary_metric": {
+            "$ref": "#/components/schemas/ActivityMetric"
+          },
+          "metric_unit": {
+            "type": "string",
+            "enum": [
+              "streams_per_day",
+              "listeners_per_day"
+            ],
+            "title": "Metric Unit"
+          },
+          "analysis_mode": {
+            "type": "string",
+            "const": "point_in_time",
+            "title": "Analysis Mode",
+            "default": "point_in_time"
+          },
+          "transition_count": {
+            "type": "integer",
+            "title": "Transition Count"
+          },
+          "last_transition_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Transition Date"
+          },
+          "recent_transitions": {
+            "items": {
+              "$ref": "#/components/schemas/Transition"
+            },
+            "type": "array",
+            "title": "Recent Transitions"
+          },
+          "recent_change_points": {
+            "items": {
+              "$ref": "#/components/schemas/ChangePoint"
+            },
+            "type": "array",
+            "title": "Recent Change Points"
+          },
+          "running_max_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Running Max Date"
+          },
+          "running_max_activity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "peak_candidate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Peak"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confirmed_peaks": {
+            "items": {
+              "$ref": "#/components/schemas/Peak"
+            },
+            "type": "array",
+            "title": "Confirmed Peaks"
+          },
+          "viral_event_summary": {
+            "items": {
+              "$ref": "#/components/schemas/ViralEvent"
+            },
+            "type": "array",
+            "title": "Viral Event Summary"
+          },
+          "repeated_viral_events": {
+            "type": "boolean",
+            "title": "Repeated Viral Events"
+          },
+          "drawdown": {
+            "$ref": "#/components/schemas/Drawdown"
+          },
+          "recovery": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recovery"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "current_state",
+          "candidate_state",
+          "previous_state",
+          "state_entry_date",
+          "state_confirmation_date",
+          "days_in_current_state",
+          "left_censored",
+          "trend_direction",
+          "trend_strength",
+          "trend_velocity",
+          "trend_acceleration",
+          "activity",
+          "evidence",
+          "data_quality",
+          "rationale",
+          "warnings",
+          "artist_id",
+          "artist_name",
+          "dataset_id",
+          "data_source",
+          "provenance",
+          "as_of",
+          "window_days",
+          "analysis_start_date",
+          "analysis_end_date",
+          "lifecycle_version",
+          "feature_version",
+          "primary_metric",
+          "metric_unit",
+          "transition_count",
+          "last_transition_date",
+          "recent_transitions",
+          "recent_change_points",
+          "running_max_date",
+          "running_max_activity",
+          "peak_candidate",
+          "confirmed_peaks",
+          "viral_event_summary",
+          "repeated_viral_events",
+          "drawdown",
+          "recovery"
+        ],
+        "title": "LifecycleProfile"
+      },
+      "LifecycleState": {
+        "type": "string",
+        "enum": [
+          "dormant",
+          "emerging",
+          "rising",
+          "accelerating",
+          "viral",
+          "peak",
+          "stable",
+          "declining",
+          "recovery",
+          "insufficient_data",
+          "uncertain"
+        ]
+      },
+      "LifecycleSummary": {
+        "properties": {
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "metric": {
+            "$ref": "#/components/schemas/ActivityMetric"
+          },
+          "lifecycle_version": {
+            "type": "string",
+            "title": "Lifecycle Version"
+          },
+          "total_matching": {
+            "type": "integer",
+            "title": "Total Matching"
+          },
+          "classified_count": {
+            "type": "integer",
+            "title": "Classified Count"
+          },
+          "unavailable_count": {
+            "type": "integer",
+            "title": "Unavailable Count"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/LifecycleState"
+            },
+            "type": "object",
+            "title": "Counts"
+          },
+          "percentages": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FiniteFloat"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/LifecycleState"
+            },
+            "type": "object",
+            "title": "Percentages"
+          },
+          "recently_rising": {
+            "items": {
+              "$ref": "#/components/schemas/DiscoveryEntry"
+            },
+            "type": "array",
+            "title": "Recently Rising"
+          },
+          "recently_accelerating": {
+            "items": {
+              "$ref": "#/components/schemas/DiscoveryEntry"
+            },
+            "type": "array",
+            "title": "Recently Accelerating"
+          },
+          "detected_viral": {
+            "items": {
+              "$ref": "#/components/schemas/DiscoveryEntry"
+            },
+            "type": "array",
+            "title": "Detected Viral"
+          },
+          "confirmed_recoveries": {
+            "items": {
+              "$ref": "#/components/schemas/DiscoveryEntry"
+            },
+            "type": "array",
+            "title": "Confirmed Recoveries"
+          },
+          "deteriorating": {
+            "items": {
+              "$ref": "#/components/schemas/DiscoveryEntry"
+            },
+            "type": "array",
+            "title": "Deteriorating"
+          },
+          "recent_feed": {
+            "items": {
+              "$ref": "#/components/schemas/FeedEntry"
+            },
+            "type": "array",
+            "title": "Recent Feed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provenance",
+          "as_of",
+          "window_days",
+          "metric",
+          "lifecycle_version",
+          "total_matching",
+          "classified_count",
+          "unavailable_count",
+          "counts",
+          "percentages",
+          "recently_rising",
+          "recently_accelerating",
+          "detected_viral",
+          "confirmed_recoveries",
+          "deteriorating",
+          "recent_feed"
+        ],
+        "title": "LifecycleSummary"
       },
       "MetricQuality": {
         "properties": {
@@ -3484,6 +6007,77 @@
         ],
         "title": "Page[TrendDNA]"
       },
+      "Peak": {
+        "properties": {
+          "peak_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Peak Date"
+          },
+          "confirmation_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmation Date"
+          },
+          "observed_value": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "prominence": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "peak_to_baseline_ratio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subsequent_decline_fraction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "candidate",
+              "confirmed"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "peak_date",
+          "confirmation_date",
+          "observed_value",
+          "baseline",
+          "prominence",
+          "peak_to_baseline_ratio",
+          "subsequent_decline_fraction",
+          "status"
+        ],
+        "title": "Peak"
+      },
       "Provenance": {
         "properties": {
           "source": {
@@ -3631,12 +6225,12 @@
             "$ref": "#/components/schemas/Artist"
           },
           "score": {
-            "$ref": "#/components/schemas/Score"
+            "$ref": "#/components/schemas/app__schemas__features__Score"
           },
           "base_score": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -3646,7 +6240,7 @@
           "final_score": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -3690,6 +6284,166 @@
           "breakout",
           "momentum"
         ]
+      },
+      "Recovery": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "candidate",
+              "confirmed"
+            ],
+            "title": "Status"
+          },
+          "onset_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Onset Date"
+          },
+          "confirmation_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmation Date"
+          },
+          "previous_peak": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "previous_trough": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "current_activity": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "recovered_activity": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "recovered_fraction": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "duration_days": {
+            "type": "integer",
+            "title": "Duration Days"
+          },
+          "persistence": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "onset_date",
+          "confirmation_date",
+          "previous_peak",
+          "previous_trough",
+          "current_activity",
+          "recovered_activity",
+          "recovered_fraction",
+          "duration_days",
+          "persistence"
+        ],
+        "title": "Recovery"
+      },
+      "Regime": {
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "End Date"
+          },
+          "duration_days": {
+            "type": "integer",
+            "title": "Duration Days"
+          },
+          "observation_count": {
+            "type": "integer",
+            "title": "Observation Count"
+          },
+          "mean_activity": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "median_activity": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "trend_slope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "relative_growth_pct": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dispersion": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "stable",
+              "positive_growth",
+              "negative_growth",
+              "high_volatility",
+              "elevated_activity",
+              "reduced_activity"
+            ],
+            "title": "Classification"
+          },
+          "evidence": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FiniteFloat"
+            },
+            "type": "object",
+            "title": "Evidence"
+          },
+          "change_point_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Change Point Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start_date",
+          "end_date",
+          "duration_days",
+          "observation_count",
+          "mean_activity",
+          "median_activity",
+          "trend_slope",
+          "relative_growth_pct",
+          "dispersion",
+          "classification",
+          "evidence",
+          "change_point_ids"
+        ],
+        "title": "Regime"
       },
       "Risk": {
         "properties": {
@@ -3752,11 +6506,6 @@
         ],
         "title": "Risk"
       },
-      "Score": {
-        "type": "number",
-        "maximum": 100.0,
-        "minimum": 0.0
-      },
       "ScoreDirection": {
         "type": "string",
         "enum": [
@@ -3802,7 +6551,7 @@
             "$ref": "#/components/schemas/Fraction"
           },
           "maximum_fragility_penalty": {
-            "$ref": "#/components/schemas/Score"
+            "$ref": "#/components/schemas/app__schemas__features__Score"
           },
           "low_volume_prior_streams": {
             "type": "number",
@@ -3885,7 +6634,7 @@
             "title": "Artist Id"
           },
           "perturbation": {
-            "$ref": "#/components/schemas/Score"
+            "$ref": "#/components/schemas/app__schemas__features__Score"
           },
           "availability": {
             "$ref": "#/components/schemas/Availability"
@@ -3934,10 +6683,10 @@
             "title": "Direction"
           },
           "original_feature_value": {
-            "$ref": "#/components/schemas/Score"
+            "$ref": "#/components/schemas/app__schemas__features__Score"
           },
           "modified_feature_value": {
-            "$ref": "#/components/schemas/Score"
+            "$ref": "#/components/schemas/app__schemas__features__Score"
           },
           "actual_perturbation": {
             "type": "number",
@@ -3946,7 +6695,7 @@
           "original_score": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -3956,7 +6705,7 @@
           "hypothetical_score": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -3977,7 +6726,7 @@
           "original_penalty": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -3987,7 +6736,7 @@
           "hypothetical_penalty": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Score"
+                "$ref": "#/components/schemas/app__schemas__features__Score"
               },
               {
                 "type": "null"
@@ -4161,6 +6910,13 @@
             "type": "object",
             "title": "Caches"
           },
+          "lifecycle_outcomes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Lifecycle Outcomes"
+          },
           "dataset_status": {
             "type": "string",
             "enum": [
@@ -4200,12 +6956,119 @@
           "requests_by_route",
           "operations",
           "caches",
+          "lifecycle_outcomes",
           "dataset_status",
           "dataset_load_ms",
           "feature_version",
           "scoring_version"
         ],
         "title": "TelemetrySummary"
+      },
+      "Transition": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "previous_state": {
+            "$ref": "#/components/schemas/LifecycleState"
+          },
+          "new_state": {
+            "$ref": "#/components/schemas/LifecycleState"
+          },
+          "onset_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Onset Date"
+          },
+          "confirmation_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Confirmation Date"
+          },
+          "triggering_metrics": {
+            "$ref": "#/components/schemas/ActivityMetric"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/TrendEvidence"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/Coverage"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "previous_state",
+          "new_state",
+          "onset_date",
+          "confirmation_date",
+          "triggering_metrics",
+          "evidence",
+          "rationale",
+          "data_quality"
+        ],
+        "title": "Transition"
+      },
+      "TransitionFeed": {
+        "properties": {
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "window_days": {
+            "$ref": "#/components/schemas/AnalysisWindow"
+          },
+          "metric": {
+            "$ref": "#/components/schemas/ActivityMetric"
+          },
+          "lifecycle_version": {
+            "type": "string",
+            "title": "Lifecycle Version"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FeedEntry"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provenance",
+          "as_of",
+          "window_days",
+          "metric",
+          "lifecycle_version",
+          "total",
+          "limit",
+          "offset",
+          "items"
+        ],
+        "title": "TransitionFeed"
       },
       "TrendDNA": {
         "properties": {
@@ -4293,6 +7156,145 @@
         ],
         "title": "TrendDNA"
       },
+      "TrendDirection": {
+        "type": "string",
+        "enum": [
+          "positive",
+          "negative",
+          "flat",
+          "insufficient"
+        ]
+      },
+      "TrendEvidence": {
+        "properties": {
+          "short_slope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "medium_slope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "long_slope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "acceleration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "divergence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "growth_pct": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "residual_dispersion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "raw_residual_dispersion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "positive_persistence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "negative_persistence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "consistency": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__lifecycle__Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "short_slope",
+          "medium_slope",
+          "long_slope",
+          "acceleration",
+          "divergence",
+          "growth_pct",
+          "residual_dispersion",
+          "raw_residual_dispersion",
+          "positive_persistence",
+          "negative_persistence",
+          "consistency"
+        ],
+        "title": "TrendEvidence"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -4332,6 +7334,171 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "ViralEvent": {
+        "properties": {
+          "onset_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Onset Date"
+          },
+          "detection_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Detection Date"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "peak_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Peak Date"
+          },
+          "peak_activity": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "peak_to_baseline_ratio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "initial_robust_z": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "duration_days": {
+            "type": "integer",
+            "title": "Duration Days"
+          },
+          "excess_activity": {
+            "$ref": "#/components/schemas/FiniteFloat"
+          },
+          "observed_days_above_baseline": {
+            "type": "integer",
+            "title": "Observed Days Above Baseline"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ongoing",
+              "closed"
+            ],
+            "title": "Status"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "isolated_spike",
+              "temporary_elevation",
+              "sustained_elevation",
+              "structural_growth"
+            ],
+            "title": "Kind"
+          },
+          "post_peak_observations": {
+            "type": "integer",
+            "title": "Post Peak Observations"
+          },
+          "observed_peak_decline_fraction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retention_ratio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observed_decay_slope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observed_half_life_days": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fitted_decay_r_squared": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteFloat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "onset_date",
+          "detection_date",
+          "end_date",
+          "peak_date",
+          "peak_activity",
+          "baseline",
+          "peak_to_baseline_ratio",
+          "initial_robust_z",
+          "duration_days",
+          "excess_activity",
+          "observed_days_above_baseline",
+          "status",
+          "kind",
+          "post_peak_observations",
+          "observed_peak_decline_fraction",
+          "retention_ratio",
+          "observed_decay_slope",
+          "observed_half_life_days",
+          "fitted_decay_r_squared"
+        ],
+        "title": "ViralEvent"
+      },
+      "app__schemas__features__Score": {
+        "type": "number",
+        "maximum": 100.0,
+        "minimum": 0.0
+      },
+      "app__schemas__lifecycle__Score": {
+        "type": "number"
       }
     }
   }

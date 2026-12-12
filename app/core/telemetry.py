@@ -13,8 +13,18 @@ from app.schemas.telemetry import CacheSummary, LatencySummary, TelemetrySummary
 
 logger = logging.getLogger(__name__)
 type Operation = Literal[
-    "trend_dna_uncached", "breakout_uncached", "ranking", "history", "sensitivity"
+    "trend_dna_uncached",
+    "breakout_uncached",
+    "ranking",
+    "history",
+    "sensitivity",
+    "lifecycle",
+    "lifecycle_history",
+    "lifecycle_change_points",
+    "lifecycle_segmentation",
+    "lifecycle_aggregation",
 ]
+type LifecycleOutcome = Literal["classified", "unavailable", "error"]
 
 
 @dataclass
@@ -48,6 +58,16 @@ class Telemetry:
         self.errors = 0
         self.routes: dict[str, int] = {}
         self.operations: dict[Operation, RunningLatency] = {}
+        self.lifecycle_outcomes: dict[LifecycleOutcome, int] = {
+            "classified": 0,
+            "unavailable": 0,
+            "error": 0,
+        }
+
+    def count_lifecycle(self, outcome: LifecycleOutcome) -> None:
+        if self.enabled:
+            with self.lock:
+                self.lifecycle_outcomes[outcome] += 1
 
     @contextmanager
     def time(self, name: Operation) -> Iterator[None]:
@@ -90,6 +110,7 @@ class Telemetry:
                 requests_by_route=dict(self.routes),
                 operations={name: data.snapshot() for name, data in self.operations.items()},
                 caches=caches,
+                lifecycle_outcomes=dict(self.lifecycle_outcomes),
                 dataset_load_ms=self.dataset_load_ms,
                 dataset_status="validated_public_snapshot"
                 if self.dataset_load_ms is not None

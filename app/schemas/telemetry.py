@@ -29,6 +29,7 @@ class TelemetrySummary(DatasetRecord):
     requests_by_route: dict[str, int]
     operations: dict[str, LatencySummary]
     caches: dict[str, CacheSummary]
+    lifecycle_outcomes: dict[str, int]
     dataset_status: Literal["validated_public_snapshot", "not_configured"]
     dataset_load_ms: FiniteFloat | None
     feature_version: str
